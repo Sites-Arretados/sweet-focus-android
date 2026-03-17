@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 val SoftPink = Color(0xFFF8C8DC)
 val Lilac = Color(0xFFCFA5FF)
 val SoftPurple = Color(0xFF7A4DA3)
+val MediumPurple = Color(0xFF9B6DC6)
 val VeryLightPink = Color(0xFFFFEAF4)
 val VeryLightLavender = Color(0xFFF1ECFF)
 
