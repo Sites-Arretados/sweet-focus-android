@@ -1,0 +1,12 @@
+package com.xiloapps.sweetfocus.ui.theme
+
+import androidx.compose.ui.graphics.Color
+
+val SoftPink = Color(0xFFF8C8DC)
+val Lilac = Color(0xFFCFA5FF)
+val SoftPurple = Color(0xFF7A4DA3)
+val VeryLightPink = Color(0xFFFFEAF4)
+val VeryLightLavender = Color(0xFFF1ECFF)
+
+val TextPrimary = Color(0xFF4A3B5C)
+val TextSecondary = Color(0xFF8A7A9A)
