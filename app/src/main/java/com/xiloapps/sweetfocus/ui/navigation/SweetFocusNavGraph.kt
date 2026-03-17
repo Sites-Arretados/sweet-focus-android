@@ -2,13 +2,19 @@ package com.xiloapps.sweetfocus.ui.navigation
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.navigation.NavGraph.Companion.findStartDestination
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HISTORY
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HOME
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.LOGIN
@@ -23,47 +29,83 @@ import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
 @Composable
 fun SweetFocusNavGraph() {
     val navController = rememberNavController()
+    val navBackStackEntry by navController.currentBackStackEntryAsState()
+    val currentRoute = navBackStackEntry?.destination?.route
+
+    val onNavigate: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            // Pop up to the start destination of the graph to
+            // avoid building up a large stack of destinations
+            // on the back stack as users select items
+            popUpTo(navController.graph.findStartDestination().id) {
+                saveState = true
+            }
+            // Avoid multiple copies of the same destination when
+            // reselecting the same item
+            launchSingleTop = true
+            // Restore state when reselecting a previously selected item
+            restoreState = true
+        }
+    }
     
     NavHost(
         navController = navController,
         startDestination = HOME
     ) {
         composable(HOME) {
-            HomeScreen()
+            HomeScreen(
+                currentRoute = currentRoute,
+                onNavigate = onNavigate
+            )
         }
         composable(TIMER) {
-            PlaceholderScreen(name = "Timer Screen")
+            PlaceholderScreen(name = "Timer Screen", currentRoute, onNavigate)
         }
         composable(SUMMARY) {
-            PlaceholderScreen(name = "Summary Screen")
+            PlaceholderScreen(name = "Summary Screen", currentRoute, onNavigate)
         }
         composable(HISTORY) {
-            PlaceholderScreen(name = "History Screen")
+            PlaceholderScreen(name = "History Screen", currentRoute, onNavigate)
         }
         composable(STATISTICS) {
-            PlaceholderScreen(name = "Statistics Screen")
+            PlaceholderScreen(name = "Statistics Screen", currentRoute, onNavigate)
         }
         composable(SETTINGS) {
-            PlaceholderScreen(name = "Settings Screen")
+            PlaceholderScreen(name = "Settings Screen", currentRoute, onNavigate)
         }
         composable(SHARE) {
-            PlaceholderScreen(name = "Share Screen")
+            PlaceholderScreen(name = "Share Screen", currentRoute, onNavigate)
         }
         composable(LOGIN) {
-            PlaceholderScreen(name = "Login Screen")
+            PlaceholderScreen(name = "Login Screen", currentRoute, onNavigate)
         }
         composable(SPLASH) {
-            PlaceholderScreen(name = "Splash Screen")
+            PlaceholderScreen(name = "Splash Screen", currentRoute, onNavigate)
         }
     }
 }
 
 @Composable
-private fun PlaceholderScreen(name: String) {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = name)
+private fun PlaceholderScreen(
+    name: String,
+    currentRoute: String?,
+    onNavigate: (String) -> Unit
+) {
+    Scaffold(
+        bottomBar = {
+            HomeBottomNavigation(
+                currentRoute = currentRoute,
+                onNavigate = onNavigate
+            )
+        }
+    ) { paddingValues ->
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues),
+            contentAlignment = Alignment.Center
+        ) {
+            Text(text = name)
+        }
     }
 }

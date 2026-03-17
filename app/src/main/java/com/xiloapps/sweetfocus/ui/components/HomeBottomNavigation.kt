@@ -14,10 +14,14 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 
 @Composable
-fun HomeBottomNavigation() {
+fun HomeBottomNavigation(
+    currentRoute: String?,
+    onNavigate: (String) -> Unit
+) {
     NavigationBar(
         containerColor = Color.White,
         modifier = Modifier
@@ -25,48 +29,56 @@ fun HomeBottomNavigation() {
             .shadow(12.dp),
         tonalElevation = 0.dp
     ) {
-        NavigationBarItem(
-            selected = true,
-            onClick = {},
-            icon = { Icon(Icons.Rounded.Timer, contentDescription = "Timer") },
-            label = { Text("Timer", fontSize = 11.sp, fontWeight = FontWeight.SemiBold) },
-            colors = NavigationBarItemDefaults.colors(
-                selectedIconColor = SoftPurple,
-                selectedTextColor = SoftPurple,
-                unselectedIconColor = Color(0xFFB8B7B5),
-                unselectedTextColor = Color(0xFFB8B7B5),
-                indicatorColor = Color.Transparent
+        val items = listOf(
+            NavigationItem(
+                route = SweetFocusDestinations.HOME,
+                icon = Icons.Rounded.Timer,
+                label = "Timer"
+            ),
+            NavigationItem(
+                route = SweetFocusDestinations.HISTORY,
+                icon = Icons.Rounded.History,
+                label = "History"
+            ),
+            NavigationItem(
+                route = SweetFocusDestinations.STATISTICS,
+                icon = Icons.Rounded.BarChart,
+                label = "Stats"
+            ),
+            NavigationItem(
+                route = SweetFocusDestinations.SETTINGS,
+                icon = Icons.Rounded.Settings,
+                label = "Settings"
             )
         )
-        NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Rounded.History, contentDescription = "History") },
-            label = { Text("History", fontSize = 11.sp) },
-            colors = NavigationBarItemDefaults.colors(
-                unselectedIconColor = Color(0xFFB8B7B5),
-                unselectedTextColor = Color(0xFFB8B7B5)
+
+        items.forEach { item ->
+            val isSelected = currentRoute == item.route
+            NavigationBarItem(
+                selected = isSelected,
+                onClick = { onNavigate(item.route) },
+                icon = { Icon(item.icon, contentDescription = item.label) },
+                label = { 
+                    Text(
+                        text = item.label, 
+                        fontSize = 11.sp, 
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                    ) 
+                },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = SoftPurple,
+                    selectedTextColor = SoftPurple,
+                    unselectedIconColor = Color(0xFFB8B7B5),
+                    unselectedTextColor = Color(0xFFB8B7B5),
+                    indicatorColor = Color.Transparent
+                )
             )
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Rounded.BarChart, contentDescription = "Stats") },
-            label = { Text("Statistics", fontSize = 11.sp) },
-            colors = NavigationBarItemDefaults.colors(
-                unselectedIconColor = Color(0xFFB8B7B5),
-                unselectedTextColor = Color(0xFFB8B7B5)
-            )
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = { Icon(Icons.Rounded.Settings, contentDescription = "Settings") },
-            label = { Text("Settings", fontSize = 11.sp) },
-            colors = NavigationBarItemDefaults.colors(
-                unselectedIconColor = Color(0xFFB8B7B5),
-                unselectedTextColor = Color(0xFFB8B7B5)
-            )
-        )
+        }
     }
 }
+
+private data class NavigationItem(
+    val route: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector,
+    val label: String
+)

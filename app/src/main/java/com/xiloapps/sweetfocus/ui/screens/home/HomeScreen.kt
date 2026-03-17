@@ -15,7 +15,10 @@ import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
-fun HomeScreen() {
+fun HomeScreen(
+    currentRoute: String? = null,
+    onNavigate: (String) -> Unit = {}
+) {
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -35,7 +38,12 @@ fun HomeScreen() {
 
         Scaffold(
             containerColor = Color.Transparent,
-            bottomBar = { HomeBottomNavigation() }
+            bottomBar = { 
+                HomeBottomNavigation(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate
+                ) 
+            }
         ) { paddingValues ->
             Column(
                 modifier = Modifier
