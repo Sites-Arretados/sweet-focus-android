@@ -7,7 +7,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
-import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusNavGraph
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
 class MainActivity : ComponentActivity() {
@@ -19,7 +19,7 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    HomeScreen()
+                    SweetFocusNavGraph()
                 }
             }
         }
