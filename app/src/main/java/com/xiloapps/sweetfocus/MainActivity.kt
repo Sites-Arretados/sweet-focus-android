@@ -3,14 +3,11 @@ package com.xiloapps.sweetfocus
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
 class MainActivity : ComponentActivity() {
@@ -22,19 +19,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = MaterialTheme.colorScheme.background
                 ) {
-                    SweetFocusApp()
+                    HomeScreen()
                 }
             }
         }
-    }
-}
-
-@Composable
-fun SweetFocusApp() {
-    Box(
-        modifier = Modifier.fillMaxSize(),
-        contentAlignment = Alignment.Center
-    ) {
-        Text(text = "Sweet Focus")
     }
 }

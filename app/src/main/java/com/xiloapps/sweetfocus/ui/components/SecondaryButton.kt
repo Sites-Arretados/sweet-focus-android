@@ -1,7 +1,6 @@
 package com.xiloapps.sweetfocus.ui.components
 
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -26,9 +25,7 @@ fun SecondaryButton(
 ) {
     Button(
         onClick = onClick,
-        // Match 200dp width and 52dp height from design (btn2)
         modifier = modifier
-            .width(200.dp)
             .height(52.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
