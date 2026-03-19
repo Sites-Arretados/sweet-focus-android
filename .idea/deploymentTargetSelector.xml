@@ -11,6 +11,9 @@
       <SelectionState runConfigName="SecondaryButtonTest">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
+      <SelectionState runConfigName="Tests in 'com.xiloapps.sweetfocus'">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
     </selectionStates>
   </component>
 </project>
