@@ -3,11 +3,11 @@ package com.xiloapps.sweetfocus.ui.screens.statistics
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.xiloapps.sweetfocus.data.repository.InMemoryStudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
 import org.junit.Test
+import kotlin.collections.emptyList
 
 class StatisticsScreenTest {
 
@@ -16,11 +16,9 @@ class StatisticsScreenTest {
 
     @Test
     fun statisticsScreen_whenEmpty_displaysNoStatsMessage() {
-        val emptyRepository = InMemoryStudySessionRepository()
-        
         composeTestRule.setContent {
             SweetFocusTheme {
-                StatisticsScreen(repository = emptyRepository)
+                StatisticsScreen(sessions = emptyList())
             }
         }
 
@@ -29,17 +27,14 @@ class StatisticsScreenTest {
 
     @Test
     fun statisticsScreen_withSessions_displaysStats() {
-        val repository = InMemoryStudySessionRepository()
-        repository.saveSession(
+        val sessions = listOf(
             StudySession(
                 id = "1",
                 subject = "Mathematics",
                 focusMinutes = 25,
                 breakMinutes = 5,
                 completedAt = System.currentTimeMillis()
-            )
-        )
-        repository.saveSession(
+            ),
             StudySession(
                 id = "2",
                 subject = "Science",
@@ -51,7 +46,7 @@ class StatisticsScreenTest {
         
         composeTestRule.setContent {
             SweetFocusTheme {
-                StatisticsScreen(repository = repository)
+                StatisticsScreen(sessions = sessions)
             }
         }
 

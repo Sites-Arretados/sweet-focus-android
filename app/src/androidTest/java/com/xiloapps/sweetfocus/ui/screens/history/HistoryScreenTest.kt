@@ -3,7 +3,6 @@ package com.xiloapps.sweetfocus.ui.screens.history
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
-import com.xiloapps.sweetfocus.data.repository.InMemoryStudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
@@ -16,11 +15,9 @@ class HistoryScreenTest {
 
     @Test
     fun historyScreen_whenEmpty_displaysNoSessionsMessage() {
-        val emptyRepository = InMemoryStudySessionRepository()
-        
         composeTestRule.setContent {
             SweetFocusTheme {
-                HistoryScreen(repository = emptyRepository)
+                HistoryScreen(sessions = emptyList())
             }
         }
 
@@ -29,17 +26,14 @@ class HistoryScreenTest {
 
     @Test
     fun historyScreen_withSessions_displaysList() {
-        val repository = InMemoryStudySessionRepository()
-        repository.saveSession(
+        val sessions = listOf(
             StudySession(
                 id = "1",
                 subject = "Mathematics",
                 focusMinutes = 25,
                 breakMinutes = 5,
                 completedAt = System.currentTimeMillis()
-            )
-        )
-        repository.saveSession(
+            ),
             StudySession(
                 id = "2",
                 subject = "Science",
@@ -51,7 +45,7 @@ class HistoryScreenTest {
         
         composeTestRule.setContent {
             SweetFocusTheme {
-                HistoryScreen(repository = repository)
+                HistoryScreen(sessions = sessions)
             }
         }
 

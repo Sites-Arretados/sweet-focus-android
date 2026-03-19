@@ -16,7 +16,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.xiloapps.sweetfocus.data.repository.InMemoryStudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
@@ -27,9 +26,9 @@ import java.util.*
 fun HistoryScreen(
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
-    repository: InMemoryStudySessionRepository = InMemoryStudySessionRepository.getInstance()
+    sessions: List<StudySession> = emptyList()
 ) {
-    val sessions = remember { repository.getSessions() }.reversed()
+    val reversedSessions = remember(sessions) { sessions.reversed() }
 
     Box(
         modifier = Modifier
@@ -74,7 +73,7 @@ fun HistoryScreen(
 
                 Spacer(modifier = Modifier.height(16.dp))
 
-                if (sessions.isEmpty()) {
+                if (reversedSessions.isEmpty()) {
                     Box(
                         modifier = Modifier.fillMaxSize(),
                         contentAlignment = Alignment.Center
@@ -90,7 +89,7 @@ fun HistoryScreen(
                         verticalArrangement = Arrangement.spacedBy(12.dp),
                         contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
-                        items(sessions) { session ->
+                        items(reversedSessions) { session ->
                             HistoryItem(session)
                         }
                     }

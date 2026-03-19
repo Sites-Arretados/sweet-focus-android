@@ -16,9 +16,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.xiloapps.sweetfocus.data.repository.InMemoryStudySessionRepository
 import com.xiloapps.sweetfocus.domain.logic.StatisticsCalculator
 import com.xiloapps.sweetfocus.domain.logic.StudyStatistics
+import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
@@ -26,9 +26,8 @@ import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 fun StatisticsScreen(
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
-    repository: InMemoryStudySessionRepository = InMemoryStudySessionRepository.getInstance()
+    sessions: List<StudySession> = emptyList()
 ) {
-    val sessions = remember { repository.getSessions() }
     val stats = remember(sessions) { StatisticsCalculator.calculate(sessions) }
 
     Box(
