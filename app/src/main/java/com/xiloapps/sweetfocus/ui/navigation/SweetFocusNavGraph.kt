@@ -7,6 +7,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -16,6 +17,8 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.xiloapps.sweetfocus.data.repository.InMemoryStudySessionRepository
+import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HISTORY
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HOME
@@ -26,15 +29,19 @@ import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SPLASH
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.STATISTICS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SUMMARY_ROUTE_TEMPLATE
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER
+import com.xiloapps.sweetfocus.ui.screens.history.HistoryScreen
 import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
+import com.xiloapps.sweetfocus.ui.screens.statistics.StatisticsScreen
 import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
 import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
+import java.util.UUID
 
 @Composable
 fun SweetFocusNavGraph() {
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
+    val repository = remember { InMemoryStudySessionRepository.getInstance() }
 
     val onNavigate: (String) -> Unit = { route ->
         navController.navigate(route) {
@@ -85,15 +92,33 @@ fun SweetFocusNavGraph() {
                 subject = subject,
                 focusMinutes = focusMinutes,
                 breakMinutes = breakMinutes,
-                onSave = { onNavigate(HOME) },
+                onSave = {
+                    val session = StudySession(
+                        id = UUID.randomUUID().toString(),
+                        subject = subject,
+                        focusMinutes = focusMinutes,
+                        breakMinutes = breakMinutes,
+                        completedAt = System.currentTimeMillis()
+                    )
+                    repository.saveSession(session)
+                    onNavigate(HOME)
+                },
                 onDiscard = { onNavigate(HOME) }
             )
         }
         composable(HISTORY) {
-            PlaceholderScreen(name = "History Screen", currentRoute, onNavigate)
+            HistoryScreen(
+                currentRoute = currentRoute,
+                onNavigate = onNavigate,
+                repository = repository
+            )
         }
         composable(STATISTICS) {
-            PlaceholderScreen(name = "Statistics Screen", currentRoute, onNavigate)
+            StatisticsScreen(
+                currentRoute = currentRoute,
+                onNavigate = onNavigate,
+                repository = repository
+            )
         }
         composable(SETTINGS) {
             PlaceholderScreen(name = "Settings Screen", currentRoute, onNavigate)

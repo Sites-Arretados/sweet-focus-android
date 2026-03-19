@@ -39,6 +39,24 @@ class SummaryScreenTest {
     }
 
     @Test
+    fun summaryScreen_displaysSaveAndDiscardButtons() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                SummaryScreen(
+                    subject = "Math",
+                    focusMinutes = 25,
+                    breakMinutes = 5,
+                    onSave = {},
+                    onDiscard = {}
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Save Session").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Discard").assertIsDisplayed()
+    }
+
+    @Test
     fun summaryScreen_clickingSave_triggersCallback() {
         var saveClicked = false
         composeTestRule.setContent {
