@@ -10,10 +10,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import androidx.navigation.navArgument
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HISTORY
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HOME
@@ -22,9 +24,10 @@ import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SETTINGS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SHARE
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SPLASH
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.STATISTICS
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SUMMARY
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SUMMARY_ROUTE_TEMPLATE
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER
 import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
+import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
 import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
 
 @Composable
@@ -35,16 +38,10 @@ fun SweetFocusNavGraph() {
 
     val onNavigate: (String) -> Unit = { route ->
         navController.navigate(route) {
-            // Pop up to the start destination of the graph to
-            // avoid building up a large stack of destinations
-            // on the back stack as users select items
             popUpTo(navController.graph.findStartDestination().id) {
                 saveState = true
             }
-            // Avoid multiple copies of the same destination when
-            // reselecting the same item
             launchSingleTop = true
-            // Restore state when reselecting a previously selected item
             restoreState = true
         }
     }
@@ -62,11 +59,35 @@ fun SweetFocusNavGraph() {
         composable(TIMER) {
             TimerScreen(
                 currentRoute = currentRoute,
-                onNavigate = onNavigate
+                onNavigate = onNavigate,
+                onTimerFinished = { subject, focus, breakTime ->
+                    navController.navigate(
+                        SweetFocusDestinations.createSummaryRoute(subject, focus, breakTime)
+                    ) {
+                        popUpTo(TIMER) { inclusive = true }
+                    }
+                }
             )
         }
-        composable(SUMMARY) {
-            PlaceholderScreen(name = "Summary Screen", currentRoute, onNavigate)
+        composable(
+            route = SUMMARY_ROUTE_TEMPLATE,
+            arguments = listOf(
+                navArgument("subject") { type = NavType.StringType },
+                navArgument("focusMinutes") { type = NavType.IntType },
+                navArgument("breakMinutes") { type = NavType.IntType }
+            )
+        ) { backStackEntry ->
+            val subject = backStackEntry.arguments?.getString("subject") ?: ""
+            val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 0
+            val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 0
+            
+            SummaryScreen(
+                subject = subject,
+                focusMinutes = focusMinutes,
+                breakMinutes = breakMinutes,
+                onSave = { onNavigate(HOME) },
+                onDiscard = { onNavigate(HOME) }
+            )
         }
         composable(HISTORY) {
             PlaceholderScreen(name = "History Screen", currentRoute, onNavigate)

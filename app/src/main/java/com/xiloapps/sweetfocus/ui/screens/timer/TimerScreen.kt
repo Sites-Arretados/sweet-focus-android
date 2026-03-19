@@ -6,7 +6,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -19,12 +19,33 @@ import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.components.ProgressRing
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
+import kotlinx.coroutines.delay
 
 @Composable
 fun TimerScreen(
     currentRoute: String? = null,
-    onNavigate: (String) -> Unit = {}
+    onNavigate: (String) -> Unit = {},
+    onTimerFinished: (String, Int, Int) -> Unit = { _, _, _ -> }
 ) {
+    // Timer State
+    val totalDurationSeconds = 25 * 60
+    var remainingSeconds by remember { mutableIntStateOf(totalDurationSeconds) }
+    var isRunning by remember { mutableStateOf(false) }
+
+    // Countdown Logic
+    LaunchedEffect(isRunning) {
+        if (isRunning) {
+            while (remainingSeconds > 0 && isRunning) {
+                delay(1000L)
+                remainingSeconds -= 1
+            }
+            if (remainingSeconds == 0) {
+                isRunning = false
+                onTimerFinished("Mathematics", 25, 5)
+            }
+        }
+    }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -92,12 +113,13 @@ fun TimerScreen(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 // Progress Ring with Timer
+                val progress = remainingSeconds.toFloat() / totalDurationSeconds.toFloat()
                 ProgressRing(
-                    progress = 0.7f,
+                    progress = progress,
                     modifier = Modifier.size(280.dp)
                 ) {
                     Text(
-                        text = "25:00",
+                        text = formatSecondsToTime(remainingSeconds),
                         color = Color(0xFF7A4DA3),
                         fontSize = 48.sp,
                         fontWeight = FontWeight.Bold
@@ -135,8 +157,8 @@ fun TimerScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     TimerButton(
-                        text = "Pause",
-                        onClick = {},
+                        text = if (isRunning) "Pause" else "Resume",
+                        onClick = { isRunning = !isRunning },
                         containerColor = Color(0xFFF1ECFF),
                         contentColor = Color(0xFF7A4DA3),
                         borderColor = Color(0xFFE0D4F0),
@@ -144,7 +166,10 @@ fun TimerScreen(
                     )
                     TimerButton(
                         text = "Stop",
-                        onClick = {},
+                        onClick = {
+                            isRunning = false
+                            remainingSeconds = totalDurationSeconds
+                        },
                         containerColor = Color(0xFFFFEAF4),
                         contentColor = Color(0xFFF8C8DC),
                         borderColor = Color(0xFFF8C8DC).copy(alpha = 0.3f),
@@ -154,6 +179,12 @@ fun TimerScreen(
             }
         }
     }
+}
+
+private fun formatSecondsToTime(seconds: Int): String {
+    val minutes = seconds / 60
+    val remainingSeconds = seconds % 60
+    return "%02d:%02d".format(minutes, remainingSeconds)
 }
 
 @Composable
