@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -34,6 +35,26 @@ fun TimerScreen(
     val totalDurationSeconds = focusMinutes * 60
     var remainingSeconds by remember(totalDurationSeconds) { mutableIntStateOf(totalDurationSeconds) }
     var isRunning by remember { mutableStateOf(false) }
+    var isStarted by remember { mutableStateOf(false) }
+    var showStopConfirmation by remember { mutableStateOf(false) }
+
+    val isCompleted = remainingSeconds == 0
+    val hasProgress = remainingSeconds < totalDurationSeconds
+
+    // Status Label logic
+    val statusLabel = when {
+        isCompleted -> "Completed"
+        isRunning -> "Focusing"
+        isStarted -> "Paused"
+        else -> "Ready to focus"
+    }
+
+    // Primary Button Text logic
+    val primaryButtonText = when {
+        isRunning -> "Pause"
+        isStarted -> "Resume"
+        else -> "Start"
+    }
 
     // Countdown Logic
     LaunchedEffect(isRunning) {
@@ -42,11 +63,44 @@ fun TimerScreen(
                 delay(1000L)
                 remainingSeconds -= 1
             }
-            if (remainingSeconds == 0) {
-                isRunning = false
-                onTimerFinished(subject, focusMinutes, breakMinutes)
-            }
         }
+    }
+
+    // Completion Handling
+    LaunchedEffect(isCompleted) {
+        if (isCompleted) {
+            isRunning = false
+            isStarted = false
+            delay(1200L)
+            onTimerFinished(subject, focusMinutes, breakMinutes)
+        }
+    }
+
+    if (showStopConfirmation) {
+        AlertDialog(
+            onDismissRequest = { },
+            title = { Text(text = "Stop Session?", fontWeight = FontWeight.Bold) },
+            text = { Text(text = "Are you sure you want to stop this session? Your progress will be lost.") },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        isRunning = false
+                        isStarted = false
+                        remainingSeconds = totalDurationSeconds
+                    },
+                    modifier = Modifier.testTag("confirm_stop_button")
+                ) {
+                    Text("Stop", color = Color(0xFFF8C8DC))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { }) {
+                    Text("Cancel", color = Color(0xFF7A4DA3))
+                }
+            },
+            containerColor = Color.White,
+            shape = RoundedCornerShape(24.dp)
+        )
     }
 
     Box(
@@ -54,7 +108,7 @@ fun TimerScreen(
             .fillMaxSize()
             .background(Color(0xFFFEFBFF))
     ) {
-        // Simplified background gradients to match the design's soft look
+        // Simplified background gradients
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -105,11 +159,12 @@ fun TimerScreen(
                         fontWeight = FontWeight.SemiBold
                     )
                     Text(
-                        text = "FOCUS SESSION",
-                        color = Color(0xFFB8A5CC),
+                        text = statusLabel.uppercase(),
+                        color = if (isCompleted) Color(0xFF4CAF50) else Color(0xFFB8A5CC),
                         fontSize = 13.sp,
-                        fontWeight = FontWeight.Medium,
-                        letterSpacing = 1.sp
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 1.sp,
+                        modifier = Modifier.testTag("timer_status_label")
                     )
                 }
 
@@ -125,7 +180,8 @@ fun TimerScreen(
                         text = formatSecondsToTime(remainingSeconds),
                         color = Color(0xFF7A4DA3),
                         fontSize = 48.sp,
-                        fontWeight = FontWeight.Bold
+                        fontWeight = FontWeight.Bold,
+                        modifier = Modifier.testTag("timer_display_text")
                     )
                 }
 
@@ -160,23 +216,35 @@ fun TimerScreen(
                     horizontalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     TimerButton(
-                        text = if (isRunning) "Pause" else "Resume",
-                        onClick = { isRunning = !isRunning },
+                        text = primaryButtonText,
+                        onClick = { 
+                            if (!isCompleted) {
+                                if (!isStarted) isStarted = true
+                                isRunning = !isRunning
+                            }
+                        },
                         containerColor = Color(0xFFF1ECFF),
                         contentColor = Color(0xFF7A4DA3),
                         borderColor = Color(0xFFE0D4F0),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("primary_timer_button")
                     )
                     TimerButton(
                         text = "Stop",
                         onClick = {
-                            isRunning = false
-                            remainingSeconds = totalDurationSeconds
+                            if (!hasProgress || isCompleted) {
+                                isRunning = false
+                                isStarted = false
+                                remainingSeconds = totalDurationSeconds
+                            }
                         },
                         containerColor = Color(0xFFFFEAF4),
                         contentColor = Color(0xFFF8C8DC),
                         borderColor = Color(0xFFF8C8DC).copy(alpha = 0.3f),
-                        modifier = Modifier.weight(1f)
+                        modifier = Modifier
+                            .weight(1f)
+                            .testTag("stop_timer_button")
                     )
                 }
             }

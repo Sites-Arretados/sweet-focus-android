@@ -28,7 +28,6 @@ import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SHARE
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SPLASH
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.STATISTICS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SUMMARY_ROUTE_TEMPLATE
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER_ROUTE_TEMPLATE
 import com.xiloapps.sweetfocus.ui.screens.create.CreateSessionScreen
 import com.xiloapps.sweetfocus.ui.screens.history.HistoryScreen
@@ -112,7 +111,7 @@ fun SweetFocusNavGraph(
                     navController.navigate(
                         SweetFocusDestinations.createSummaryRoute(s, f, b)
                     ) {
-                        popUpTo(TIMER) { inclusive = true }
+                        popUpTo(TIMER_ROUTE_TEMPLATE) { inclusive = true }
                     }
                 }
             )
