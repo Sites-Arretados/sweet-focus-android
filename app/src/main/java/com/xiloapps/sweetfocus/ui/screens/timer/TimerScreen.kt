@@ -22,29 +22,43 @@ import com.xiloapps.sweetfocus.ui.components.ProgressRing
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import kotlinx.coroutines.delay
 
+enum class TimerPhase {
+    FOCUS, BREAK
+}
+
 @Composable
 fun TimerScreen(
     subject: String = "Mathematics",
     focusMinutes: Int = 25,
     breakMinutes: Int = 5,
+    totalFocusSessions: Int = 1,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
     onTimerFinished: (String, Int, Int) -> Unit = { _, _, _ -> }
 ) {
+    // Pomodoro State
+    var currentPhase by remember { mutableStateOf(TimerPhase.FOCUS) }
+    var currentSession by remember { mutableIntStateOf(1) }
+    
     // Timer State
-    val totalDurationSeconds = focusMinutes * 60
-    var remainingSeconds by remember(totalDurationSeconds) { mutableIntStateOf(totalDurationSeconds) }
+    val focusSeconds = focusMinutes * 60
+    val breakSeconds = breakMinutes * 60
+    
+    var remainingSeconds by remember { 
+        mutableIntStateOf(if (currentPhase == TimerPhase.FOCUS) focusSeconds else breakSeconds) 
+    }
     var isRunning by remember { mutableStateOf(false) }
     var isStarted by remember { mutableStateOf(false) }
     var showStopConfirmation by remember { mutableStateOf(false) }
 
     val isCompleted = remainingSeconds == 0
+    val totalDurationSeconds = if (currentPhase == TimerPhase.FOCUS) focusSeconds else breakSeconds
     val hasProgress = remainingSeconds < totalDurationSeconds
 
     // Status Label logic
     val statusLabel = when {
+        isRunning -> if (currentPhase == TimerPhase.FOCUS) "Focusing" else "Break Time ☕"
         isCompleted -> "Completed"
-        isRunning -> "Focusing"
         isStarted -> "Paused"
         else -> "Ready to focus"
     }
@@ -57,7 +71,7 @@ fun TimerScreen(
     }
 
     // Countdown Logic
-    LaunchedEffect(isRunning) {
+    LaunchedEffect(isRunning, currentPhase, currentSession) {
         if (isRunning) {
             while (remainingSeconds > 0 && isRunning) {
                 delay(1000L)
@@ -66,13 +80,37 @@ fun TimerScreen(
         }
     }
 
-    // Completion Handling
-    LaunchedEffect(isCompleted) {
+    // Phase Transition & Completion Handling
+    LaunchedEffect(isCompleted, currentPhase, currentSession) {
         if (isCompleted) {
             isRunning = false
             isStarted = false
-            delay(1200L)
-            onTimerFinished(subject, focusMinutes, breakMinutes)
+            
+            when (currentPhase) {
+                TimerPhase.FOCUS -> {
+                    if (currentSession < totalFocusSessions) {
+                        // Transition to BREAK
+                        delay(1000L)
+                        currentPhase = TimerPhase.BREAK
+                        remainingSeconds = breakSeconds
+                        isRunning = true // Auto-start break
+                        isStarted = true
+                    } else {
+                        // Complete the whole flow
+                        delay(1200L)
+                        onTimerFinished(subject, focusMinutes, breakMinutes)
+                    }
+                }
+                TimerPhase.BREAK -> {
+                    // Transition back to FOCUS
+                    delay(1000L)
+                    currentSession += 1
+                    currentPhase = TimerPhase.FOCUS
+                    remainingSeconds = focusSeconds
+                    isRunning = true // Auto-start focus
+                    isStarted = true
+                }
+            }
         }
     }
 
@@ -86,7 +124,9 @@ fun TimerScreen(
                     onClick = {
                         isRunning = false
                         isStarted = false
-                        remainingSeconds = totalDurationSeconds
+                        currentPhase = TimerPhase.FOCUS
+                        currentSession = 1
+                        remainingSeconds = focusSeconds
                     },
                     modifier = Modifier.testTag("confirm_stop_button")
                 ) {
@@ -152,12 +192,21 @@ fun TimerScreen(
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
-                    Text(
-                        text = subject,
-                        color = Color(0xFF7A4DA3),
-                        fontSize = 20.sp,
-                        fontWeight = FontWeight.SemiBold
-                    )
+                    if (currentPhase == TimerPhase.FOCUS) {
+                        Text(
+                            text = subject,
+                            color = Color(0xFF7A4DA3),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    } else {
+                        Text(
+                            text = "Relax",
+                            color = Color(0xFFB8A5CC),
+                            fontSize = 20.sp,
+                            fontWeight = FontWeight.SemiBold
+                        )
+                    }
                     Text(
                         text = statusLabel.uppercase(),
                         color = if (isCompleted) Color(0xFF4CAF50) else Color(0xFFB8A5CC),
@@ -171,7 +220,7 @@ fun TimerScreen(
                 Spacer(modifier = Modifier.height(32.dp))
 
                 // Progress Ring with Timer
-                val progress = remainingSeconds.toFloat() / totalDurationSeconds.toFloat()
+                val progress = if (totalDurationSeconds > 0) remainingSeconds.toFloat() / totalDurationSeconds.toFloat() else 0f
                 ProgressRing(
                     progress = progress,
                     modifier = Modifier.size(280.dp)
@@ -192,20 +241,20 @@ fun TimerScreen(
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    SessionDot(isActive = true)
-                    SessionDot(isActive = false)
-                    SessionDot(isActive = false)
-                    SessionDot(isActive = false)
+                    repeat(totalFocusSessions) { index ->
+                        SessionDot(isActive = index + 1 == currentSession && currentPhase == TimerPhase.FOCUS)
+                    }
                 }
 
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Session 1 of 4",
+                    text = "Session $currentSession of $totalFocusSessions",
                     color = Color(0xFFB8A5CC),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
-                    letterSpacing = 0.5.sp
+                    letterSpacing = 0.5.sp,
+                    modifier = Modifier.testTag("session_progress_label")
                 )
 
                 Spacer(modifier = Modifier.height(32.dp))
@@ -236,7 +285,9 @@ fun TimerScreen(
                             if (!hasProgress || isCompleted) {
                                 isRunning = false
                                 isStarted = false
-                                remainingSeconds = totalDurationSeconds
+                                currentPhase = TimerPhase.FOCUS
+                                currentSession = 1
+                                remainingSeconds = focusSeconds
                             }
                         },
                         containerColor = Color(0xFFFFEAF4),

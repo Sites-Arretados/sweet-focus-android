@@ -81,9 +81,9 @@ fun SweetFocusNavGraph(
         }
         composable(CREATE_SESSION) {
             CreateSessionScreen(
-                onStartFocus = { subject, focus, breakTime ->
+                onStartFocus = { subject, focus, breakTime, totalSessions ->
                     navController.navigate(
-                        SweetFocusDestinations.createTimerRoute(subject, focus, breakTime)
+                        SweetFocusDestinations.createTimerRoute(subject, focus, breakTime, totalSessions)
                     )
                 },
                 onBack = { navController.popBackStack() }
@@ -94,17 +94,20 @@ fun SweetFocusNavGraph(
             arguments = listOf(
                 navArgument("subject") { type = NavType.StringType },
                 navArgument("focusMinutes") { type = NavType.IntType },
-                navArgument("breakMinutes") { type = NavType.IntType }
+                navArgument("breakMinutes") { type = NavType.IntType },
+                navArgument("totalFocusSessions") { type = NavType.IntType }
             )
         ) { backStackEntry ->
             val subject = backStackEntry.arguments?.getString("subject") ?: ""
             val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 25
             val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 5
+            val totalFocusSessions = backStackEntry.arguments?.getInt("totalFocusSessions") ?: 1
 
             TimerScreen(
                 subject = subject,
                 focusMinutes = focusMinutes,
                 breakMinutes = breakMinutes,
+                totalFocusSessions = totalFocusSessions,
                 currentRoute = currentRoute,
                 onNavigate = onNavigate,
                 onTimerFinished = { s, f, b ->

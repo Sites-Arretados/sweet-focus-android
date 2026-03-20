@@ -16,7 +16,7 @@ class CreateSessionScreenTest {
     fun createSessionScreen_displaysInitialState() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                CreateSessionScreen(onStartFocus = { _, _, _ -> })
+                CreateSessionScreen(onStartFocus = { _, _, _, _ -> })
             }
         }
 
@@ -25,6 +25,7 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("subject_input").assertIsDisplayed()
         composeTestRule.onNodeWithTag("focus_input").assertIsDisplayed()
         composeTestRule.onNodeWithTag("break_input").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("sessions_input").assertIsDisplayed()
         composeTestRule.onNodeWithTag("start_focus_button").assertIsDisplayed()
     }
 
@@ -32,7 +33,7 @@ class CreateSessionScreenTest {
     fun createSessionScreen_userInput_updatesState() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                CreateSessionScreen(onStartFocus = { _, _, _ -> })
+                CreateSessionScreen(onStartFocus = { _, _, _, _ -> })
             }
         }
 
@@ -41,10 +42,13 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("focus_input").performTextInput("50")
         composeTestRule.onNodeWithTag("break_input").performTextClearance()
         composeTestRule.onNodeWithTag("break_input").performTextInput("15")
+        composeTestRule.onNodeWithTag("sessions_input").performTextClearance()
+        composeTestRule.onNodeWithTag("sessions_input").performTextInput("4")
 
         composeTestRule.onNodeWithTag("subject_input").assertTextContains("Kotlin Study")
         composeTestRule.onNodeWithTag("focus_input").assertTextContains("50")
         composeTestRule.onNodeWithTag("break_input").assertTextContains("15")
+        composeTestRule.onNodeWithTag("sessions_input").assertTextContains("4")
     }
 
     @Test
@@ -52,14 +56,16 @@ class CreateSessionScreenTest {
         var capturedSubject = ""
         var capturedFocus = 0
         var capturedBreak = 0
+        var capturedSessions = 0
 
         composeTestRule.setContent {
             SweetFocusTheme {
                 CreateSessionScreen(
-                    onStartFocus = { subject, focus, breakTime ->
+                    onStartFocus = { subject, focus, breakTime, totalSessions ->
                         capturedSubject = subject
                         capturedFocus = focus
                         capturedBreak = breakTime
+                        capturedSessions = totalSessions
                     }
                 )
             }
@@ -70,12 +76,15 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("focus_input").performTextInput("30")
         composeTestRule.onNodeWithTag("break_input").performTextClearance()
         composeTestRule.onNodeWithTag("break_input").performTextInput("10")
+        composeTestRule.onNodeWithTag("sessions_input").performTextClearance()
+        composeTestRule.onNodeWithTag("sessions_input").performTextInput("3")
 
         composeTestRule.onNodeWithTag("start_focus_button").performClick()
 
         assertEquals("Design", capturedSubject)
         assertEquals(30, capturedFocus)
         assertEquals(10, capturedBreak)
+        assertEquals(3, capturedSessions)
     }
 
     @Test
@@ -85,7 +94,7 @@ class CreateSessionScreenTest {
         composeTestRule.setContent {
             SweetFocusTheme {
                 CreateSessionScreen(
-                    onStartFocus = { subject, _, _ ->
+                    onStartFocus = { subject, _, _, _ ->
                         capturedSubject = subject
                     }
                 )

@@ -3,7 +3,6 @@ package com.xiloapps.sweetfocus.ui.navigation
 object SweetFocusDestinations {
     const val HOME = "home"
     const val CREATE_SESSION = "create_session"
-    const val TIMER = "timer"
     const val HISTORY = "history"
     const val STATISTICS = "statistics"
     const val SETTINGS = "settings"
@@ -11,11 +10,11 @@ object SweetFocusDestinations {
     const val LOGIN = "login"
     const val SPLASH = "splash"
 
-    fun createTimerRoute(subject: String, focusMinutes: Int, breakMinutes: Int): String {
-        return "timer/$subject/$focusMinutes/$breakMinutes"
+    fun createTimerRoute(subject: String, focusMinutes: Int, breakMinutes: Int, totalFocusSessions: Int): String {
+        return "timer/$subject/$focusMinutes/$breakMinutes/$totalFocusSessions"
     }
 
-    const val TIMER_ROUTE_TEMPLATE = "timer/{subject}/{focusMinutes}/{breakMinutes}"
+    const val TIMER_ROUTE_TEMPLATE = "timer/{subject}/{focusMinutes}/{breakMinutes}/{totalFocusSessions}"
 
     fun createSummaryRoute(subject: String, focusMinutes: Int, breakMinutes: Int): String {
         return "summary/$subject/$focusMinutes/$breakMinutes"

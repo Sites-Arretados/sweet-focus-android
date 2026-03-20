@@ -22,12 +22,13 @@ import androidx.compose.ui.platform.testTag
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateSessionScreen(
-    onStartFocus: (String, Int, Int) -> Unit,
+    onStartFocus: (String, Int, Int, Int) -> Unit,
     onBack: () -> Unit = {}
 ) {
     var subject by remember { mutableStateOf("") }
     var focusMinutes by remember { mutableStateOf("25") }
     var breakMinutes by remember { mutableStateOf("5") }
+    var totalFocusSessions by remember { mutableStateOf("1") }
 
     Box(
         modifier = Modifier
@@ -117,6 +118,16 @@ fun CreateSessionScreen(
                     )
                 }
 
+                // Total Focus Sessions Input
+                InputField(
+                    label = "Focus Sessions",
+                    value = totalFocusSessions,
+                    onValueChange = { if (it.all { char -> char.isDigit() }) totalFocusSessions = it },
+                    placeholder = "1",
+                    keyboardType = KeyboardType.Number,
+                    testTag = "sessions_input"
+                )
+
                 Spacer(modifier = Modifier.weight(1f))
 
                 PrimaryButton(
@@ -124,8 +135,9 @@ fun CreateSessionScreen(
                     onClick = {
                         val fMins = focusMinutes.toIntOrNull() ?: 25
                         val bMins = breakMinutes.toIntOrNull() ?: 5
+                        val tSessions = totalFocusSessions.toIntOrNull() ?: 1
                         val sub = subject.ifBlank { "Deep Focus" }
-                        onStartFocus(sub, fMins, bMins)
+                        onStartFocus(sub, fMins, bMins, tSessions)
                     },
                     modifier = Modifier
                         .fillMaxWidth()
