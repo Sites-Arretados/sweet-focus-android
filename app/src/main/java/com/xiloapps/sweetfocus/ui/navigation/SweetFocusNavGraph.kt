@@ -19,6 +19,7 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HISTORY
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HOME
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.LOGIN
@@ -28,6 +29,8 @@ import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SPLASH
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.STATISTICS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SUMMARY_ROUTE_TEMPLATE
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER_ROUTE_TEMPLATE
+import com.xiloapps.sweetfocus.ui.screens.create.CreateSessionScreen
 import com.xiloapps.sweetfocus.ui.screens.history.HistoryScreen
 import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
 import com.xiloapps.sweetfocus.ui.screens.statistics.StatisticsScreen
@@ -77,13 +80,37 @@ fun SweetFocusNavGraph(
                 onNavigate = onNavigate
             )
         }
-        composable(TIMER) {
+        composable(CREATE_SESSION) {
+            CreateSessionScreen(
+                onStartFocus = { subject, focus, breakTime ->
+                    navController.navigate(
+                        SweetFocusDestinations.createTimerRoute(subject, focus, breakTime)
+                    )
+                },
+                onBack = { navController.popBackStack() }
+            )
+        }
+        composable(
+            route = TIMER_ROUTE_TEMPLATE,
+            arguments = listOf(
+                navArgument("subject") { type = NavType.StringType },
+                navArgument("focusMinutes") { type = NavType.IntType },
+                navArgument("breakMinutes") { type = NavType.IntType }
+            )
+        ) { backStackEntry ->
+            val subject = backStackEntry.arguments?.getString("subject") ?: ""
+            val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 25
+            val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 5
+
             TimerScreen(
+                subject = subject,
+                focusMinutes = focusMinutes,
+                breakMinutes = breakMinutes,
                 currentRoute = currentRoute,
                 onNavigate = onNavigate,
-                onTimerFinished = { subject, focus, breakTime ->
+                onTimerFinished = { s, f, b ->
                     navController.navigate(
-                        SweetFocusDestinations.createSummaryRoute(subject, focus, breakTime)
+                        SweetFocusDestinations.createSummaryRoute(s, f, b)
                     ) {
                         popUpTo(TIMER) { inclusive = true }
                     }

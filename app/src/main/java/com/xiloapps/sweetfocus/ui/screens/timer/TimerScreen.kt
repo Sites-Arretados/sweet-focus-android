@@ -23,13 +23,16 @@ import kotlinx.coroutines.delay
 
 @Composable
 fun TimerScreen(
+    subject: String = "Mathematics",
+    focusMinutes: Int = 25,
+    breakMinutes: Int = 5,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
     onTimerFinished: (String, Int, Int) -> Unit = { _, _, _ -> }
 ) {
     // Timer State
-    val totalDurationSeconds = 25 * 60
-    var remainingSeconds by remember { mutableIntStateOf(totalDurationSeconds) }
+    val totalDurationSeconds = focusMinutes * 60
+    var remainingSeconds by remember(totalDurationSeconds) { mutableIntStateOf(totalDurationSeconds) }
     var isRunning by remember { mutableStateOf(false) }
 
     // Countdown Logic
@@ -41,7 +44,7 @@ fun TimerScreen(
             }
             if (remainingSeconds == 0) {
                 isRunning = false
-                onTimerFinished("Mathematics", 25, 5)
+                onTimerFinished(subject, focusMinutes, breakMinutes)
             }
         }
     }
@@ -96,7 +99,7 @@ fun TimerScreen(
                     verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Text(
-                        text = "Mathematics",
+                        text = subject,
                         color = Color(0xFF7A4DA3),
                         fontSize = 20.sp,
                         fontWeight = FontWeight.SemiBold

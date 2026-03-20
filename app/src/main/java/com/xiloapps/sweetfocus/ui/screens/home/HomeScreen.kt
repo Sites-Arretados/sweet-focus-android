@@ -55,7 +55,7 @@ fun HomeScreen(
             ) {
                 GreetingSection(name = "Luan 🌸")
                 FocusSessionCard(onStartClick = { 
-                    onNavigate(com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER) 
+                    onNavigate(com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION) 
                 })
                 TodayProgressSection(sessions = 2, focusMinutes = 50)
                 QuoteCard(quote = "Small steps every day lead to big results")

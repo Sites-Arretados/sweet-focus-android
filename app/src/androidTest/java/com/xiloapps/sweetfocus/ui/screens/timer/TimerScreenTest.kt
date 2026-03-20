@@ -30,6 +30,22 @@ class TimerScreenTest {
     }
 
     @Test
+    fun timerScreen_displaysCustomArguments() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                TimerScreen(
+                    subject = "Design Study",
+                    focusMinutes = 45,
+                    breakMinutes = 10
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Design Study").assertIsDisplayed()
+        composeTestRule.onNodeWithText("45:00").assertIsDisplayed()
+    }
+
+    @Test
     fun timerScreen_clickingResume_changesToPause() {
         composeTestRule.setContent {
             SweetFocusTheme {
