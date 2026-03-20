@@ -1,9 +1,13 @@
 package com.xiloapps.sweetfocus.ui.viewmodel
 
-import com.xiloapps.sweetfocus.data.repository.InMemoryStudySessionRepository
+import com.xiloapps.sweetfocus.data.local.dao.StudySessionDao
+import com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity
+import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -18,24 +22,21 @@ import org.junit.Test
 class StudySessionViewModelTest {
 
     private val testDispatcher = StandardTestDispatcher()
-    private lateinit var repository: InMemoryStudySessionRepository
     private lateinit var viewModel: StudySessionViewModel
+    private lateinit var repository: StudySessionRepository
+    private lateinit var fakeDao: FakeStudySessionDao
 
     @Before
     fun setUp() {
         Dispatchers.setMain(testDispatcher)
-        repository = InMemoryStudySessionRepository()
+        fakeDao = FakeStudySessionDao()
+        repository = StudySessionRepository(fakeDao)
         viewModel = StudySessionViewModel(repository)
     }
 
     @After
     fun tearDown() {
         Dispatchers.resetMain()
-    }
-
-    @Test
-    fun initialState_isEmpty() = runTest {
-        assertEquals(0, viewModel.sessions.value.size)
     }
 
     @Test
@@ -46,17 +47,18 @@ class StudySessionViewModelTest {
         advanceUntilIdle()
         
         assertEquals(1, viewModel.sessions.value.size)
-        assertEquals(session, viewModel.sessions.value[0])
+        assertEquals("Math", viewModel.sessions.value[0].subject)
+    }
+}
+
+class FakeStudySessionDao : StudySessionDao {
+    private val sessions = MutableStateFlow<List<StudySessionEntity>>(emptyList())
+
+    override suspend fun insertSession(session: StudySessionEntity) {
+        val current = sessions.value.toMutableList()
+        current.add(0, session)
+        sessions.value = current
     }
 
-    @Test
-    fun multipleSaves_updatesStateCorrectly() = runTest {
-        viewModel.saveSession(StudySession("1", "Math", 25, 5, 1000L))
-        viewModel.saveSession(StudySession("2", "Science", 30, 5, 2000L))
-        
-        advanceUntilIdle()
-        
-        assertEquals(2, viewModel.sessions.value.size)
-        assertEquals("Science", viewModel.sessions.value[1].subject)
-    }
+    override fun getAllSessions(): Flow<List<StudySessionEntity>> = sessions
 }

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,14 +35,23 @@ import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
 import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
 import java.util.UUID
 
-import androidx.compose.runtime.collectAsState
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 
 @Composable
 fun SweetFocusNavGraph(
-    studyViewModel: StudySessionViewModel = viewModel()
+    repository: StudySessionRepository
 ) {
+    val studyViewModel: StudySessionViewModel = viewModel(
+        factory = object : ViewModelProvider.Factory {
+            override fun <T : ViewModel> create(modelClass: Class<T>): T {
+                return StudySessionViewModel(repository) as T
+            }
+        }
+    )
     val navController = rememberNavController()
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route

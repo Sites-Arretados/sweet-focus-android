@@ -1,0 +1,30 @@
+package com.xiloapps.sweetfocus.data.local.database
+
+import android.content.Context
+import androidx.room.Database
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import com.xiloapps.sweetfocus.data.local.dao.StudySessionDao
+import com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity
+
+@Database(entities = [StudySessionEntity::class], version = 1, exportSchema = false)
+abstract class SweetFocusDatabase : RoomDatabase() {
+    abstract fun studySessionDao(): StudySessionDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: SweetFocusDatabase? = null
+
+        fun getDatabase(context: Context): SweetFocusDatabase {
+            return INSTANCE ?: synchronized(this) {
+                val instance = Room.databaseBuilder(
+                    context.applicationContext,
+                    SweetFocusDatabase::class.java,
+                    "sweet_focus_database"
+                ).build()
+                INSTANCE = instance
+                instance
+            }
+        }
+    }
+}
