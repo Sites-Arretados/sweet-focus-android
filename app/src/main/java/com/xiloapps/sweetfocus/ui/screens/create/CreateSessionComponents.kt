@@ -1,0 +1,409 @@
+package com.xiloapps.sweetfocus.ui.screens.create
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.rounded.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush as GraphicsBrush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.semantics.semantics
+import com.xiloapps.sweetfocus.ui.theme.*
+
+@Composable
+fun CreateSessionBackground(content: @Composable () -> Unit) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xFFFEFBFF))
+    ) {
+        // Simple mesh-like gradient approximation with radial gradients
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    GraphicsBrush.radialGradient(
+                        colors = listOf(SoftPink.copy(alpha = 0.25f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(0.2f, 0.15f)
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    GraphicsBrush.radialGradient(
+                        colors = listOf(VeryLightLavender.copy(alpha = 0.2f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(0.8f, 0.2f)
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    GraphicsBrush.radialGradient(
+                        colors = listOf(Lilac.copy(alpha = 0.18f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(0.75f, 0.7f)
+                    )
+                )
+        )
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .background(
+                    GraphicsBrush.radialGradient(
+                        colors = listOf(SoftPink.copy(alpha = 0.15f), Color.Transparent),
+                        center = androidx.compose.ui.geometry.Offset(0.2f, 0.8f)
+                    )
+                )
+        )
+
+        content()
+    }
+}
+
+@Composable
+fun CreateSessionHeader(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(40.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(VeryLightLavender)
+                .clickable { onBack() },
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
+                contentDescription = "Back",
+                tint = SoftPurple,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "Create Session",
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SoftPurple
+                )
+            )
+            Text(
+                text = "Set up your focus time",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFF9C9B99)
+                )
+            )
+        }
+    }
+}
+
+@Composable
+fun SessionCard(
+    modifier: Modifier = Modifier,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Card(
+        modifier = modifier
+            .fillMaxWidth()
+            .shadow(
+                elevation = 20.dp,
+                shape = RoundedCornerShape(24.dp),
+                spotColor = SoftPurple.copy(alpha = 0.1f),
+                ambientColor = SoftPurple.copy(alpha = 0.1f)
+            ),
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White)
+    ) {
+        Column(
+            modifier = Modifier
+                .padding(20.dp)
+                .fillMaxWidth(),
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            content()
+        }
+    }
+}
+
+@Composable
+fun CardHeader(
+    icon: ImageVector,
+    title: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier.fillMaxWidth(),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(44.dp)
+                .clip(RoundedCornerShape(14.dp))
+                .background(VeryLightLavender),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = SoftPurple,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleMedium.copy(
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold,
+                color = SoftPurple
+            )
+        )
+    }
+}
+
+@Composable
+fun SubjectInput(
+    value: String,
+    onValueChange: (String) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    TextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = {
+            Text(
+                "What are you studying?",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    color = Color(0xFFB8A5CC),
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium
+                )
+            )
+        },
+        modifier = modifier
+            .fillMaxWidth()
+            .height(52.dp)
+            .border(1.5.dp, Color(0xFFE0D6EC), RoundedCornerShape(16.dp)),
+        shape = RoundedCornerShape(16.dp),
+        colors = TextFieldDefaults.colors(
+            focusedContainerColor = Color.White,
+            unfocusedContainerColor = Color.White,
+            disabledContainerColor = Color.White,
+            focusedIndicatorColor = Color.Transparent,
+            unfocusedIndicatorColor = Color.Transparent,
+            cursorColor = SoftPurple
+        ),
+        leadingIcon = {
+            Icon(
+                imageVector = Icons.Rounded.Edit,
+                contentDescription = null,
+                tint = Color(0xFFB8A5CC),
+                modifier = Modifier.size(18.dp)
+            )
+        },
+        singleLine = true
+    )
+}
+
+@Composable
+fun StepperControl(
+    label: String,
+    value: Int,
+    unit: String,
+    onValueChange: (Int) -> Unit,
+    containerColor: Color,
+    borderColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(containerColor)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFF9C9B99)
+            )
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp)
+        ) {
+            StepperButton(
+                icon = Icons.Rounded.Remove,
+                onClick = { if (value > 1) onValueChange(value - 1) },
+                borderColor = borderColor,
+                modifier = Modifier.testTag("${label.lowercase()}_minus")
+            )
+            Text(
+                text = value.toString(),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SoftPurple
+                ),
+                modifier = Modifier.testTag("${label.lowercase()}_value")
+            )
+            StepperButton(
+                icon = Icons.Rounded.Add,
+                onClick = { onValueChange(value + 1) },
+                borderColor = borderColor,
+                modifier = Modifier.testTag("${label.lowercase()}_plus")
+            )
+        }
+        Text(
+            text = unit,
+            style = MaterialTheme.typography.labelSmall.copy(
+                fontSize = 11.sp,
+                fontWeight = FontWeight.Medium,
+                color = Color(0xFFB8A5CC)
+            )
+        )
+    }
+}
+
+@Composable
+fun SessionStepper(
+    value: Int,
+    onValueChange: (Int) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(VeryLightLavender)
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        StepperButton(
+            icon = Icons.Rounded.Remove,
+            onClick = { if (value > 1) onValueChange(value - 1) },
+            borderColor = Color(0xFFE0D6EC),
+            modifier = Modifier.testTag("sessions_minus")
+        )
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            Text(
+                text = value.toString(),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    fontSize = 28.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = SoftPurple
+                ),
+                modifier = Modifier.testTag("sessions_value")
+            )
+            Text(
+                text = "sessions",
+                style = MaterialTheme.typography.bodyMedium.copy(
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = Color(0xFFB8A5CC)
+                )
+            )
+        }
+        StepperButton(
+            icon = Icons.Rounded.Add,
+            onClick = { onValueChange(value + 1) },
+            borderColor = Color(0xFFE0D6EC),
+            modifier = Modifier.testTag("sessions_plus")
+        )
+    }
+}
+
+@Composable
+fun StepperButton(
+    icon: ImageVector,
+    onClick: () -> Unit,
+    borderColor: Color,
+    modifier: Modifier = Modifier
+) {
+    Box(
+        modifier = modifier
+            .size(36.dp)
+            .clip(RoundedCornerShape(12.dp))
+            .background(Color.White)
+            .border(1.dp, borderColor, RoundedCornerShape(12.dp))
+            .clickable { onClick() },
+        contentAlignment = Alignment.Center
+    ) {
+        Icon(
+            icon,
+            contentDescription = null,
+            tint = SoftPurple,
+            modifier = Modifier.size(16.dp)
+        )
+    }
+}
+
+@Composable
+fun SessionSummaryBar(
+    totalTimeFormatted: String,
+    details: String,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(VeryLightLavender.copy(alpha = 0.4f))
+            .border(1.dp, VeryLightLavender, RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 10.dp)
+            .semantics(mergeDescendants = true) {},
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Timer,
+            contentDescription = null,
+            tint = Lilac,
+            modifier = Modifier.size(14.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = "Total: $totalTimeFormatted ($details)",
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = SoftPurple
+            )
+        )
+    }
+}

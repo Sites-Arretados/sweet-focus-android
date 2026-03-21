@@ -1,191 +1,135 @@
 package com.xiloapps.sweetfocus.ui.screens.create
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Repeat
+import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.xiloapps.sweetfocus.ui.components.PrimaryButton
-import com.xiloapps.sweetfocus.ui.theme.*
+import com.xiloapps.sweetfocus.ui.components.SecondaryButton
+import com.xiloapps.sweetfocus.ui.theme.SoftPink
+import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
 
-import androidx.compose.ui.platform.testTag
-
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CreateSessionScreen(
     onStartFocus: (String, Int, Int, Int) -> Unit,
     onBack: () -> Unit = {}
 ) {
     var subject by remember { mutableStateOf("") }
-    var focusMinutes by remember { mutableStateOf("25") }
-    var breakMinutes by remember { mutableStateOf("5") }
-    var totalFocusSessions by remember { mutableStateOf("1") }
+    var focusMinutes by remember { mutableIntStateOf(25) }
+    var breakMinutes by remember { mutableIntStateOf(5) }
+    var totalFocusSessions by remember { mutableIntStateOf(3) } // Design shows 3
 
-    Box(
-        modifier = Modifier
-            .fillMaxSize()
-            .background(Color(0xFFFEFBFF))
-    ) {
-        // Background gradients
-        Box(
-            modifier = Modifier
-                .fillMaxSize()
-                .background(
-                    Brush.radialGradient(
-                        colors = listOf(SoftPink.copy(alpha = 0.1f), Color.Transparent),
-                        center = androidx.compose.ui.geometry.Offset(0.8f, 0.2f)
-                    )
-                )
-        )
+    val totalMinutes = (totalFocusSessions * focusMinutes) + ((totalFocusSessions - 1).coerceAtLeast(0) * breakMinutes)
+    val hours = totalMinutes / 60
+    val minutes = totalMinutes % 60
+    val totalTimeFormatted = if (hours > 0) "${hours}h ${minutes}min" else "${minutes}min"
+    val summaryDetails = "$totalFocusSessions × ${focusMinutes}min focus + ${if (totalFocusSessions > 1) (totalFocusSessions - 1) else 0} × ${breakMinutes}min break"
 
+    CreateSessionBackground {
         Scaffold(
             containerColor = Color.Transparent,
-            topBar = {
-                CenterAlignedTopAppBar(
-                    title = {
-                        Text(
-                            text = "New Session",
-                            style = MaterialTheme.typography.titleLarge.copy(
-                                fontWeight = FontWeight.Bold,
-                                color = SoftPurple
-                            )
-                        )
-                    },
-                    navigationIcon = {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                                contentDescription = "Back",
-                                tint = SoftPurple
-                            )
-                        }
-                    },
-                    colors = TopAppBarDefaults.centerAlignedTopAppBarColors(
-                        containerColor = Color.Transparent
-                    )
-                )
-            }
         ) { paddingValues ->
             Column(
                 modifier = Modifier
                     .fillMaxSize()
                     .padding(paddingValues)
-                    .padding(24.dp),
-                verticalArrangement = Arrangement.spacedBy(24.dp)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                // Subject Input
-                InputField(
-                    label = "What are you focusing on?",
-                    value = subject,
-                    onValueChange = { subject = it },
-                    placeholder = "e.g. Mathematics, Design, Reading",
-                    testTag = "subject_input"
-                )
+                CreateSessionHeader(onBack = onBack)
 
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.dp)
-                ) {
-                    // Focus Time Input
-                    InputField(
-                        label = "Focus (min)",
-                        value = focusMinutes,
-                        onValueChange = { if (it.all { char -> char.isDigit() }) focusMinutes = it },
-                        placeholder = "25",
-                        keyboardType = KeyboardType.Number,
-                        modifier = Modifier.weight(1f),
-                        testTag = "focus_input"
-                    )
-
-                    // Break Time Input
-                    InputField(
-                        label = "Break (min)",
-                        value = breakMinutes,
-                        onValueChange = { if (it.all { char -> char.isDigit() }) breakMinutes = it },
-                        placeholder = "5",
-                        keyboardType = KeyboardType.Number,
-                        modifier = Modifier.weight(1f),
-                        testTag = "break_input"
+                // Subject Card
+                SessionCard {
+                    CardHeader(icon = Icons.AutoMirrored.Rounded.MenuBook, title = "Subject")
+                    SubjectInput(
+                        value = subject,
+                        onValueChange = { subject = it },
+                        modifier = Modifier.testTag("subject_input")
                     )
                 }
 
-                // Total Focus Sessions Input
-                InputField(
-                    label = "Focus Sessions",
-                    value = totalFocusSessions,
-                    onValueChange = { if (it.all { char -> char.isDigit() }) totalFocusSessions = it },
-                    placeholder = "1",
-                    keyboardType = KeyboardType.Number,
-                    testTag = "sessions_input"
+                // Duration Card
+                SessionCard {
+                    CardHeader(icon = Icons.Rounded.Timer, title = "Duration")
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        StepperControl(
+                            label = "Focus",
+                            value = focusMinutes,
+                            unit = "minutes",
+                            onValueChange = { focusMinutes = it },
+                            containerColor = SoftPink.copy(alpha = 0.4f), // Approximating #FFEAF4
+                            borderColor = SoftPink,
+                            modifier = Modifier.weight(1f).testTag("focus_stepper")
+                        )
+                        StepperControl(
+                            label = "Break",
+                            value = breakMinutes,
+                            unit = "minutes",
+                            onValueChange = { breakMinutes = it },
+                            containerColor = VeryLightLavender,
+                            borderColor = VeryLightLavender,
+                            modifier = Modifier.weight(1f).testTag("break_stepper")
+                        )
+                    }
+                }
+
+                // Sessions Card
+                SessionCard {
+                    CardHeader(icon = Icons.Rounded.Repeat, title = "Sessions")
+                    SessionStepper(
+                        value = totalFocusSessions,
+                        onValueChange = { totalFocusSessions = it },
+                        modifier = Modifier.testTag("sessions_stepper")
+                    )
+                }
+
+                // Summary Bar
+                SessionSummaryBar(
+                    totalTimeFormatted = totalTimeFormatted,
+                    details = summaryDetails,
+                    modifier = Modifier.testTag("session_summary")
                 )
 
-                Spacer(modifier = Modifier.weight(1f))
-
-                PrimaryButton(
-                    text = "Start Focus",
-                    onClick = {
-                        val fMins = focusMinutes.toIntOrNull() ?: 25
-                        val bMins = breakMinutes.toIntOrNull() ?: 5
-                        val tSessions = totalFocusSessions.toIntOrNull() ?: 1
-                        val sub = subject.ifBlank { "Deep Focus" }
-                        onStartFocus(sub, fMins, bMins, tSessions)
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .testTag("start_focus_button")
-                )
+                // Button Group
+                Column(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    PrimaryButton(
+                        text = "Start Session",
+                        onClick = {
+                            val sub = subject.ifBlank { "Deep Focus" }
+                            onStartFocus(sub, focusMinutes, breakMinutes, totalFocusSessions)
+                        },
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .testTag("start_focus_button")
+                    )
+                    SecondaryButton(
+                        text = "Cancel",
+                        onClick = onBack,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(40.dp) // Design shows 40dp for cancel button
+                            .testTag("cancel_button")
+                    )
+                }
+                
+                Spacer(modifier = Modifier.height(18.dp))
             }
         }
-    }
-}
-
-@Composable
-fun InputField(
-    label: String,
-    value: String,
-    onValueChange: (String) -> Unit,
-    placeholder: String,
-    modifier: Modifier = Modifier,
-    keyboardType: KeyboardType = KeyboardType.Text,
-    testTag: String = ""
-) {
-    Column(
-        modifier = modifier,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelLarge.copy(
-                color = TextSecondary,
-                fontWeight = FontWeight.SemiBold
-            )
-        )
-        OutlinedTextField(
-            value = value,
-            onValueChange = onValueChange,
-            placeholder = { Text(text = placeholder, color = TextSecondary.copy(alpha = 0.5f)) },
-            modifier = Modifier
-                .fillMaxWidth()
-                .testTag(testTag),
-            shape = RoundedCornerShape(16.dp),
-            keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = SoftPurple,
-                unfocusedBorderColor = VeryLightLavender,
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                cursorColor = SoftPurple
-            ),
-            singleLine = true
-        )
     }
 }
