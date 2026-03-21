@@ -1,10 +1,12 @@
 package com.xiloapps.sweetfocus.ui.screens.create
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.Repeat
 import androidx.compose.material.icons.rounded.Timer
 import androidx.compose.material3.*
@@ -15,6 +17,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import com.xiloapps.sweetfocus.ui.components.PrimaryButton
 import com.xiloapps.sweetfocus.ui.components.SecondaryButton
+import com.xiloapps.sweetfocus.ui.components.SweetFocusConfirmationDialog
 import com.xiloapps.sweetfocus.ui.theme.SoftPink
 import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
 
@@ -27,12 +30,43 @@ fun CreateSessionScreen(
     var focusMinutes by remember { mutableIntStateOf(25) }
     var breakMinutes by remember { mutableIntStateOf(5) }
     var totalFocusSessions by remember { mutableIntStateOf(3) } // Design shows 3
+    
+    var showDiscardDialog by remember { mutableStateOf(false) }
+
+    val hasChanges = subject.isNotEmpty() || focusMinutes != 25 || breakMinutes != 5 || totalFocusSessions != 3
+
+    val handleBack = {
+        if (hasChanges) {
+            showDiscardDialog = true
+        } else {
+            onBack()
+        }
+    }
+
+    BackHandler(onBack = handleBack)
 
     val totalMinutes = (totalFocusSessions * focusMinutes) + ((totalFocusSessions - 1).coerceAtLeast(0) * breakMinutes)
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
     val totalTimeFormatted = if (hours > 0) "${hours}h ${minutes}min" else "${minutes}min"
     val summaryDetails = "$totalFocusSessions × ${focusMinutes}min focus + ${if (totalFocusSessions > 1) (totalFocusSessions - 1) else 0} × ${breakMinutes}min break"
+
+    if (showDiscardDialog) {
+        SweetFocusConfirmationDialog(
+            onDismissRequest = { showDiscardDialog = false },
+            onConfirm = {
+                showDiscardDialog = false
+                onBack()
+            },
+            title = "Discard session setup?",
+            message = "Your changes won't be saved.",
+            confirmButtonText = "Discard",
+            cancelButtonText = "Keep editing",
+            icon = Icons.Rounded.Delete,
+            isDestructive = true,
+            confirmButtonTag = "confirm_discard_button"
+        )
+    }
 
     CreateSessionBackground {
         Scaffold(
@@ -46,7 +80,7 @@ fun CreateSessionScreen(
                     .padding(horizontal = 24.dp, vertical = 8.dp),
                 verticalArrangement = Arrangement.spacedBy(20.dp)
             ) {
-                CreateSessionHeader(onBack = onBack)
+                CreateSessionHeader(onBack = handleBack)
 
                 // Subject Card
                 SessionCard {
@@ -120,7 +154,7 @@ fun CreateSessionScreen(
                     )
                     SecondaryButton(
                         text = "Cancel",
-                        onClick = onBack,
+                        onClick = handleBack,
                         modifier = Modifier
                             .fillMaxWidth()
                             .height(40.dp) // Design shows 40dp for cancel button

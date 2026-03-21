@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.rounded.FrontHand
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -19,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.components.ProgressRing
+import com.xiloapps.sweetfocus.ui.components.SweetFocusConfirmationDialog
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import kotlinx.coroutines.delay
 
@@ -115,31 +117,22 @@ fun TimerScreen(
     }
 
     if (showStopConfirmation) {
-        AlertDialog(
-            onDismissRequest = { },
-            title = { Text(text = "Stop Session?", fontWeight = FontWeight.Bold) },
-            text = { Text(text = "Are you sure you want to stop this session? Your progress will be lost.") },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        isRunning = false
-                        isStarted = false
-                        currentPhase = TimerPhase.FOCUS
-                        currentSession = 1
-                        remainingSeconds = focusSeconds
-                    },
-                    modifier = Modifier.testTag("confirm_stop_button")
-                ) {
-                    Text("Stop", color = Color(0xFFF8C8DC))
-                }
+        SweetFocusConfirmationDialog(
+            onDismissRequest = { showStopConfirmation = false },
+            onConfirm = {
+                showStopConfirmation = false
+                isRunning = false
+                isStarted = false
+                currentPhase = TimerPhase.FOCUS
+                currentSession = 1
+                remainingSeconds = focusSeconds
             },
-            dismissButton = {
-                TextButton(onClick = { }) {
-                    Text("Cancel", color = Color(0xFF7A4DA3))
-                }
-            },
-            containerColor = Color.White,
-            shape = RoundedCornerShape(24.dp)
+            title = "Stop session?",
+            message = "Your current progress will be lost if you leave now.",
+            confirmButtonText = "Stop",
+            icon = Icons.Rounded.FrontHand,
+            isDestructive = true,
+            confirmButtonTag = "confirm_stop_button"
         )
     }
 
@@ -288,6 +281,8 @@ fun TimerScreen(
                                 currentPhase = TimerPhase.FOCUS
                                 currentSession = 1
                                 remainingSeconds = focusSeconds
+                            } else {
+                                showStopConfirmation = true
                             }
                         },
                         containerColor = Color(0xFFFFEAF4),

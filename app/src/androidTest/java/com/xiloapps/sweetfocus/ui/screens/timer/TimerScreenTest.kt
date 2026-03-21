@@ -167,6 +167,6 @@ class TimerScreenTest {
         composeTestRule.mainClock.advanceTimeBy(2000L)
         composeTestRule.onNodeWithTag("stop_timer_button").performClick()
 
-        composeTestRule.onNodeWithText("Stop Session?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Stop session?").assertIsDisplayed()
     }
 }

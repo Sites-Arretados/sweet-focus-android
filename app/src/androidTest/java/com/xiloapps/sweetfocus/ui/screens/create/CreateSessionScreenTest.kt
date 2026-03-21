@@ -116,4 +116,57 @@ class CreateSessionScreenTest {
         }
         composeTestRule.onNodeWithTag("session_summary").assertTextContains("25min", substring = true)
     }
+
+    @Test
+    fun createSessionScreen_discardDialog_onCancelWithChanges() {
+        var backed = false
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(
+                    onStartFocus = { _, _, _, _ -> },
+                    onBack = { backed = true }
+                )
+            }
+        }
+
+        // 1. Make a change
+        composeTestRule.onNodeWithTag("subject_input").performTextInput("Change")
+
+        // 2. Click Cancel
+        composeTestRule.onNodeWithTag("cancel_button").performClick()
+
+        // 3. Verify dialog shows
+        composeTestRule.onNodeWithText("Discard session setup?").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Your changes won't be saved.").assertIsDisplayed()
+
+        // 4. Click Keep Editing
+        composeTestRule.onNodeWithTag("cancel_button").performClick() // Tag for secondary button in dialog is "cancel_button"
+        composeTestRule.onNodeWithText("Discard session setup?").assertDoesNotExist()
+        assert(!backed)
+
+        // 5. Click Cancel again then Discard
+        composeTestRule.onNodeWithTag("cancel_button").performClick()
+        composeTestRule.onNodeWithTag("confirm_discard_button").performClick()
+        assert(backed)
+    }
+
+    @Test
+    fun createSessionScreen_noDialog_onCancelWithoutChanges() {
+        var backed = false
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(
+                    onStartFocus = { _, _, _, _ -> },
+                    onBack = { backed = true }
+                )
+            }
+        }
+
+        // Click Cancel without any changes
+        composeTestRule.onNodeWithTag("cancel_button").performClick()
+        
+        // Should back immediately
+        assert(backed)
+        composeTestRule.onNodeWithText("Discard session setup?").assertDoesNotExist()
+    }
 }
