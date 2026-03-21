@@ -32,6 +32,7 @@ import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER_ROUTE_
 import com.xiloapps.sweetfocus.ui.screens.create.CreateSessionScreen
 import com.xiloapps.sweetfocus.ui.screens.history.HistoryScreen
 import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
+import com.xiloapps.sweetfocus.ui.screens.settings.SettingsScreen
 import com.xiloapps.sweetfocus.ui.screens.statistics.StatisticsScreen
 import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
 import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
@@ -169,7 +170,10 @@ fun SweetFocusNavGraph(
             )
         }
         composable(SETTINGS) {
-            PlaceholderScreen(name = "Settings Screen", currentRoute, onNavigate)
+            SettingsScreen(
+                currentRoute = currentRoute,
+                onNavigate = onNavigate
+            )
         }
         composable(SHARE) {
             PlaceholderScreen(name = "Share Screen", currentRoute, onNavigate)
