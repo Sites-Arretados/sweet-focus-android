@@ -1,5 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <!-- Base application theme. -->
+    <style name="Theme.SweetFocus" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:statusBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
 
-    <style name="Theme.SweetFocus" parent="android:Theme.Material.Light.NoActionBar" />
+    <!-- Post-launch theme for the SplashScreen API. -->
+    <style name="Theme.SweetFocus.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/very_light_lavender</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.SweetFocus</item>
+    </style>
 </resources>

@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.core.view.WindowCompat
 import com.xiloapps.sweetfocus.data.local.database.SweetFocusDatabase
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusNavGraph
@@ -14,7 +16,10 @@ import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
         super.onCreate(savedInstanceState)
+        
+        WindowCompat.setDecorFitsSystemWindows(window, false)
 
         val database = SweetFocusDatabase.getDatabase(this)
         val repository = StudySessionRepository(database.studySessionDao())
