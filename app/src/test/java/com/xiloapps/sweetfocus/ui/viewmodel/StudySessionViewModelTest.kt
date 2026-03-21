@@ -13,6 +13,7 @@ import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
@@ -100,5 +101,52 @@ class StudySessionViewModelTest {
         }
         
         assertEquals(config, capturedConfig)
+    }
+
+    @Test
+    fun `quickPresets correctly generated from history without duplicates`() = runTest {
+        val sessions = listOf(
+            StudySession("1", "A", 25, 5, 3, 100L),
+            StudySession("2", "B", 25, 5, 3, 90L), // Duplicate config of 1
+            StudySession("3", "C", 50, 10, 1, 80L),
+            StudySession("4", "D", 25, 5, 1, 70L)
+        )
+        repository.setSessions(sessions)
+        viewModel = StudySessionViewModel(repository)
+
+        val presets = viewModel.quickPresets.first()
+        
+        assertEquals(3, presets.size)
+        assertEquals(25, presets[0].focusMinutes)
+        assertEquals(5, presets[0].breakMinutes)
+        assertEquals(3, presets[0].totalFocusSessions)
+        
+        assertEquals(50, presets[1].focusMinutes)
+        assertEquals(25, presets[2].focusMinutes)
+    }
+
+    @Test
+    fun `quickPresets limited to max 4 items`() = runTest {
+        val sessions = listOf(
+            StudySession("1", "A", 10, 5, 1, 100L),
+            StudySession("2", "B", 20, 5, 1, 90L),
+            StudySession("3", "C", 30, 5, 1, 80L),
+            StudySession("4", "D", 40, 5, 1, 70L),
+            StudySession("5", "E", 50, 5, 1, 60L)
+        )
+        repository.setSessions(sessions)
+        viewModel = StudySessionViewModel(repository)
+
+        val presets = viewModel.quickPresets.first()
+        assertEquals(4, presets.size)
+    }
+
+    @Test
+    fun `quickPresets is empty when no history exists`() = runTest {
+        repository.setSessions(emptyList())
+        viewModel = StudySessionViewModel(repository)
+
+        val presets = viewModel.quickPresets.first()
+        assertTrue(presets.isEmpty())
     }
 }

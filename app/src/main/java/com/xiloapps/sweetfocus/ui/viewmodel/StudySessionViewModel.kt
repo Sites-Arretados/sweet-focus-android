@@ -39,6 +39,26 @@ class StudySessionViewModel(
             initialValue = null
         )
 
+    val quickPresets: StateFlow<List<StudySessionConfig>> = sessions
+        .map { sessionList ->
+            sessionList
+                .distinctBy { Triple(it.focusMinutes, it.breakMinutes, it.totalFocusSessions) }
+                .take(4)
+                .map {
+                    StudySessionConfig(
+                        subject = it.subject,
+                        focusMinutes = it.focusMinutes,
+                        breakMinutes = it.breakMinutes,
+                        totalFocusSessions = it.totalFocusSessions
+                    )
+                }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
     fun saveSession(session: StudySession) {
         viewModelScope.launch {
             repository.saveSession(session)

@@ -84,4 +84,66 @@ class HomeScreenTest {
 
         composeTestRule.onNodeWithTag("start_last_session_card").assertDoesNotExist()
     }
+
+    @Test
+    fun homeScreen_showsQuickPresets_whenHistoryExists() {
+        val repository = FakeStudySessionRepository()
+        val sessions = listOf(
+            StudySession("1", "Kotlin", 25, 5, 3, 100L),
+            StudySession("2", "Design", 50, 10, 1, 90L)
+        )
+        repository.setSessions(sessions)
+        val viewModel = StudySessionViewModel(repository)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(studyViewModel = viewModel)
+            }
+        }
+
+        composeTestRule.onNodeWithText("Quick Start").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("preset_chip_25_5_3").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("preset_chip_50_10_1").assertIsDisplayed()
+        
+        composeTestRule.onNodeWithText("25 / 5").assertIsDisplayed()
+        composeTestRule.onNodeWithText("×3").assertIsDisplayed()
+    }
+
+    @Test
+    fun homeScreen_hidesQuickPresets_whenNoHistory() {
+        val repository = FakeStudySessionRepository()
+        val viewModel = StudySessionViewModel(repository)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(studyViewModel = viewModel)
+            }
+        }
+
+        composeTestRule.onNodeWithText("Quick Start").assertDoesNotExist()
+    }
+
+    @Test
+    fun homeScreen_presetClick_triggersNavigation() {
+        val repository = FakeStudySessionRepository()
+        val session = StudySession("1", "Kotlin", 25, 5, 3, 100L)
+        repository.setSessions(listOf(session))
+        
+        var navRoute: String? = null
+        val viewModel = StudySessionViewModel(repository)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(
+                    studyViewModel = viewModel,
+                    onNavigate = { navRoute = it }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("preset_chip_25_5_3").performClick()
+        
+        // timer/{subject}/{focusMinutes}/{breakMinutes}/{totalFocusSessions}
+        assert(navRoute?.startsWith("timer/Kotlin/25/5/3") == true)
+    }
 }
