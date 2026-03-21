@@ -12,11 +12,65 @@ This document defines the project rules and standards for AI agents working on t
     - Keep small, tightly-coupled composables as `private` inside the main screen file.
     - Extract larger or distinct screen-specific composables into separate files within the screen package (e.g., `ui/screens/home/FocusSessionCard.kt`).
 
-## Design Workflow
+## Design Implementation Rules (Pencil MCP)
 
-- **Pencil MCP**: Always use the Pencil MCP tools to inspect designs before implementation.
-- **Design System**: Strictly follow the Sweet Focus design system (colors, typography, spacing).
-- **Reuse**: Check `ui/components/` for existing reusable components before creating new ones. Do not reinvent styles that already exist in the design.
+### 1. General Principle
+
+All UI must be based on official Pencil designs. **Do not invent UI in code.** 
+Always inspect designs using the Pencil MCP before implementing or modifying UI.
+
+### 2. Screens (Full Pages)
+
+For full screens (Home, Timer, Create Session, etc):
+- Follow the Pencil design as closely as possible.
+- Match:
+  - layout structure
+  - spacing and padding
+  - typography
+  - colors
+  - component hierarchy
+- Avoid deviations unless strictly necessary for technical reasons.
+
+### 3. Android Transient Surfaces
+
+For dialogs, modals, bottom sheets, snackbars, and other transient UI:
+- Follow the Pencil design language:
+  - visual style
+  - tone
+  - spacing
+  - typography
+  - hierarchy
+- **BUT adapt to Android and Jetpack Compose constraints**:
+  - proper sizing for small screens
+  - accessibility
+  - expected Android interaction patterns
+  - safe touch targets
+  - platform-consistent behavior
+- Do not force web-style or oversized modal layouts into Android dialogs.
+
+### 4. Non-Negotiable Rules
+
+- **Do NOT invent UI** that is not present in Pencil.
+- **Do NOT ignore Pencil designs.**
+- **Do NOT blindly replicate designs** that break Android usability.
+- Always balance:
+  - design fidelity
+  - platform correctness
+
+### 5. Implementation Workflow
+
+For any new UI or UI change:
+1. Check if a Pencil design exists.
+2. Inspect it using Pencil MCP.
+3. Implement UI in Compose based on it.
+4. Adapt only when required by Android constraints.
+5. Keep consistency with existing components.
+
+### 6. Component Reuse
+
+- Reuse global components when possible.
+- Create local components under the correct screen when needed.
+- Avoid duplication and avoid overengineering.
 
 ## Testing
 
@@ -34,6 +88,59 @@ This document defines the project rules and standards for AI agents working on t
 - **Behavior Preservation**: Structural refactors must not change the app's behavior or visuals.
 - **Organization**: Keep imports and packages clean and organized.
 - **Minimalism**: Prefer small, surgical changes over large, sweeping updates.
+
+## Code Cleanliness & Warnings
+
+### 1. Zero-Warning Policy (Important)
+
+All code must be free of avoidable warnings. These must be resolved before considering a task complete. This includes (but is not limited to):
+- Unused imports
+- Variables assigned but never read
+- Unused parameters
+- Dead code
+
+### 2. Unused Imports
+
+- Do not leave unused imports in the code.
+- Always remove imports that are not used.
+- Prefer automatic cleanup tools when available.
+
+### 3. Assigned but Never Read
+
+- Do not keep variables that are assigned but never used.
+- If a value is not needed, remove it.
+- If it is intended for future use, do NOT leave it commented or unused — implement it properly or remove it.
+
+### 4. Unused Parameters
+
+- Remove unused parameters when possible.
+- If required by interface or override, use `_` naming or explicit suppression with a short justification.
+
+### 5. Dead Code
+
+- Remove:
+  - Commented-out code blocks
+  - Unused functions
+  - Legacy logic not used anymore
+- Do not keep "just in case" code.
+
+### 6. Agent Responsibility
+
+When modifying any file, the agent must:
+1. Clean up unused imports.
+2. Remove unused variables.
+3. Ensure no new warnings are introduced.
+4. Prefer leaving the file cleaner than before.
+
+### 7. Exceptions
+
+Warnings may only be ignored if required by framework constraints or interface compatibility. In such cases, add a short and clear justification comment.
+
+### 8. Definition of Done Update
+
+A task is **NOT** complete if:
+- There are avoidable compiler or IDE warnings.
+- The code introduces unnecessary clutter.
 
 ---
 **Note**: Always read and follow these guidelines when performing tasks in this codebase.

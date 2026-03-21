@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FrontHand
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -118,9 +119,8 @@ fun TimerScreen(
 
     if (showStopConfirmation) {
         SweetFocusConfirmationDialog(
-            onDismissRequest = { showStopConfirmation = false },
+            onDismissRequest = { },
             onConfirm = {
-                showStopConfirmation = false
                 isRunning = false
                 isStarted = false
                 currentPhase = TimerPhase.FOCUS
@@ -281,8 +281,6 @@ fun TimerScreen(
                                 currentPhase = TimerPhase.FOCUS
                                 currentSession = 1
                                 remainingSeconds = focusSeconds
-                            } else {
-                                showStopConfirmation = true
                             }
                         },
                         containerColor = Color(0xFFFFEAF4),

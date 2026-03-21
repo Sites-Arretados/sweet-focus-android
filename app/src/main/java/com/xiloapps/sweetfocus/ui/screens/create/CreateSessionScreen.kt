@@ -53,9 +53,8 @@ fun CreateSessionScreen(
 
     if (showDiscardDialog) {
         SweetFocusConfirmationDialog(
-            onDismissRequest = { showDiscardDialog = false },
+            onDismissRequest = { },
             onConfirm = {
-                showDiscardDialog = false
                 onBack()
             },
             title = "Discard session setup?",
@@ -64,7 +63,8 @@ fun CreateSessionScreen(
             cancelButtonText = "Keep editing",
             icon = Icons.Rounded.Delete,
             isDestructive = true,
-            confirmButtonTag = "confirm_discard_button"
+            confirmButtonTag = "confirm_discard_button",
+            cancelButtonTag = "discard_cancel_button"
         )
     }
 

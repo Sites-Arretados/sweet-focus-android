@@ -140,7 +140,7 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithText("Your changes won't be saved.").assertIsDisplayed()
 
         // 4. Click Keep Editing
-        composeTestRule.onNodeWithTag("cancel_button").performClick() // Tag for secondary button in dialog is "cancel_button"
+        composeTestRule.onNodeWithTag("discard_cancel_button").performClick()
         composeTestRule.onNodeWithText("Discard session setup?").assertDoesNotExist()
         assert(!backed)
 
