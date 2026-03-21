@@ -1,37 +1,57 @@
 package com.xiloapps.sweetfocus.ui.viewmodel
 
-import com.xiloapps.sweetfocus.data.local.dao.StudySessionDao
-import com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.StandardTestDispatcher
-import kotlinx.coroutines.test.advanceUntilIdle
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
 
-@OptIn(ExperimentalCoroutinesApi::class)
+class FakeStudySessionRepository : StudySessionRepository(mockStudySessionDao()) {
+    private val sessionsFlow = MutableStateFlow<List<StudySession>>(emptyList())
+
+    override fun getSessions(): Flow<List<StudySession>> = sessionsFlow
+    
+    override fun getLastSession(): Flow<StudySession?> = sessionsFlow.map { it.firstOrNull() }
+
+    override suspend fun saveSession(session: StudySession) {
+        sessionsFlow.value = listOf(session) + sessionsFlow.value
+    }
+
+    fun setSessions(sessions: List<StudySession>) {
+        sessionsFlow.value = sessions
+    }
+}
+
+// Minimal stub to satisfy constructor if needed, but we override methods
+private fun mockStudySessionDao(): com.xiloapps.sweetfocus.data.local.dao.StudySessionDao {
+    return object : com.xiloapps.sweetfocus.data.local.dao.StudySessionDao {
+        override suspend fun insertSession(session: com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity) {}
+        override fun getAllSessions(): Flow<List<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity>> = kotlinx.coroutines.flow.emptyFlow()
+        override fun getLastSession(): Flow<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity?> = kotlinx.coroutines.flow.emptyFlow()
+    }
+}
+
+@ExperimentalCoroutinesApi
 class StudySessionViewModelTest {
 
-    private val testDispatcher = StandardTestDispatcher()
+    private lateinit var repository: FakeStudySessionRepository
     private lateinit var viewModel: StudySessionViewModel
-    private lateinit var repository: StudySessionRepository
-    private lateinit var fakeDao: FakeStudySessionDao
+    private val testDispatcher = UnconfinedTestDispatcher()
 
     @Before
-    fun setUp() {
+    fun setup() {
         Dispatchers.setMain(testDispatcher)
-        fakeDao = FakeStudySessionDao()
-        repository = StudySessionRepository(fakeDao)
-        viewModel = StudySessionViewModel(repository)
+        repository = FakeStudySessionRepository()
     }
 
     @After
@@ -40,25 +60,45 @@ class StudySessionViewModelTest {
     }
 
     @Test
-    fun saveSession_updatesState() = runTest {
-        val session = StudySession("1", "Math", 25, 5, 1000L)
-        viewModel.saveSession(session)
+    fun `lastSessionConfig is null when no sessions exist`() = runTest {
+        viewModel = StudySessionViewModel(repository)
         
-        advanceUntilIdle()
-        
-        assertEquals(1, viewModel.sessions.value.size)
-        assertEquals("Math", viewModel.sessions.value[0].subject)
-    }
-}
-
-class FakeStudySessionDao : StudySessionDao {
-    private val sessions = MutableStateFlow<List<StudySessionEntity>>(emptyList())
-
-    override suspend fun insertSession(session: StudySessionEntity) {
-        val current = sessions.value.toMutableList()
-        current.add(0, session)
-        sessions.value = current
+        val lastConfig = viewModel.lastSessionConfig.first()
+        assertNull(lastConfig)
     }
 
-    override fun getAllSessions(): Flow<List<StudySessionEntity>> = sessions
+    @Test
+    fun `lastSessionConfig is correctly retrieved from repository`() = runTest {
+        val lastSession = StudySession(
+            id = "1",
+            subject = "Kotlin",
+            focusMinutes = 30,
+            breakMinutes = 10,
+            totalFocusSessions = 4,
+            completedAt = 123456789L
+        )
+        repository.setSessions(listOf(lastSession))
+        
+        viewModel = StudySessionViewModel(repository)
+        
+        val lastConfig = viewModel.lastSessionConfig.first()
+        assertEquals("Kotlin", lastConfig?.subject)
+        assertEquals(30, lastConfig?.focusMinutes)
+        assertEquals(10, lastConfig?.breakMinutes)
+        assertEquals(4, lastConfig?.totalFocusSessions)
+    }
+
+    @Test
+    fun `startSession triggers navigation callback with correct config`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+        
+        val config = StudySessionConfig("Design", 25, 5, 2)
+        var capturedConfig: StudySessionConfig? = null
+        
+        viewModel.startSession(config) {
+            capturedConfig = it
+        }
+        
+        assertEquals(config, capturedConfig)
+    }
 }

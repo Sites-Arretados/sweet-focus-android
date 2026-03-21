@@ -16,9 +16,9 @@ object SweetFocusDestinations {
 
     const val TIMER_ROUTE_TEMPLATE = "timer/{subject}/{focusMinutes}/{breakMinutes}/{totalFocusSessions}"
 
-    fun createSummaryRoute(subject: String, focusMinutes: Int, breakMinutes: Int): String {
-        return "summary/$subject/$focusMinutes/$breakMinutes"
+    fun createSummaryRoute(subject: String, focusMinutes: Int, breakMinutes: Int, totalFocusSessions: Int): String {
+        return "summary/$subject/$focusMinutes/$breakMinutes/$totalFocusSessions"
     }
 
-    const val SUMMARY_ROUTE_TEMPLATE = "summary/{subject}/{focusMinutes}/{breakMinutes}"
+    const val SUMMARY_ROUTE_TEMPLATE = "summary/{subject}/{focusMinutes}/{breakMinutes}/{totalFocusSessions}"
 }

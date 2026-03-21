@@ -23,6 +23,7 @@ fun SummaryScreen(
     subject: String,
     focusMinutes: Int,
     breakMinutes: Int,
+    totalFocusSessions: Int,
     onSave: () -> Unit,
     onDiscard: () -> Unit
 ) {
@@ -154,6 +155,7 @@ fun SummaryScreenPreview() {
             subject = "Mathematics",
             focusMinutes = 25,
             breakMinutes = 5,
+            totalFocusSessions = 1,
             onSave = {},
             onDiscard = {}
         )

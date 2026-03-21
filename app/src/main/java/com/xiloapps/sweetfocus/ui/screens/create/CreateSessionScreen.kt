@@ -53,8 +53,9 @@ fun CreateSessionScreen(
 
     if (showDiscardDialog) {
         SweetFocusConfirmationDialog(
-            onDismissRequest = { },
+            onDismissRequest = { showDiscardDialog = false },
             onConfirm = {
+                showDiscardDialog = false
                 onBack()
             },
             title = "Discard session setup?",

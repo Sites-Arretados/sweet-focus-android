@@ -33,6 +33,7 @@ class StatisticsScreenTest {
                 subject = "Mathematics",
                 focusMinutes = 25,
                 breakMinutes = 5,
+                totalFocusSessions = 1,
                 completedAt = System.currentTimeMillis()
             ),
             StudySession(
@@ -40,6 +41,7 @@ class StatisticsScreenTest {
                 subject = "Science",
                 focusMinutes = 35,
                 breakMinutes = 5,
+                totalFocusSessions = 1,
                 completedAt = System.currentTimeMillis()
             )
         )

@@ -32,6 +32,7 @@ class HistoryScreenTest {
                 subject = "Mathematics",
                 focusMinutes = 25,
                 breakMinutes = 5,
+                totalFocusSessions = 1,
                 completedAt = System.currentTimeMillis()
             ),
             StudySession(
@@ -39,6 +40,7 @@ class HistoryScreenTest {
                 subject = "Science",
                 focusMinutes = 30,
                 breakMinutes = 5,
+                totalFocusSessions = 1,
                 completedAt = System.currentTimeMillis()
             )
         )

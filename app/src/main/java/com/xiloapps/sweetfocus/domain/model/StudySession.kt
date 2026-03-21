@@ -5,5 +5,6 @@ data class StudySession(
     val subject: String,
     val focusMinutes: Int,
     val breakMinutes: Int,
+    val totalFocusSessions: Int,
     val completedAt: Long
 )

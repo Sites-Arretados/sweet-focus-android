@@ -18,9 +18,15 @@ import com.xiloapps.sweetfocus.ui.components.PrimaryButton
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
-fun FocusSessionCard(onStartClick: () -> Unit) {
+fun FocusSessionCard(
+    modifier: Modifier = Modifier,
+    title: String = "Deep Focus",
+    subtitle: String = "Personal Productivity",
+    buttonText: String = "Start Focus Session",
+    onStartClick: () -> Unit
+) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth()
             .shadow(
                 elevation = 20.dp,
@@ -53,14 +59,14 @@ fun FocusSessionCard(onStartClick: () -> Unit) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = "Deep Focus",
+                        text = title,
                         style = MaterialTheme.typography.titleMedium.copy(
                             fontWeight = FontWeight.Bold,
                             color = SoftPurple
                         )
                     )
                     Text(
-                        text = "Personal Productivity",
+                        text = subtitle,
                         style = MaterialTheme.typography.bodySmall.copy(
                             color = TextSecondary
                         )
@@ -89,7 +95,7 @@ fun FocusSessionCard(onStartClick: () -> Unit) {
 
             // Action Button
             PrimaryButton(
-                text = "Start Focus Session",
+                text = buttonText,
                 onClick = onStartClick,
                 modifier = Modifier.fillMaxWidth()
             )

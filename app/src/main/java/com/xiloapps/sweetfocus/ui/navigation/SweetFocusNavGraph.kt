@@ -75,6 +75,7 @@ fun SweetFocusNavGraph(
     ) {
         composable(HOME) {
             HomeScreen(
+                studyViewModel = studyViewModel,
                 currentRoute = currentRoute,
                 onNavigate = onNavigate
             )
@@ -112,7 +113,7 @@ fun SweetFocusNavGraph(
                 onNavigate = onNavigate,
                 onTimerFinished = { s, f, b ->
                     navController.navigate(
-                        SweetFocusDestinations.createSummaryRoute(s, f, b)
+                        SweetFocusDestinations.createSummaryRoute(s, f, b, totalFocusSessions)
                     ) {
                         popUpTo(TIMER_ROUTE_TEMPLATE) { inclusive = true }
                     }
@@ -124,23 +125,27 @@ fun SweetFocusNavGraph(
             arguments = listOf(
                 navArgument("subject") { type = NavType.StringType },
                 navArgument("focusMinutes") { type = NavType.IntType },
-                navArgument("breakMinutes") { type = NavType.IntType }
+                navArgument("breakMinutes") { type = NavType.IntType },
+                navArgument("totalFocusSessions") { type = NavType.IntType }
             )
         ) { backStackEntry ->
             val subject = backStackEntry.arguments?.getString("subject") ?: ""
             val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 0
             val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 0
+            val totalFocusSessions = backStackEntry.arguments?.getInt("totalFocusSessions") ?: 1
             
             SummaryScreen(
                 subject = subject,
                 focusMinutes = focusMinutes,
                 breakMinutes = breakMinutes,
+                totalFocusSessions = totalFocusSessions,
                 onSave = {
                     val session = StudySession(
                         id = UUID.randomUUID().toString(),
                         subject = subject,
                         focusMinutes = focusMinutes,
                         breakMinutes = breakMinutes,
+                        totalFocusSessions = totalFocusSessions,
                         completedAt = System.currentTimeMillis()
                     )
                     studyViewModel.saveSession(session)

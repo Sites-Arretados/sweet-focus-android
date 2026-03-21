@@ -4,8 +4,10 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -20,9 +22,34 @@ class StudySessionViewModel(
             initialValue = emptyList()
         )
 
+    val lastSessionConfig: StateFlow<StudySessionConfig?> = repository.getLastSession()
+        .map { session ->
+            session?.let {
+                StudySessionConfig(
+                    subject = it.subject,
+                    focusMinutes = it.focusMinutes,
+                    breakMinutes = it.breakMinutes,
+                    totalFocusSessions = it.totalFocusSessions
+                )
+            }
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = null
+        )
+
     fun saveSession(session: StudySession) {
         viewModelScope.launch {
             repository.saveSession(session)
         }
+    }
+
+    /**
+     * Prepares to start a session with the given config.
+     * In this MVP, the navigation logic handles the actual timer initialization via route arguments.
+     */
+    fun startSession(config: StudySessionConfig, onNavigateToTimer: (StudySessionConfig) -> Unit) {
+        onNavigateToTimer(config)
     }
 }

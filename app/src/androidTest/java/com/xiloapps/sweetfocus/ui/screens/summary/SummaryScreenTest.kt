@@ -26,6 +26,7 @@ class SummaryScreenTest {
                     subject = subject,
                     focusMinutes = focus,
                     breakMinutes = breakTime,
+                    totalFocusSessions = 1,
                     onSave = {},
                     onDiscard = {}
                 )
@@ -46,6 +47,7 @@ class SummaryScreenTest {
                     subject = "Math",
                     focusMinutes = 25,
                     breakMinutes = 5,
+                    totalFocusSessions = 1,
                     onSave = {},
                     onDiscard = {}
                 )
@@ -65,6 +67,7 @@ class SummaryScreenTest {
                     subject = "Math",
                     focusMinutes = 25,
                     breakMinutes = 5,
+                    totalFocusSessions = 1,
                     onSave = { saveClicked = true },
                     onDiscard = {}
                 )
@@ -84,6 +87,7 @@ class SummaryScreenTest {
                     subject = "Math",
                     focusMinutes = 25,
                     breakMinutes = 5,
+                    totalFocusSessions = 1,
                     onSave = {},
                     onDiscard = { discardClicked = true }
                 )

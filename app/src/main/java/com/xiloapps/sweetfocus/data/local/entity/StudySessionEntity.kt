@@ -10,5 +10,6 @@ data class StudySessionEntity(
     val subject: String,
     val focusMinutes: Int,
     val breakMinutes: Int,
+    val totalFocusSessions: Int,
     val completedAt: Long
 )

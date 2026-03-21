@@ -7,7 +7,7 @@ import androidx.room.RoomDatabase
 import com.xiloapps.sweetfocus.data.local.dao.StudySessionDao
 import com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity
 
-@Database(entities = [StudySessionEntity::class], version = 1, exportSchema = false)
+@Database(entities = [StudySessionEntity::class], version = 2, exportSchema = false)
 abstract class SweetFocusDatabase : RoomDatabase() {
     abstract fun studySessionDao(): StudySessionDao
 
@@ -21,7 +21,9 @@ abstract class SweetFocusDatabase : RoomDatabase() {
                     context.applicationContext,
                     SweetFocusDatabase::class.java,
                     "sweet_focus_database"
-                ).build()
+                )
+                    .fallbackToDestructiveMigration()
+                    .build()
                 INSTANCE = instance
                 instance
             }

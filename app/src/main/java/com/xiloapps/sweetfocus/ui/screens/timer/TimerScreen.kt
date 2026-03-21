@@ -119,8 +119,9 @@ fun TimerScreen(
 
     if (showStopConfirmation) {
         SweetFocusConfirmationDialog(
-            onDismissRequest = { },
+            onDismissRequest = { showStopConfirmation = false },
             onConfirm = {
+                showStopConfirmation = false
                 isRunning = false
                 isStarted = false
                 currentPhase = TimerPhase.FOCUS
@@ -281,6 +282,8 @@ fun TimerScreen(
                                 currentPhase = TimerPhase.FOCUS
                                 currentSession = 1
                                 remainingSeconds = focusSeconds
+                            } else {
+                                showStopConfirmation = true
                             }
                         },
                         containerColor = Color(0xFFFFEAF4),

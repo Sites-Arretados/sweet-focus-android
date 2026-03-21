@@ -36,7 +36,7 @@ class StudySessionDaoTest {
 
     @Test
     fun insertAndGetAllSessions() = runTest {
-        val session = StudySessionEntity("1", "Math", 25, 5, 1000L)
+        val session = StudySessionEntity("1", "Math", 25, 5, 1, 1000L)
         dao.insertSession(session)
         
         val sessions = dao.getAllSessions().first()
@@ -46,8 +46,8 @@ class StudySessionDaoTest {
 
     @Test
     fun getAllSessions_orderedByDateDesc() = runTest {
-        val session1 = StudySessionEntity("1", "Math", 25, 5, 1000L)
-        val session2 = StudySessionEntity("2", "Science", 30, 5, 2000L)
+        val session1 = StudySessionEntity("1", "Math", 25, 5, 1, 1000L)
+        val session2 = StudySessionEntity("2", "Science", 30, 5, 1, 2000L)
         
         dao.insertSession(session1)
         dao.insertSession(session2)
