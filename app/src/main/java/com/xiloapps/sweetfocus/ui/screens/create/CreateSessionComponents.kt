@@ -22,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
@@ -276,7 +277,10 @@ fun StepperControl(
                     fontWeight = FontWeight.Bold,
                     color = SoftPurple
                 ),
-                modifier = Modifier.testTag("${label.lowercase()}_value")
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .widthIn(min = 32.dp)
+                    .testTag("${label.lowercase()}_value")
             )
             StepperButton(
                 icon = Icons.Rounded.Add,
@@ -328,7 +332,10 @@ fun SessionStepper(
                     fontWeight = FontWeight.Bold,
                     color = SoftPurple
                 ),
-                modifier = Modifier.testTag("sessions_value")
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .widthIn(min = 32.dp)
+                    .testTag("sessions_value")
             )
             Text(
                 text = "sessions",
