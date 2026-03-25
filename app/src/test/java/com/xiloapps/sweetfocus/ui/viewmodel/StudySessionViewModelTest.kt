@@ -3,12 +3,14 @@ package com.xiloapps.sweetfocus.ui.viewmodel
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
+import com.xiloapps.sweetfocus.ui.event.UiEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.*
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -148,5 +150,24 @@ class StudySessionViewModelTest {
 
         val presets = viewModel.quickPresets.first()
         assertTrue(presets.isEmpty())
+    }
+
+    @Test
+    fun `saveSession emits ShowSnackbar event`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+        val session = StudySession("1", "Test", 25, 5, 1, 100L)
+        
+        val events = mutableListOf<UiEvent>()
+        val job = launch {
+            viewModel.uiEvents.collect { events.add(it) }
+        }
+        
+        viewModel.saveSession(session)
+        
+        assertEquals(1, events.size)
+        assertTrue(events[0] is UiEvent.ShowSnackbar)
+        assertEquals("Session saved successfully", (events[0] as UiEvent.ShowSnackbar).message)
+        
+        job.cancel()
     }
 }

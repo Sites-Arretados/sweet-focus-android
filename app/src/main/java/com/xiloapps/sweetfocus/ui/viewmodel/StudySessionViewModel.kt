@@ -5,8 +5,12 @@ import androidx.lifecycle.viewModelScope
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
+import com.xiloapps.sweetfocus.ui.event.UiEvent
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -14,6 +18,9 @@ import kotlinx.coroutines.launch
 class StudySessionViewModel(
     private val repository: StudySessionRepository
 ) : ViewModel() {
+
+    private val _uiEvents = MutableSharedFlow<UiEvent>()
+    val uiEvents: SharedFlow<UiEvent> = _uiEvents.asSharedFlow()
 
     val sessions: StateFlow<List<StudySession>> = repository.getSessions()
         .stateIn(
@@ -62,6 +69,7 @@ class StudySessionViewModel(
     fun saveSession(session: StudySession) {
         viewModelScope.launch {
             repository.saveSession(session)
+            _uiEvents.emit(UiEvent.ShowSnackbar("Session saved successfully"))
         }
     }
 

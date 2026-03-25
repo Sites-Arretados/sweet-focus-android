@@ -3,11 +3,8 @@ package com.xiloapps.sweetfocus.ui.navigation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.getValue
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
@@ -19,6 +16,9 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
+import com.xiloapps.sweetfocus.ui.components.SweetFocusSnackbar
+import com.xiloapps.sweetfocus.ui.event.SnackbarType
+import com.xiloapps.sweetfocus.ui.event.UiEvent
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HISTORY
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HOME
@@ -35,6 +35,7 @@ import com.xiloapps.sweetfocus.ui.screens.settings.SettingsScreen
 import com.xiloapps.sweetfocus.ui.screens.statistics.StatisticsScreen
 import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
 import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
+import kotlinx.coroutines.flow.collectLatest
 import java.util.UUID
 
 import androidx.lifecycle.ViewModel
@@ -58,6 +59,24 @@ fun SweetFocusNavGraph(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val sessions by studyViewModel.sessions.collectAsState()
+    
+    val snackbarHostState = remember { SnackbarHostState() }
+    var snackbarType by remember { mutableStateOf(SnackbarType.SUCCESS) }
+
+    LaunchedEffect(studyViewModel.uiEvents) {
+        studyViewModel.uiEvents.collectLatest { event ->
+            when (event) {
+                is UiEvent.ShowSnackbar -> {
+                    snackbarType = event.type
+                    snackbarHostState.showSnackbar(
+                        message = event.message,
+                        actionLabel = event.actionLabel,
+                        duration = SnackbarDuration.Short
+                    )
+                }
+            }
+        }
+    }
 
     val onNavigate: (String) -> Unit = { route ->
         navController.navigate(route) {
@@ -69,116 +88,131 @@ fun SweetFocusNavGraph(
         }
     }
     
-    NavHost(
-        navController = navController,
-        startDestination = HOME
-    ) {
-        composable(HOME) {
-            HomeScreen(
-                studyViewModel = studyViewModel,
-                currentRoute = currentRoute,
-                onNavigate = onNavigate
-            )
-        }
-        composable(CREATE_SESSION) {
-            CreateSessionScreen(
-                onStartFocus = { subject, focus, breakTime, totalSessions ->
-                    navController.navigate(
-                        SweetFocusDestinations.createTimerRoute(subject, focus, breakTime, totalSessions)
-                    )
-                },
-                onBack = { navController.popBackStack() }
-            )
-        }
-        composable(
-            route = TIMER_ROUTE_TEMPLATE,
-            arguments = listOf(
-                navArgument("subject") { type = NavType.StringType },
-                navArgument("focusMinutes") { type = NavType.IntType },
-                navArgument("breakMinutes") { type = NavType.IntType },
-                navArgument("totalFocusSessions") { type = NavType.IntType }
-            )
-        ) { backStackEntry ->
-            val subject = backStackEntry.arguments?.getString("subject") ?: ""
-            val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 25
-            val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 5
-            val totalFocusSessions = backStackEntry.arguments?.getInt("totalFocusSessions") ?: 1
+    Scaffold(
+        snackbarHost = { 
+            SnackbarHost(snackbarHostState) { data ->
+                SweetFocusSnackbar(
+                    message = data.visuals.message,
+                    type = snackbarType,
+                    actionLabel = data.visuals.actionLabel,
+                    onActionClick = { data.performAction() }
+                )
+            }
+        },
+        containerColor = androidx.compose.ui.graphics.Color.Transparent
+    ) { innerPadding ->
+        NavHost(
+            navController = navController,
+            startDestination = HOME,
+            modifier = Modifier.padding(innerPadding)
+        ) {
+            composable(HOME) {
+                HomeScreen(
+                    studyViewModel = studyViewModel,
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate
+                )
+            }
+            composable(CREATE_SESSION) {
+                CreateSessionScreen(
+                    onStartFocus = { subject, focus, breakTime, totalSessions ->
+                        navController.navigate(
+                            SweetFocusDestinations.createTimerRoute(subject, focus, breakTime, totalSessions)
+                        )
+                    },
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable(
+                route = TIMER_ROUTE_TEMPLATE,
+                arguments = listOf(
+                    navArgument("subject") { type = NavType.StringType },
+                    navArgument("focusMinutes") { type = NavType.IntType },
+                    navArgument("breakMinutes") { type = NavType.IntType },
+                    navArgument("totalFocusSessions") { type = NavType.IntType }
+                )
+            ) { backStackEntry ->
+                val subject = backStackEntry.arguments?.getString("subject") ?: ""
+                val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 25
+                val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 5
+                val totalFocusSessions = backStackEntry.arguments?.getInt("totalFocusSessions") ?: 1
 
-            TimerScreen(
-                subject = subject,
-                focusMinutes = focusMinutes,
-                breakMinutes = breakMinutes,
-                totalFocusSessions = totalFocusSessions,
-                currentRoute = currentRoute,
-                onNavigate = onNavigate,
-                onTimerFinished = { s, f, b ->
-                    navController.navigate(
-                        SweetFocusDestinations.createSummaryRoute(s, f, b, totalFocusSessions)
-                    ) {
-                        popUpTo(TIMER_ROUTE_TEMPLATE) { inclusive = true }
+                TimerScreen(
+                    subject = subject,
+                    focusMinutes = focusMinutes,
+                    breakMinutes = breakMinutes,
+                    totalFocusSessions = totalFocusSessions,
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    onTimerFinished = { s, f, b ->
+                        navController.navigate(
+                            SweetFocusDestinations.createSummaryRoute(s, f, b, totalFocusSessions)
+                        ) {
+                            popUpTo(TIMER_ROUTE_TEMPLATE) { inclusive = true }
+                        }
                     }
-                }
-            )
-        }
-        composable(
-            route = SUMMARY_ROUTE_TEMPLATE,
-            arguments = listOf(
-                navArgument("subject") { type = NavType.StringType },
-                navArgument("focusMinutes") { type = NavType.IntType },
-                navArgument("breakMinutes") { type = NavType.IntType },
-                navArgument("totalFocusSessions") { type = NavType.IntType }
-            )
-        ) { backStackEntry ->
-            val subject = backStackEntry.arguments?.getString("subject") ?: ""
-            val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 0
-            val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 0
-            val totalFocusSessions = backStackEntry.arguments?.getInt("totalFocusSessions") ?: 1
-            
-            SummaryScreen(
-                subject = subject,
-                focusMinutes = focusMinutes,
-                breakMinutes = breakMinutes,
-                totalFocusSessions = totalFocusSessions,
-                onSave = {
-                    val session = StudySession(
-                        id = UUID.randomUUID().toString(),
-                        subject = subject,
-                        focusMinutes = focusMinutes,
-                        breakMinutes = breakMinutes,
-                        totalFocusSessions = totalFocusSessions,
-                        completedAt = System.currentTimeMillis()
-                    )
-                    studyViewModel.saveSession(session)
-                    onNavigate(HOME)
-                },
-                onDiscard = { onNavigate(HOME) }
-            )
-        }
-        composable(HISTORY) {
-            HistoryScreen(
-                currentRoute = currentRoute,
-                onNavigate = onNavigate,
-                sessions = sessions
-            )
-        }
-        composable(STATISTICS) {
-            StatisticsScreen(
-                currentRoute = currentRoute,
-                onNavigate = onNavigate,
-                sessions = sessions
-            )
-        }
-        composable(SETTINGS) {
-            SettingsScreen(
-                currentRoute = currentRoute,
-                onNavigate = onNavigate
-            )
-        }
-        composable(SHARE) {
-            PlaceholderScreen(name = "Share Screen", currentRoute, onNavigate)
-        }
-        composable(LOGIN) {
-            PlaceholderScreen(name = "Login Screen", currentRoute, onNavigate)
+                )
+            }
+            composable(
+                route = SUMMARY_ROUTE_TEMPLATE,
+                arguments = listOf(
+                    navArgument("subject") { type = NavType.StringType },
+                    navArgument("focusMinutes") { type = NavType.IntType },
+                    navArgument("breakMinutes") { type = NavType.IntType },
+                    navArgument("totalFocusSessions") { type = NavType.IntType }
+                )
+            ) { backStackEntry ->
+                val subject = backStackEntry.arguments?.getString("subject") ?: ""
+                val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 0
+                val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 0
+                val totalFocusSessions = backStackEntry.arguments?.getInt("totalFocusSessions") ?: 1
+                
+                SummaryScreen(
+                    subject = subject,
+                    focusMinutes = focusMinutes,
+                    breakMinutes = breakMinutes,
+                    totalFocusSessions = totalFocusSessions,
+                    onSave = {
+                        val session = StudySession(
+                            id = UUID.randomUUID().toString(),
+                            subject = subject,
+                            focusMinutes = focusMinutes,
+                            breakMinutes = breakMinutes,
+                            totalFocusSessions = totalFocusSessions,
+                            completedAt = System.currentTimeMillis()
+                        )
+                        studyViewModel.saveSession(session)
+                        onNavigate(HOME)
+                    },
+                    onDiscard = { onNavigate(HOME) }
+                )
+            }
+            composable(HISTORY) {
+                HistoryScreen(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    sessions = sessions
+                )
+            }
+            composable(STATISTICS) {
+                StatisticsScreen(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate,
+                    sessions = sessions
+                )
+            }
+            composable(SETTINGS) {
+                SettingsScreen(
+                    currentRoute = currentRoute,
+                    onNavigate = onNavigate
+                )
+            }
+            composable(SHARE) {
+                PlaceholderScreen(name = "Share Screen", currentRoute, onNavigate)
+            }
+            composable(LOGIN) {
+                PlaceholderScreen(name = "Login Screen", currentRoute, onNavigate)
+            }
         }
     }
 }

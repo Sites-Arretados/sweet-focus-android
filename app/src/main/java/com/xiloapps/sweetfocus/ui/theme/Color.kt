@@ -15,3 +15,10 @@ val DestructiveRed = Color(0xFFD4748C)
 val TextPrimary = Color(0xFF4A3B5C)
 val TextSecondary = Color(0xFF8A7A9A)
 val MutedText = Color(0xFFB8A5CC)
+
+val BorderLight = Color(0xFFE0D6EC)
+val SurfaceLight = Color(0xFFFEFBFF)
+
+val SuccessGreen = Color(0xFF4CAF50)
+val SuccessGreenBackground = Color(0xFFE8F5E9)
+val ErrorBackground = Color(0xFFFFEAF4)

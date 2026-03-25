@@ -141,7 +141,7 @@ fun CreateSessionScreen(
                 // Button Group
                 Column(
                     modifier = Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                    verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     PrimaryButton(
                         text = "Start Session",
@@ -158,7 +158,6 @@ fun CreateSessionScreen(
                         onClick = handleBack,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .height(40.dp) // Design shows 40dp for cancel button
                             .testTag("cancel_button")
                     )
                 }
