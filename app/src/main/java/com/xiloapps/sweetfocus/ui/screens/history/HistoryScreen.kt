@@ -26,7 +26,7 @@ import com.xiloapps.sweetfocus.ui.components.EmptyState
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
-import java.text.SimpleDateFormat
+import java.text.DateFormat
 import java.util.*
 
 @Composable
@@ -143,9 +143,8 @@ private fun HistoryItem(session: StudySession) {
 }
 
 private fun formatDate(timestamp: Long): String {
-    // Better to use DateFormat.getDateTimeInstance() for localized format
-    val sdf = SimpleDateFormat.getDateTimeInstance(SimpleDateFormat.MEDIUM, SimpleDateFormat.SHORT, Locale.getDefault())
-    return sdf.format(Date(timestamp))
+    val df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.getDefault())
+    return df.format(Date(timestamp))
 }
 
 @Preview(showBackground = true)
