@@ -22,7 +22,10 @@ class MainActivity : AppCompatActivity() {
         WindowCompat.setDecorFitsSystemWindows(window, false)
 
         val database = SweetFocusDatabase.getDatabase(this)
-        val repository = StudySessionRepository(database.studySessionDao())
+        val repository = StudySessionRepository(
+            studySessionDao = database.studySessionDao(),
+            dailyStreakDao = database.dailyStreakDao()
+        )
 
         setContent {
             SweetFocusTheme {

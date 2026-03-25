@@ -1,12 +1,21 @@
 package com.xiloapps.sweetfocus.data.repository
 
+import com.xiloapps.sweetfocus.data.local.dao.DailyStreakDao
 import com.xiloapps.sweetfocus.data.local.dao.StudySessionDao
+import com.xiloapps.sweetfocus.data.local.entity.DailyStreakEntity
 import com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity
+import com.xiloapps.sweetfocus.domain.logic.DailyStreakCalculator
+import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import java.time.LocalDate
 
-open class StudySessionRepository(private val studySessionDao: StudySessionDao) {
+open class StudySessionRepository(
+    private val studySessionDao: StudySessionDao,
+    private val dailyStreakDao: DailyStreakDao,
+    private val todayProvider: () -> LocalDate = { LocalDate.now() }
+) {
 
     open fun getSessions(): Flow<List<StudySession>> {
         return studySessionDao.getAllSessions().map { entities ->
@@ -18,9 +27,27 @@ open class StudySessionRepository(private val studySessionDao: StudySessionDao) 
         return studySessionDao.getLastSession().map { it?.toDomain() }
     }
 
+    open fun getDailyStreak(): Flow<DailyStreak> {
+        return dailyStreakDao.observeDailyStreak().map { streak ->
+            streak?.toDomain() ?: DailyStreak(currentStreak = 0, lastSessionDate = null)
+        }
+    }
+
     open suspend fun saveSession(session: StudySession) {
         studySessionDao.insertSession(session.toEntity())
+        val updatedStreak = DailyStreakCalculator.update(
+            current = dailyStreakDao.getDailyStreak()?.toDomain(),
+            today = todayProvider()
+        )
+        dailyStreakDao.upsertDailyStreak(updatedStreak.toEntity())
     }
+}
+
+private fun DailyStreakEntity.toDomain(): DailyStreak {
+    return DailyStreak(
+        currentStreak = currentStreak,
+        lastSessionDate = lastSessionDate?.let(LocalDate::parse)
+    )
 }
 
 private fun StudySessionEntity.toDomain(): StudySession {
@@ -31,6 +58,13 @@ private fun StudySessionEntity.toDomain(): StudySession {
         breakMinutes = breakMinutes,
         totalFocusSessions = totalFocusSessions,
         completedAt = completedAt
+    )
+}
+
+private fun DailyStreak.toEntity(): DailyStreakEntity {
+    return DailyStreakEntity(
+        currentStreak = currentStreak,
+        lastSessionDate = lastSessionDate?.toString()
     )
 }
 

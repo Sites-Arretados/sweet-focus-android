@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.EventAvailable
+import androidx.compose.material.icons.rounded.LocalFireDepartment
 import androidx.compose.material.icons.rounded.QueryStats
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
@@ -13,15 +14,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
-fun TodayProgressSection(sessions: Int, focusMinutes: Int) {
+fun TodayProgressSection(
+    sessions: Int,
+    focusMinutes: Int,
+    streak: Int
+) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
             text = stringResource(R.string.todays_progress_title),
@@ -56,14 +62,8 @@ fun TodayProgressSection(sessions: Int, focusMinutes: Int) {
                     iconBackground = VeryLightPink,
                     modifier = Modifier.weight(1f)
                 )
-                
-                // Vertical Divider
-                Box(
-                    modifier = Modifier
-                        .width(1.dp)
-                        .height(40.dp)
-                        .background(VeryLightLavender)
-                )
+
+                VerticalStatDivider()
 
                 StatItem(
                     value = stringResource(R.string.duration_minutes_short, focusMinutes),
@@ -72,9 +72,32 @@ fun TodayProgressSection(sessions: Int, focusMinutes: Int) {
                     iconBackground = VeryLightLavender,
                     modifier = Modifier.weight(1f)
                 )
+
+                VerticalStatDivider()
+
+                StatItem(
+                    value = streak.toString(),
+                    label = stringResource(R.string.streak_label),
+                    icon = Icons.Rounded.LocalFireDepartment,
+                    iconBackground = Color(0xFFFFF0E6),
+                    iconTint = Color(0xFFE8945A),
+                    modifier = Modifier
+                        .weight(1f)
+                        .testTag("streak_stat")
+                )
             }
         }
     }
+}
+
+@Composable
+private fun VerticalStatDivider() {
+    Box(
+        modifier = Modifier
+            .width(1.dp)
+            .height(40.dp)
+            .background(VeryLightLavender)
+    )
 }
 
 @Composable
@@ -83,6 +106,7 @@ fun StatItem(
     label: String,
     icon: ImageVector,
     iconBackground: Color,
+    iconTint: Color = SoftPurple,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -100,7 +124,7 @@ fun StatItem(
                 imageVector = icon,
                 contentDescription = null,
                 modifier = Modifier.size(18.dp),
-                tint = SoftPurple
+                tint = iconTint
             )
         }
         Text(

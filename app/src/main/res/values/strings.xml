@@ -33,6 +33,8 @@
     <string name="total_sessions_label">Total Sessions</string>
     <string name="focus_time_label">Focus Time</string>
     <string name="break_time_label">Break Time</string>
+    <string name="streak_label">Day Streak</string>
+    <string name="streak_content_description">%1$d-day streak</string>
     <string name="home_quote">Small steps every day lead to big results</string>
     <string name="duration_minutes_short">%1$d min</string>
 

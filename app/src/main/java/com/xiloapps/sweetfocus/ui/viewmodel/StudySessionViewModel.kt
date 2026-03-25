@@ -73,6 +73,14 @@ class StudySessionViewModel(
             initialValue = emptyList()
         )
 
+    val currentStreak: StateFlow<Int> = repository.getDailyStreak()
+        .map { it.currentStreak }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 0
+        )
+
     fun saveSession(session: StudySession) {
         viewModelScope.launch {
             repository.saveSession(session)

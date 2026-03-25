@@ -33,6 +33,8 @@
     <string name="total_sessions_label">Sesiones totales</string>
     <string name="focus_time_label">Tiempo de enfoque</string>
     <string name="break_time_label">Tiempo de descanso</string>
+    <string name="streak_label">Racha</string>
+    <string name="streak_content_description">racha de %1$d día</string>
     <string name="home_quote">Los pequeños pasos cada día conducen a grandes resultados</string>
     <string name="duration_minutes_short">%1$d min</string>
 

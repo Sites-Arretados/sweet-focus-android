@@ -4,14 +4,16 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.StudySession
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import org.junit.Assert.assertTrue
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
-import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 import com.xiloapps.sweetfocus.ui.viewmodel.FakeStudySessionRepository
+import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 import org.junit.Rule
 import org.junit.Test
+import java.time.LocalDate
 
 class HomeScreenTest {
 
@@ -55,6 +57,23 @@ class HomeScreenTest {
         composeTestRule.onNodeWithText(context.getString(R.string.todays_progress_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.total_focus_label)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_short, 50)).assertIsDisplayed()
+    }
+
+    @Test
+    fun homeScreen_displaysStreakStat() {
+        val repository = FakeStudySessionRepository()
+        repository.setDailyStreak(DailyStreak(currentStreak = 3, lastSessionDate = LocalDate.of(2026, 3, 25)))
+        val viewModel = StudySessionViewModel(repository)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(studyViewModel = viewModel)
+            }
+        }
+
+        composeTestRule.onNodeWithTag("streak_stat").assertIsDisplayed()
+        composeTestRule.onNodeWithText("3").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.streak_label)).assertIsDisplayed()
     }
 
     @Test

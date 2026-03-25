@@ -1,38 +1,60 @@
 package com.xiloapps.sweetfocus.ui.viewmodel
 
+import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.data.local.dao.DailyStreakDao
+import com.xiloapps.sweetfocus.data.local.entity.DailyStreakEntity
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
+import com.xiloapps.sweetfocus.domain.logic.DailyStreakCalculator
+import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.event.UiEvent
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.*
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.setMain
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
+import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.LocalDate
 
-class FakeStudySessionRepository : StudySessionRepository(mockStudySessionDao()) {
+class FakeStudySessionRepository(
+    private var today: LocalDate = LocalDate.of(2026, 3, 25)
+) : StudySessionRepository(mockStudySessionDao(), mockDailyStreakDao(), { today }) {
     private val sessionsFlow = MutableStateFlow<List<StudySession>>(emptyList())
+    private val streakFlow = MutableStateFlow(DailyStreak(currentStreak = 0, lastSessionDate = null))
 
     override fun getSessions(): Flow<List<StudySession>> = sessionsFlow
     
     override fun getLastSession(): Flow<StudySession?> = sessionsFlow.map { it.firstOrNull() }
 
+    override fun getDailyStreak(): Flow<DailyStreak> = streakFlow
+
     override suspend fun saveSession(session: StudySession) {
         sessionsFlow.value = listOf(session) + sessionsFlow.value
+        streakFlow.value = DailyStreakCalculator.update(streakFlow.value, today)
     }
 
     fun setSessions(sessions: List<StudySession>) {
         sessionsFlow.value = sessions
+    }
+
+    fun setToday(today: LocalDate) {
+        this.today = today
     }
 }
 
@@ -40,8 +62,16 @@ class FakeStudySessionRepository : StudySessionRepository(mockStudySessionDao())
 private fun mockStudySessionDao(): com.xiloapps.sweetfocus.data.local.dao.StudySessionDao {
     return object : com.xiloapps.sweetfocus.data.local.dao.StudySessionDao {
         override suspend fun insertSession(session: com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity) {}
-        override fun getAllSessions(): Flow<List<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity>> = kotlinx.coroutines.flow.emptyFlow()
-        override fun getLastSession(): Flow<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity?> = kotlinx.coroutines.flow.emptyFlow()
+        override fun getAllSessions(): Flow<List<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity>> = emptyFlow()
+        override fun getLastSession(): Flow<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity?> = emptyFlow()
+    }
+}
+
+private fun mockDailyStreakDao(): DailyStreakDao {
+    return object : DailyStreakDao {
+        override suspend fun upsertDailyStreak(streak: DailyStreakEntity) {}
+        override fun observeDailyStreak(): Flow<DailyStreakEntity?> = emptyFlow()
+        override suspend fun getDailyStreak(): DailyStreakEntity? = null
     }
 }
 
@@ -167,21 +197,57 @@ class StudySessionViewModelTest {
     }
 
     @Test
+    fun `saveSession updates currentStreak to one for first session`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+
+        viewModel.saveSession(StudySession("1", "Math", 25, 5, 1, 100L))
+
+        assertEquals(1, viewModel.currentStreak.first())
+    }
+
+    @Test
+    fun `saveSession same day does not increment streak`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+
+        viewModel.saveSession(StudySession("1", "Math", 25, 5, 1, 100L))
+        viewModel.saveSession(StudySession("2", "Design", 25, 5, 1, 200L))
+
+        assertEquals(1, viewModel.currentStreak.first())
+    }
+
+    @Test
+    fun `saveSession on next day increments streak`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+
+        viewModel.saveSession(StudySession("1", "Math", 25, 5, 1, 100L))
+        repository.setToday(LocalDate.of(2026, 3, 26))
+        viewModel.saveSession(StudySession("2", "Design", 25, 5, 1, 200L))
+
+        assertEquals(2, viewModel.currentStreak.first())
+    }
+
+    @Test
+    fun `saveSession after skipping a day resets streak`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+
+        viewModel.saveSession(StudySession("1", "Math", 25, 5, 1, 100L))
+        repository.setToday(LocalDate.of(2026, 3, 27))
+        viewModel.saveSession(StudySession("2", "Design", 25, 5, 1, 200L))
+
+        assertEquals(1, viewModel.currentStreak.first())
+    }
+
+    @Test
     fun `saveSession emits ShowSnackbar event`() = runTest {
         viewModel = StudySessionViewModel(repository)
         val session = StudySession("1", "Test", 25, 5, 1, 100L)
-        
-        val events = mutableListOf<UiEvent>()
-        val job = launch {
-            viewModel.uiEvents.collect { events.add(it) }
-        }
-        
+
+        val eventDeferred = async(start = CoroutineStart.UNDISPATCHED) { viewModel.uiEvents.first() }
         viewModel.saveSession(session)
-        
-        assertEquals(1, events.size)
-        assertTrue(events[0] is UiEvent.ShowSnackbar)
-        assertEquals("Session saved successfully", (events[0] as UiEvent.ShowSnackbar).message)
-        
-        job.cancel()
+        advanceUntilIdle()
+
+        val event = eventDeferred.await()
+        assertTrue(event is UiEvent.ShowSnackbar)
+        assertEquals(R.string.snackbar_session_saved, (event as UiEvent.ShowSnackbar).messageRes)
     }
 }
