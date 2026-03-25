@@ -1,7 +1,9 @@
 {
   "permissions": {
     "allow": [
-      "Bash(python:*)"
+      "Bash(python:*)",
+      "Bash(find C:UsersluanvOneDriveDesktopprojectsXiloAppsSweetFocus -path */res/values* -name *.xml -type f)",
+      "Bash(find C:UsersluanvOneDriveDesktopprojectsXiloAppsSweetFocusappsrcmain -name *.xml -type f)"
     ]
   }
 }

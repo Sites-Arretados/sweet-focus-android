@@ -22,7 +22,6 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -31,7 +30,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.appcompat.app.AppCompatActivity
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.theme.*
@@ -41,7 +39,6 @@ fun SettingsScreen(
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {}
 ) {
-    val context = LocalContext.current
     var notificationsEnabled by remember { mutableStateOf(true) }
     var selectedTheme by remember { mutableStateOf("Light") }
     
@@ -129,10 +126,7 @@ fun SettingsScreen(
                     onNotificationsToggle = { notificationsEnabled = it },
                     selectedTheme = selectedTheme,
                     onThemeChange = { selectedTheme = it },
-                    selectedLanguage = selectedLanguage,
-                    onLanguageClick = { 
-                        // Logic moved to SettingsList
-                    }
+                    selectedLanguage = selectedLanguage
                 )
 
                 PremiumCard(onClick = {})
@@ -244,9 +238,7 @@ private fun SettingsList(
     selectedTheme: String,
     onThemeChange: (String) -> Unit,
     selectedLanguage: String,
-    onLanguageClick: () -> Unit
 ) {
-    val context = LocalContext.current
     var showLanguageDialog by remember { mutableStateOf(false) }
 
     if (showLanguageDialog) {
@@ -256,8 +248,6 @@ private fun SettingsList(
                 val appLocales: LocaleListCompat = LocaleListCompat.forLanguageTags(langCode)
                 AppCompatDelegate.setApplicationLocales(appLocales)
                 showLanguageDialog = false
-                // AppCompatDelegate should handle recreation, but forcing it ensures immediate update
-                (context as? AppCompatActivity)?.recreate()
             }
         )
     }
