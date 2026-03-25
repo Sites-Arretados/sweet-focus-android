@@ -83,7 +83,11 @@ fun HomeScreen(
                         onPresetClick = { config ->
                             studyViewModel?.startSession(config) {
                                 onNavigate(SweetFocusDestinations.createTimerRoute(
-                                    it.subject, it.focusMinutes, it.breakMinutes, it.totalFocusSessions
+                                    it.subject,
+                                    it.mode,
+                                    it.focusMinutes,
+                                    it.breakMinutes,
+                                    it.totalFocusSessions
                                 ))
                             }
                         }
@@ -98,7 +102,11 @@ fun HomeScreen(
                         onStartClick = {
                             studyViewModel?.startSession(config) {
                                 onNavigate(SweetFocusDestinations.createTimerRoute(
-                                    it.subject, it.focusMinutes, it.breakMinutes, it.totalFocusSessions
+                                    it.subject,
+                                    it.mode,
+                                    it.focusMinutes,
+                                    it.breakMinutes,
+                                    it.totalFocusSessions
                                 ))
                             }
                         },

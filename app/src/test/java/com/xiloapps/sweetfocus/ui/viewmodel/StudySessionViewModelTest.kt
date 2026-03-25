@@ -1,6 +1,7 @@
 package com.xiloapps.sweetfocus.ui.viewmodel
 
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
+import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.event.UiEvent
@@ -86,6 +87,7 @@ class StudySessionViewModelTest {
         
         val lastConfig = viewModel.lastSessionConfig.first()
         assertEquals("Kotlin", lastConfig?.subject)
+        assertEquals(SessionMode.TIMER, lastConfig?.mode)
         assertEquals(30, lastConfig?.focusMinutes)
         assertEquals(10, lastConfig?.breakMinutes)
         assertEquals(4, lastConfig?.totalFocusSessions)
@@ -95,7 +97,7 @@ class StudySessionViewModelTest {
     fun `startSession triggers navigation callback with correct config`() = runTest {
         viewModel = StudySessionViewModel(repository)
         
-        val config = StudySessionConfig("Design", 25, 5, 2)
+        val config = StudySessionConfig("Design", SessionMode.STOPWATCH, 25, 5, 2)
         var capturedConfig: StudySessionConfig? = null
         
         viewModel.startSession(config) {
@@ -122,6 +124,7 @@ class StudySessionViewModelTest {
         assertEquals(25, presets[0].focusMinutes)
         assertEquals(5, presets[0].breakMinutes)
         assertEquals(3, presets[0].totalFocusSessions)
+        assertEquals(SessionMode.TIMER, presets[0].mode)
         
         assertEquals(50, presets[1].focusMinutes)
         assertEquals(25, presets[2].focusMinutes)

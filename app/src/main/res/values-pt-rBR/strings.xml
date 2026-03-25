@@ -38,8 +38,11 @@
     <!-- Create Session -->
     <string name="create_session_title">Criar Sessão</string>
     <string name="create_session_subtitle">Configure seu tempo de foco</string>
+    <string name="create_session_stopwatch_subtitle">Acompanhe seu tempo de estudo livremente</string>
     <string name="subject_label">Matéria</string>
     <string name="subject_placeholder">O que você está estudando?</string>
+    <string name="session_mode_timer">Timer</string>
+    <string name="session_mode_stopwatch">Cronômetro</string>
     <string name="duration_label">Duração</string>
     <string name="focus_label">Foco</string>
     <string name="break_label">Pausa</string>
@@ -51,14 +54,17 @@
     <string name="discard_dialog_message">Suas alterações não serão salvas.</string>
     <string name="session_summary_bar_total">Total: %1$s (%2$s)</string>
     <string name="session_summary_details">%1$d × %2$dmin de foco + %3$d × %4$dmin de pausa</string>
+    <string name="stopwatch_tip">Você pode parar a sessão a qualquer momento. Sem limites.</string>
 
     <!-- Timer -->
     <string name="timer_relax_phase">Relaxar</string>
+    <string name="timer_status_tracking">Acompanhando tempo</string>
     <string name="timer_status_focusing">Focando</string>
     <string name="timer_status_break">Hora da Pausa ☕</string>
     <string name="timer_status_completed">Concluído</string>
     <string name="timer_status_paused">Pausado</string>
     <string name="timer_status_ready">Pronto para focar</string>
+    <string name="timer_status_ready_stopwatch">Pronto para acompanhar</string>
     <string name="timer_session_progress">Sessão %1$d de %2$d</string>
     <string name="stop_dialog_title">Parar sessão?</string>
     <string name="stop_dialog_message">Seu progresso atual será perdido se você sair agora.</string>

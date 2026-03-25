@@ -38,8 +38,11 @@
     <!-- Create Session -->
     <string name="create_session_title">Create Session</string>
     <string name="create_session_subtitle">Set up your focus time</string>
+    <string name="create_session_stopwatch_subtitle">Track your study time freely</string>
     <string name="subject_label">Subject</string>
     <string name="subject_placeholder">What are you studying?</string>
+    <string name="session_mode_timer">Timer</string>
+    <string name="session_mode_stopwatch">Stopwatch</string>
     <string name="duration_label">Duration</string>
     <string name="focus_label">Focus</string>
     <string name="break_label">Break</string>
@@ -51,14 +54,17 @@
     <string name="discard_dialog_message">Your changes won\'t be saved.</string>
     <string name="session_summary_bar_total">Total: %1$s (%2$s)</string>
     <string name="session_summary_details">%1$d × %2$dmin focus + %3$d × %4$dmin break</string>
+    <string name="stopwatch_tip">You can stop the session anytime. No limits!</string>
 
     <!-- Timer -->
     <string name="timer_relax_phase">Relax</string>
+    <string name="timer_status_tracking">Tracking time</string>
     <string name="timer_status_focusing">Focusing</string>
     <string name="timer_status_break">Break Time ☕</string>
     <string name="timer_status_completed">Completed</string>
     <string name="timer_status_paused">Paused</string>
     <string name="timer_status_ready">Ready to focus</string>
+    <string name="timer_status_ready_stopwatch">Ready to track</string>
     <string name="timer_session_progress">Session %1$d of %2$d</string>
     <string name="stop_dialog_title">Stop session?</string>
     <string name="stop_dialog_message">Your current progress will be lost if you leave now.</string>

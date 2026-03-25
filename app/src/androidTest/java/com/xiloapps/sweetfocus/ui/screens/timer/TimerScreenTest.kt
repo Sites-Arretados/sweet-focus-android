@@ -4,6 +4,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -123,5 +124,50 @@ class TimerScreenTest {
         composeTestRule.onNodeWithTag("stop_timer_button").performClick()
 
         composeTestRule.onNodeWithText(context.getString(R.string.stop_dialog_title)).assertIsDisplayed()
+    }
+
+    @Test
+    fun timerScreen_stopwatch_countsUpCorrectly() {
+        composeTestRule.mainClock.autoAdvance = false
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                TimerScreen(
+                    subject = "Reading",
+                    mode = SessionMode.STOPWATCH
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("timer_status_label")
+            .assertTextEquals(context.getString(R.string.timer_status_ready_stopwatch).uppercase())
+        composeTestRule.onNodeWithTag("session_progress_label").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("timer_display_text").assertTextEquals("00:00")
+
+        composeTestRule.onNodeWithTag("primary_timer_button").performClick()
+        composeTestRule.mainClock.advanceTimeBy(3000L)
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("timer_status_label")
+            .assertTextEquals(context.getString(R.string.timer_status_tracking).uppercase())
+        composeTestRule.onNodeWithTag("timer_display_text").assertTextContains("00:0", substring = true)
+        composeTestRule.onNodeWithTag("timer_display_text").assert(hasText("00:00").not())
+    }
+
+    @Test
+    fun timerScreen_timerMode_behaviorRemainsUnchanged() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                TimerScreen(
+                    subject = "Math",
+                    mode = SessionMode.TIMER,
+                    totalFocusSessions = 2
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Math").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("session_progress_label")
+            .assertTextEquals(context.getString(R.string.timer_session_progress, 1, 2))
     }
 }

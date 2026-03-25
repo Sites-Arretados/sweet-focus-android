@@ -14,9 +14,11 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.SessionMode
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.PrimaryButton
 import com.xiloapps.sweetfocus.ui.components.SecondaryButton
 import com.xiloapps.sweetfocus.ui.components.SweetFocusConfirmationDialog
@@ -25,17 +27,21 @@ import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
 
 @Composable
 fun CreateSessionScreen(
-    onStartFocus: (String, Int, Int, Int) -> Unit,
+    onStartSession: (StudySessionConfig) -> Unit,
     onBack: () -> Unit = {}
 ) {
     var subject by remember { mutableStateOf("") }
+    var mode by remember { mutableStateOf(SessionMode.TIMER) }
     var focusMinutes by remember { mutableIntStateOf(25) }
     var breakMinutes by remember { mutableIntStateOf(5) }
-    var totalFocusSessions by remember { mutableIntStateOf(3) } // Design shows 3
-    
+    var totalFocusSessions by remember { mutableIntStateOf(3) }
     var showDiscardDialog by remember { mutableStateOf(false) }
 
-    val hasChanges = subject.isNotEmpty() || focusMinutes != 25 || breakMinutes != 5 || totalFocusSessions != 3
+    val hasChanges = subject.isNotEmpty() ||
+        mode != SessionMode.TIMER ||
+        focusMinutes != 25 ||
+        breakMinutes != 5 ||
+        totalFocusSessions != 3
 
     val handleBack = {
         if (hasChanges) {
@@ -47,22 +53,31 @@ fun CreateSessionScreen(
 
     BackHandler(onBack = handleBack)
 
-    val totalMinutes = (totalFocusSessions * focusMinutes) + ((totalFocusSessions - 1).coerceAtLeast(0) * breakMinutes)
+    val totalMinutes =
+        (totalFocusSessions * focusMinutes) +
+            ((totalFocusSessions - 1).coerceAtLeast(0) * breakMinutes)
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
-    
+
     val totalTimeFormatted = if (hours > 0) {
         stringResource(R.string.time_format_h_m, hours, minutes)
     } else {
         stringResource(R.string.time_format_m, minutes)
     }
-    
+
     val summaryDetails = stringResource(
         R.string.session_summary_details,
         totalFocusSessions,
         focusMinutes,
         if (totalFocusSessions > 1) (totalFocusSessions - 1) else 0,
         breakMinutes
+    )
+    val subtitle = stringResource(
+        if (mode == SessionMode.TIMER) {
+            R.string.create_session_subtitle
+        } else {
+            R.string.create_session_stopwatch_subtitle
+        }
     )
 
     if (showDiscardDialog) {
@@ -93,13 +108,23 @@ fun CreateSessionScreen(
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 24.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(20.dp)
+                verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                CreateSessionHeader(onBack = handleBack)
+                CreateSessionHeader(
+                    onBack = handleBack,
+                    subtitle = subtitle
+                )
 
-                // Subject Card
+                ModeSelector(
+                    selectedMode = mode,
+                    onModeSelected = { mode = it }
+                )
+
                 SessionCard {
-                    CardHeader(icon = Icons.AutoMirrored.Rounded.MenuBook, title = stringResource(R.string.subject_label))
+                    CardHeader(
+                        icon = Icons.AutoMirrored.Rounded.MenuBook,
+                        title = stringResource(R.string.subject_label)
+                    )
                     SubjectInput(
                         value = subject,
                         onValueChange = { subject = it },
@@ -107,64 +132,88 @@ fun CreateSessionScreen(
                     )
                 }
 
-                // Duration Card
-                SessionCard {
-                    CardHeader(icon = Icons.Rounded.Timer, title = stringResource(R.string.duration_label))
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        StepperControl(
-                            label = stringResource(R.string.focus_label),
-                            value = focusMinutes,
-                            unit = stringResource(R.string.minutes_unit),
-                            testTagPrefix = "focus",
-                            onValueChange = { focusMinutes = it },
-                            containerColor = SoftPink.copy(alpha = 0.4f), // Approximating #FFEAF4
-                            borderColor = SoftPink,
-                            modifier = Modifier.weight(1f).testTag("focus_stepper")
+                if (mode == SessionMode.TIMER) {
+                    SessionCard {
+                        CardHeader(
+                            icon = Icons.Rounded.Timer,
+                            title = stringResource(R.string.duration_label)
                         )
-                        StepperControl(
-                            label = stringResource(R.string.break_label),
-                            value = breakMinutes,
-                            unit = stringResource(R.string.minutes_unit),
-                            testTagPrefix = "break",
-                            onValueChange = { breakMinutes = it },
-                            containerColor = VeryLightLavender,
-                            borderColor = VeryLightLavender,
-                            modifier = Modifier.weight(1f).testTag("break_stepper")
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            StepperControl(
+                                label = stringResource(R.string.focus_label),
+                                value = focusMinutes,
+                                unit = stringResource(R.string.minutes_unit),
+                                testTagPrefix = "focus",
+                                onValueChange = { focusMinutes = it },
+                                containerColor = SoftPink.copy(alpha = 0.4f),
+                                borderColor = SoftPink,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("focus_stepper")
+                            )
+                            StepperControl(
+                                label = stringResource(R.string.break_label),
+                                value = breakMinutes,
+                                unit = stringResource(R.string.minutes_unit),
+                                testTagPrefix = "break",
+                                onValueChange = { breakMinutes = it },
+                                containerColor = VeryLightLavender,
+                                borderColor = VeryLightLavender,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .testTag("break_stepper")
+                            )
+                        }
+                    }
+
+                    SessionCard {
+                        CardHeader(
+                            icon = Icons.Rounded.Repeat,
+                            title = stringResource(R.string.sessions_label)
+                        )
+                        SessionStepper(
+                            value = totalFocusSessions,
+                            onValueChange = { totalFocusSessions = it },
+                            modifier = Modifier.testTag("sessions_stepper")
                         )
                     }
-                }
 
-                // Sessions Card
-                SessionCard {
-                    CardHeader(icon = Icons.Rounded.Repeat, title = stringResource(R.string.sessions_label))
-                    SessionStepper(
-                        value = totalFocusSessions,
-                        onValueChange = { totalFocusSessions = it },
-                        modifier = Modifier.testTag("sessions_stepper")
+                    SessionSummaryBar(
+                        totalTimeFormatted = totalTimeFormatted,
+                        details = summaryDetails,
+                        modifier = Modifier.testTag("session_summary")
                     )
+                } else {
+                    StopwatchTipBar()
                 }
 
-                // Summary Bar
-                SessionSummaryBar(
-                    totalTimeFormatted = totalTimeFormatted,
-                    details = summaryDetails,
-                    modifier = Modifier.testTag("session_summary")
-                )
-
-                // Button Group
                 Column(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    val defaultSubject = stringResource(R.string.deep_focus_default)
+                    val defaultSubject = stringResource(
+                        if (mode == SessionMode.TIMER) {
+                            R.string.deep_focus_default
+                        } else {
+                            R.string.personal_productivity_default
+                        }
+                    )
                     PrimaryButton(
                         text = stringResource(R.string.btn_start_session),
                         onClick = {
                             val sub = subject.ifBlank { defaultSubject }
-                            onStartFocus(sub, focusMinutes, breakMinutes, totalFocusSessions)
+                            onStartSession(
+                                StudySessionConfig(
+                                    subject = sub,
+                                    mode = mode,
+                                    focusMinutes = focusMinutes,
+                                    breakMinutes = breakMinutes,
+                                    totalFocusSessions = totalFocusSessions
+                                )
+                            )
                         },
                         modifier = Modifier
                             .fillMaxWidth()
@@ -178,7 +227,7 @@ fun CreateSessionScreen(
                             .testTag("cancel_button")
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(18.dp))
             }
         }

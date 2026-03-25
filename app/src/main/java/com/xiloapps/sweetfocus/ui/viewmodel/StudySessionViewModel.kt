@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
+import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.event.UiEvent
@@ -35,6 +36,7 @@ class StudySessionViewModel(
             session?.let {
                 StudySessionConfig(
                     subject = it.subject,
+                    mode = SessionMode.TIMER,
                     focusMinutes = it.focusMinutes,
                     breakMinutes = it.breakMinutes,
                     totalFocusSessions = it.totalFocusSessions
@@ -55,6 +57,7 @@ class StudySessionViewModel(
                 .map {
                     StudySessionConfig(
                         subject = it.subject,
+                        mode = SessionMode.TIMER,
                         focusMinutes = it.focusMinutes,
                         breakMinutes = it.breakMinutes,
                         totalFocusSessions = it.totalFocusSessions

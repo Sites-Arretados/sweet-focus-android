@@ -4,8 +4,11 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.SessionMode
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -17,17 +20,21 @@ class CreateSessionScreenTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     private fun stepperNode(tag: String) = composeTestRule.onNodeWithTag(tag, useUnmergedTree = true)
+    private fun scrollTo(tag: String) = composeTestRule.onNodeWithTag(tag).performScrollTo()
 
     @Test
     fun createSessionScreen_displaysInitialState() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                CreateSessionScreen(onStartFocus = { _, _, _, _ -> })
+                CreateSessionScreen(onStartSession = {})
             }
         }
 
         composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.create_session_subtitle)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_selector").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_tab_timer").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("mode_tab_stopwatch").assertIsDisplayed()
         composeTestRule.onNodeWithTag("subject_input").assertIsDisplayed()
         composeTestRule.onNodeWithTag("focus_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("break_stepper").assertIsDisplayed()
@@ -40,7 +47,7 @@ class CreateSessionScreenTest {
     fun createSessionScreen_stepperInput_updatesState() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                CreateSessionScreen(onStartFocus = { _, _, _, _ -> })
+                CreateSessionScreen(onStartSession = {})
             }
         }
 
@@ -62,20 +69,12 @@ class CreateSessionScreenTest {
 
     @Test
     fun createSessionScreen_startFocus_triggersCallback() {
-        var capturedSubject = ""
-        var capturedFocus = 0
-        var capturedBreak = 0
-        var capturedSessions = 0
+        var capturedConfig: StudySessionConfig? = null
 
         composeTestRule.setContent {
             SweetFocusTheme {
                 CreateSessionScreen(
-                    onStartFocus = { subject, focus, breakTime, totalSessions ->
-                        capturedSubject = subject
-                        capturedFocus = focus
-                        capturedBreak = breakTime
-                        capturedSessions = totalSessions
-                    }
+                    onStartSession = { capturedConfig = it }
                 )
             }
         }
@@ -99,17 +98,18 @@ class CreateSessionScreenTest {
 
         composeTestRule.onNodeWithTag("start_focus_button").performClick()
 
-        assertEquals("Design", capturedSubject)
-        assertEquals(30, capturedFocus)
-        assertEquals(10, capturedBreak)
-        assertEquals(1, capturedSessions)
+        assertEquals("Design", capturedConfig?.subject)
+        assertEquals(SessionMode.TIMER, capturedConfig?.mode)
+        assertEquals(30, capturedConfig?.focusMinutes)
+        assertEquals(10, capturedConfig?.breakMinutes)
+        assertEquals(1, capturedConfig?.totalFocusSessions)
     }
 
     @Test
     fun createSessionScreen_summaryUpdates() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                CreateSessionScreen(onStartFocus = { _, _, _, _ -> })
+                CreateSessionScreen(onStartSession = {})
             }
         }
 
@@ -131,7 +131,7 @@ class CreateSessionScreenTest {
         composeTestRule.setContent {
             SweetFocusTheme {
                 CreateSessionScreen(
-                    onStartFocus = { _, _, _, _ -> },
+                    onStartSession = {},
                     onBack = { backed = true }
                 )
             }
@@ -141,6 +141,7 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("subject_input").performTextInput("Change")
 
         // 2. Click Cancel
+        scrollTo("cancel_button")
         composeTestRule.onNodeWithTag("cancel_button").performClick()
 
         // 3. Verify dialog shows
@@ -153,6 +154,7 @@ class CreateSessionScreenTest {
         assert(!backed)
 
         // 5. Click Cancel again then Discard
+        scrollTo("cancel_button")
         composeTestRule.onNodeWithTag("cancel_button").performClick()
         composeTestRule.onNodeWithTag("confirm_discard_button").performClick()
         assert(backed)
@@ -164,17 +166,100 @@ class CreateSessionScreenTest {
         composeTestRule.setContent {
             SweetFocusTheme {
                 CreateSessionScreen(
-                    onStartFocus = { _, _, _, _ -> },
+                    onStartSession = {},
                     onBack = { backed = true }
                 )
             }
         }
 
         // Click Cancel without any changes
+        scrollTo("cancel_button")
         composeTestRule.onNodeWithTag("cancel_button").performClick()
-        
+
+        composeTestRule.waitForIdle()
+
         // Should back immediately
-        assert(backed)
+        assertTrue(backed)
         composeTestRule.onNodeWithText(context.getString(R.string.discard_dialog_title)).assertDoesNotExist()
+    }
+
+    @Test
+    fun createSessionScreen_modeSwitching_updatesUiCorrectly() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = {})
+            }
+        }
+
+        composeTestRule.onNodeWithTag("mode_tab_stopwatch").performClick()
+
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.create_session_stopwatch_subtitle)
+        ).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("focus_stepper").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("break_stepper").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("sessions_stepper").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("session_summary").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("stopwatch_tip").assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("mode_tab_timer").performClick()
+
+        composeTestRule.onNodeWithText(context.getString(R.string.create_session_subtitle)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("focus_stepper").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("break_stepper").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("sessions_stepper").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("session_summary").assertIsDisplayed()
+    }
+
+    @Test
+    fun createSessionScreen_stopwatchMode_hidesTimerFields() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = {})
+            }
+        }
+
+        composeTestRule.onNodeWithTag("mode_tab_stopwatch").performClick()
+
+        composeTestRule.onNodeWithTag("subject_input").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("focus_stepper").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("break_stepper").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("sessions_stepper").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("session_summary").assertDoesNotExist()
+    }
+
+    @Test
+    fun createSessionScreen_timerMode_showsAllFields() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = {})
+            }
+        }
+
+        composeTestRule.onNodeWithTag("focus_stepper").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("break_stepper").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("sessions_stepper").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("session_summary").assertIsDisplayed()
+    }
+
+    @Test
+    fun createSessionScreen_startStopwatch_triggersStopwatchConfig() {
+        var capturedConfig: StudySessionConfig? = null
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = { capturedConfig = it })
+            }
+        }
+
+        composeTestRule.onNodeWithTag("mode_tab_stopwatch").performClick()
+        composeTestRule.onNodeWithTag("subject_input").performTextInput("Reading")
+        composeTestRule.onNodeWithTag("start_focus_button").performClick()
+
+        assertEquals("Reading", capturedConfig?.subject)
+        assertEquals(SessionMode.STOPWATCH, capturedConfig?.mode)
+        assertEquals(25, capturedConfig?.focusMinutes)
+        assertEquals(5, capturedConfig?.breakMinutes)
+        assertEquals(3, capturedConfig?.totalFocusSessions)
     }
 }

@@ -26,6 +26,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.res.stringResource
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
@@ -84,6 +85,7 @@ fun CreateSessionBackground(content: @Composable () -> Unit) {
 @Composable
 fun CreateSessionHeader(
     onBack: () -> Unit,
+    subtitle: String,
     modifier: Modifier = Modifier
 ) {
     Row(
@@ -118,7 +120,7 @@ fun CreateSessionHeader(
                 )
             )
             Text(
-                text = stringResource(R.string.create_session_subtitle),
+                text = subtitle,
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
@@ -148,9 +150,9 @@ fun SessionCard(
     ) {
         Column(
             modifier = Modifier
-                .padding(20.dp)
+                .padding(24.dp)
                 .fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(14.dp)
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             content()
         }
@@ -235,6 +237,93 @@ fun SubjectInput(
         },
         singleLine = true
     )
+}
+
+@Composable
+fun ModeSelector(
+    selectedMode: SessionMode,
+    onModeSelected: (SessionMode) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(16.dp))
+            .background(VeryLightLavender)
+            .padding(4.dp)
+            .testTag("mode_selector"),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        ModeTab(
+            mode = SessionMode.TIMER,
+            selected = selectedMode == SessionMode.TIMER,
+            icon = Icons.Rounded.Timer,
+            label = stringResource(R.string.session_mode_timer),
+            onClick = { onModeSelected(SessionMode.TIMER) },
+            modifier = Modifier.weight(1f)
+        )
+        ModeTab(
+            mode = SessionMode.STOPWATCH,
+            selected = selectedMode == SessionMode.STOPWATCH,
+            icon = Icons.Rounded.Alarm,
+            label = stringResource(R.string.session_mode_stopwatch),
+            onClick = { onModeSelected(SessionMode.STOPWATCH) },
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+@Composable
+private fun ModeTab(
+    mode: SessionMode,
+    selected: Boolean,
+    icon: ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val containerModifier = if (selected) {
+        modifier
+            .shadow(
+                elevation = 8.dp,
+                shape = RoundedCornerShape(12.dp),
+                spotColor = SoftPurple.copy(alpha = 0.2f),
+                ambientColor = SoftPurple.copy(alpha = 0.2f)
+            )
+            .background(
+                brush = GraphicsBrush.linearGradient(
+                    colors = listOf(SoftPurple, Color(0xFF9B6FC4))
+                ),
+                shape = RoundedCornerShape(12.dp)
+            )
+    } else {
+        modifier.background(Color.Transparent, RoundedCornerShape(12.dp))
+    }
+
+    Row(
+        modifier = containerModifier
+            .clip(RoundedCornerShape(12.dp))
+            .clickable(onClick = onClick)
+            .height(44.dp)
+            .testTag("mode_tab_${mode.name.lowercase()}"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = if (selected) Color.White else Color(0xFF9C9B99),
+            modifier = Modifier.size(14.dp)
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelLarge.copy(
+                fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium,
+                color = if (selected) Color.White else Color(0xFF9C9B99)
+            )
+        )
+    }
 }
 
 @Composable
@@ -421,6 +510,39 @@ fun SessionSummaryBar(
             ),
             textAlign = TextAlign.Center,
             modifier = Modifier.padding(vertical = 2.dp)
+        )
+    }
+}
+
+@Composable
+fun StopwatchTipBar(modifier: Modifier = Modifier) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(12.dp))
+            .background(VeryLightLavender.copy(alpha = 0.4f))
+            .border(1.dp, VeryLightLavender, RoundedCornerShape(12.dp))
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .semantics(mergeDescendants = true) {}
+            .testTag("stopwatch_tip"),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center
+    ) {
+        Icon(
+            imageVector = Icons.Rounded.Info,
+            contentDescription = null,
+            tint = Lilac,
+            modifier = Modifier.size(14.dp)
+        )
+        Spacer(Modifier.width(8.dp))
+        Text(
+            text = stringResource(R.string.stopwatch_tip),
+            style = MaterialTheme.typography.bodySmall.copy(
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Medium,
+                color = SoftPurple
+            ),
+            textAlign = TextAlign.Center
         )
     }
 }
