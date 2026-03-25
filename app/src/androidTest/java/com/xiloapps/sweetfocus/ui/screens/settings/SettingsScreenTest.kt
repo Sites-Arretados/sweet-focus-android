@@ -2,6 +2,8 @@ package com.xiloapps.sweetfocus.ui.screens.settings
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -11,6 +13,8 @@ class SettingsScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
     @Test
     fun settingsScreen_rendersExpectedContent() {
         composeTestRule.setContent {
@@ -19,14 +23,21 @@ class SettingsScreenTest {
             }
         }
 
+        val settingsContent = composeTestRule.onNodeWithTag("settings_content")
+
         composeTestRule.onNodeWithTag("settings_screen_title").assertIsDisplayed()
         composeTestRule.onNodeWithText("Luan Menezes").assertIsDisplayed()
         composeTestRule.onNodeWithText("luan@sweetfocus.app").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Notifications").assertIsDisplayed()
-        composeTestRule.onNodeWithText("App Theme").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Sound & Haptics").assertIsDisplayed()
-        composeTestRule.onNodeWithText("About Sweet Focus").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Sweet Focus Premium").assertIsDisplayed()
+        settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_notifications_title)))
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_notifications_title)).assertIsDisplayed()
+        settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_theme_title)))
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_theme_title)).assertIsDisplayed()
+        settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_sound_title)))
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_sound_title)).assertIsDisplayed()
+        settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_about_title)))
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_about_title)).assertIsDisplayed()
+        settingsContent.performScrollToNode(hasText(context.getString(R.string.premium_card_title)))
+        composeTestRule.onNodeWithText(context.getString(R.string.premium_card_title)).assertIsDisplayed()
     }
 
     @Test

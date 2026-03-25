@@ -118,6 +118,7 @@ fun CreateSessionScreen(
                             label = stringResource(R.string.focus_label),
                             value = focusMinutes,
                             unit = stringResource(R.string.minutes_unit),
+                            testTagPrefix = "focus",
                             onValueChange = { focusMinutes = it },
                             containerColor = SoftPink.copy(alpha = 0.4f), // Approximating #FFEAF4
                             borderColor = SoftPink,
@@ -127,6 +128,7 @@ fun CreateSessionScreen(
                             label = stringResource(R.string.break_label),
                             value = breakMinutes,
                             unit = stringResource(R.string.minutes_unit),
+                            testTagPrefix = "break",
                             onValueChange = { breakMinutes = it },
                             containerColor = VeryLightLavender,
                             borderColor = VeryLightLavender,

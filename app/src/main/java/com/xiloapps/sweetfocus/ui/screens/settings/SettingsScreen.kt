@@ -11,6 +11,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -100,6 +101,7 @@ fun SettingsScreen(
                     .fillMaxSize()
                     .padding(paddingValues)
                     .verticalScroll(rememberScrollState())
+                    .testTag("settings_content")
                     .padding(horizontal = 24.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
@@ -299,10 +301,14 @@ private fun SettingsList(
                 title = stringResource(R.string.settings_theme_title),
                 subtitle = stringResource(R.string.settings_theme_subtitle),
                 action = {
+                    val lightLabel = stringResource(R.string.theme_light)
+                    val darkLabel = stringResource(R.string.theme_dark)
                     SegmentedControl(
-                        options = listOf(stringResource(R.string.theme_light), stringResource(R.string.theme_dark)),
-                        selectedOption = if (selectedTheme == "Light") stringResource(R.string.theme_light) else stringResource(R.string.theme_dark),
-                        onOptionSelected = { onThemeChange(if (it == "Light" || it == "Claro") "Light" else "Dark") }
+                        options = listOf(lightLabel, darkLabel),
+                        selectedOption = if (selectedTheme == "Light") lightLabel else darkLabel,
+                        onOptionSelected = {
+                            onThemeChange(if (it == lightLabel) "Light" else "Dark")
+                        }
                     )
                 }
             )
@@ -336,7 +342,7 @@ private fun SettingsList(
             )
 
             SettingsRow(
-                icon = Icons.Rounded.VolumeUp,
+                icon = Icons.AutoMirrored.Rounded.VolumeUp,
                 iconContainerColor = VeryLightLavender,
                 title = stringResource(R.string.settings_sound_title),
                 subtitle = stringResource(R.string.settings_sound_subtitle),
@@ -621,6 +627,7 @@ private fun SegmentedControl(
     selectedOption: String,
     onOptionSelected: (String) -> Unit
 ) {
+    val lightLabel = stringResource(R.string.theme_light)
     Surface(
         modifier = Modifier
             .height(32.dp)
@@ -634,6 +641,11 @@ private fun SegmentedControl(
         ) {
             options.forEach { option ->
                 val isSelected = option == selectedOption
+                val optionTag = if (option == lightLabel) {
+                    "theme_option_Light"
+                } else {
+                    "theme_option_Dark"
+                }
                 Box(
                     modifier = Modifier
                         .weight(1f)
@@ -641,7 +653,7 @@ private fun SegmentedControl(
                         .clip(RoundedCornerShape(8.dp))
                         .background(if (isSelected) Color.White else Color.Transparent)
                         .clickable { onOptionSelected(option) }
-                        .testTag("theme_option_$option"),
+                        .testTag(optionTag),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(

@@ -242,6 +242,7 @@ fun StepperControl(
     label: String,
     value: Int,
     unit: String,
+    testTagPrefix: String,
     onValueChange: (Int) -> Unit,
     containerColor: Color,
     borderColor: Color,
@@ -273,7 +274,7 @@ fun StepperControl(
                 onClick = { if (value > 1) onValueChange(value - 1) },
                 borderColor = borderColor,
                 size = 32.dp,
-                modifier = Modifier.testTag("${label.lowercase()}_minus")
+                modifier = Modifier.testTag("${testTagPrefix}_minus")
             )
             Text(
                 text = value.toString(),
@@ -285,14 +286,14 @@ fun StepperControl(
                 textAlign = TextAlign.Center,
                 modifier = Modifier
                     .weight(1f)
-                    .testTag("${label.lowercase()}_value")
+                    .testTag("${testTagPrefix}_value")
             )
             StepperButton(
                 icon = Icons.Rounded.Add,
                 onClick = { onValueChange(value + 1) },
                 borderColor = borderColor,
                 size = 32.dp,
-                modifier = Modifier.testTag("${label.lowercase()}_plus")
+                modifier = Modifier.testTag("${testTagPrefix}_plus")
             )
         }
         Text(

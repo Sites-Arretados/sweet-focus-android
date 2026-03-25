@@ -16,6 +16,8 @@ class CreateSessionScreenTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
+    private fun stepperNode(tag: String) = composeTestRule.onNodeWithTag(tag, useUnmergedTree = true)
+
     @Test
     fun createSessionScreen_displaysInitialState() {
         composeTestRule.setContent {
@@ -46,16 +48,16 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("subject_input").performTextInput("Kotlin Study")
 
         // Focus Stepper (initial 25, click plus once -> 26)
-        composeTestRule.onNodeWithTag("focus_plus").performClick()
-        composeTestRule.onNodeWithTag("focus_value").assertTextEquals("26")
+        stepperNode("focus_plus").performClick()
+        stepperNode("focus_value").assertTextEquals("26")
 
         // Break Stepper (initial 5, click minus once -> 4)
-        composeTestRule.onNodeWithTag("break_minus").performClick()
-        composeTestRule.onNodeWithTag("break_value").assertTextEquals("4")
+        stepperNode("break_minus").performClick()
+        stepperNode("break_value").assertTextEquals("4")
 
         // Sessions Stepper (initial 3, click plus once -> 4)
-        composeTestRule.onNodeWithTag("sessions_plus").performClick()
-        composeTestRule.onNodeWithTag("sessions_value").assertTextEquals("4")
+        stepperNode("sessions_plus").performClick()
+        stepperNode("sessions_value").assertTextEquals("4")
     }
 
     @Test
@@ -82,17 +84,17 @@ class CreateSessionScreenTest {
         
         // Change Focus to 30 (initial 25 + 5 clicks)
         repeat(5) {
-            composeTestRule.onNodeWithTag("focus_plus").performClick()
+            stepperNode("focus_plus").performClick()
         }
         
         // Change Break to 10 (initial 5 + 5 clicks)
         repeat(5) {
-            composeTestRule.onNodeWithTag("break_plus").performClick()
+            stepperNode("break_plus").performClick()
         }
 
         // Change Sessions to 1 (initial 3 - 2 clicks)
         repeat(2) {
-            composeTestRule.onNodeWithTag("sessions_minus").performClick()
+            stepperNode("sessions_minus").performClick()
         }
 
         composeTestRule.onNodeWithTag("start_focus_button").performClick()
@@ -117,7 +119,7 @@ class CreateSessionScreenTest {
 
         // Change sessions to 1 -> 25min
         repeat(2) {
-            composeTestRule.onNodeWithTag("sessions_minus").performClick()
+            stepperNode("sessions_minus").performClick()
         }
         val expectedFinal = context.getString(R.string.time_format_m, 25)
         composeTestRule.onNodeWithTag("session_summary").assertTextContains(expectedFinal, substring = true)

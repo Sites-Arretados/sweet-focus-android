@@ -10,6 +10,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -58,6 +59,8 @@ fun HomeBottomNavigation(
             NavigationBarItem(
                 selected = isSelected,
                 onClick = { onNavigate(item.route) },
+                alwaysShowLabel = true,
+                modifier = Modifier.testTag("bottom_nav_${item.route}"),
                 icon = { Icon(item.icon, contentDescription = label) },
                 label = { 
                     Text(
@@ -84,5 +87,5 @@ fun HomeBottomNavigation(
 private data class NavigationItem(
     val route: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    @StringRes val labelRes: Int
+    @param:StringRes val labelRes: Int
 )
