@@ -367,8 +367,7 @@ fun StepperControl(
             )
             Box(
                 modifier = Modifier
-                    .widthIn(min = 32.dp)
-                    .testTag("${testTagPrefix}_value"),
+                    .widthIn(min = 32.dp),
                 contentAlignment = Alignment.Center
             ) {
                 Text(
@@ -381,7 +380,8 @@ fun StepperControl(
                     maxLines = 1,
                     softWrap = false,
                     overflow = TextOverflow.Clip,
-                    textAlign = TextAlign.Center
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("${testTagPrefix}_value")
                 )
             }
             StepperButton(
@@ -433,8 +433,7 @@ fun SessionStepper(
             ) {
                 Box(
                     modifier = Modifier
-                        .widthIn(min = 32.dp)
-                        .testTag("sessions_value"),
+                        .widthIn(min = 32.dp),
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
@@ -447,7 +446,8 @@ fun SessionStepper(
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Clip,
-                        textAlign = TextAlign.Center
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.testTag("sessions_value")
                     )
                 }
                 Text(

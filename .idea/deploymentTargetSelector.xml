@@ -8,16 +8,16 @@
       <SelectionState runConfigName="Tests in 'com.xiloapps.sweetfocus'">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
-      <SelectionState runConfigName="createSessionScreen_summaryUpdates()">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
-      <SelectionState runConfigName="timerScreen_stopAfterProgress_showsConfirmation()">
-        <option name="selectionMode" value="DROPDOWN" />
-      </SelectionState>
       <SelectionState runConfigName="settingsScreen_rendersExpectedContent()">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
       <SelectionState runConfigName="timerScreen_stopwatch_countsUpCorrectly()">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
+      <SelectionState runConfigName="CreateSessionScreenTest">
+        <option name="selectionMode" value="DROPDOWN" />
+      </SelectionState>
+      <SelectionState runConfigName="createSessionScreen_durationSteppers_stackOnCompactWidth()">
         <option name="selectionMode" value="DROPDOWN" />
       </SelectionState>
     </selectionStates>
