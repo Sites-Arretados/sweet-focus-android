@@ -143,7 +143,7 @@ fun SweetFocusNavGraph(
                         navController.navigate(
                             SweetFocusDestinations.createSummaryRoute(s, f, b, totalSessions)
                         ) {
-                            popUpTo(FOCUS) { inclusive = false }
+                            popUpTo(FOCUS) { inclusive = true }
                         }
                     },
                     onSessionStopped = { studyViewModel.clearActiveSession() }

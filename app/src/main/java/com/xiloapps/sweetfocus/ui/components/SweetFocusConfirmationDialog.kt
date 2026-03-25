@@ -80,6 +80,7 @@ fun SweetFocusConfirmationDialog(
 
                 // Text Group
                 Column(
+                    modifier = Modifier.fillMaxWidth(),
                     horizontalAlignment = Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
@@ -90,7 +91,8 @@ fun SweetFocusConfirmationDialog(
                             fontWeight = FontWeight.Bold,
                             color = DeepPurple,
                             textAlign = TextAlign.Center
-                        )
+                        ),
+                        modifier = Modifier.fillMaxWidth()
                     )
                     Text(
                         text = message,
@@ -167,13 +169,18 @@ private fun DialogButton(
         color = containerColor,
         contentColor = contentColor
     ) {
-        Box(contentAlignment = Alignment.Center) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
             Text(
                 text = text,
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
-                )
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }
@@ -214,7 +221,9 @@ private fun PrimaryDialogButton(
                 style = MaterialTheme.typography.labelLarge.copy(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Bold
-                )
+                ),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth()
             )
         }
     }

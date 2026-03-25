@@ -19,7 +19,9 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.ui.theme.BorderLight
 import com.xiloapps.sweetfocus.ui.theme.MediumPurple
+import com.xiloapps.sweetfocus.ui.theme.MutedText
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
@@ -28,7 +30,8 @@ fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    icon: ImageVector? = null
+    icon: ImageVector? = null,
+    enabled: Boolean = true
 ) {
     // Design gradient from SoftPurple to MediumPurple
     val primaryGradient = Brush.verticalGradient(
@@ -37,26 +40,36 @@ fun PrimaryButton(
             MediumPurple
         )
     )
+    val disabledGradient = Brush.verticalGradient(
+        colors = listOf(
+            MutedText.copy(alpha = 0.85f),
+            BorderLight
+        )
+    )
 
     Button(
         onClick = onClick,
+        enabled = enabled,
         modifier = modifier
             .height(52.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
             containerColor = Color.Transparent,
-            contentColor = Color.White
+            contentColor = Color.White,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = Color.White
         ),
         elevation = ButtonDefaults.buttonElevation(
             defaultElevation = 8.dp,
-            pressedElevation = 4.dp
+            pressedElevation = 4.dp,
+            disabledElevation = 0.dp
         ),
         contentPadding = PaddingValues(0.dp) // Reset padding to allow Row/Box to fill with gradient
     ) {
         Row(
             modifier = Modifier
                 .fillMaxSize()
-                .background(primaryGradient)
+                .background(if (enabled) primaryGradient else disabledGradient)
                 .padding(horizontal = 24.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically

@@ -16,6 +16,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -37,12 +38,23 @@ class FakeStudySessionRepository(
 ) : StudySessionRepository(mockStudySessionDao(), mockDailyStreakDao(), { today }) {
     private val sessionsFlow = MutableStateFlow<List<StudySession>>(emptyList())
     private val streakFlow = MutableStateFlow(DailyStreak(currentStreak = 0, lastSessionDate = null))
+    private val activeSessionFlow = MutableStateFlow<StudySessionConfig?>(null)
 
     override fun getSessions(): Flow<List<StudySession>> = sessionsFlow
-    
+
     override fun getLastSession(): Flow<StudySession?> = sessionsFlow.map { it.firstOrNull() }
 
     override fun getDailyStreak(): Flow<DailyStreak> = streakFlow
+
+    override fun observeActiveSession(): StateFlow<StudySessionConfig?> = activeSessionFlow
+
+    override fun setActiveSession(config: StudySessionConfig) {
+        activeSessionFlow.value = config
+    }
+
+    override fun clearActiveSession() {
+        activeSessionFlow.value = null
+    }
 
     override suspend fun saveSession(session: StudySession) {
         sessionsFlow.value = listOf(session) + sessionsFlow.value
@@ -194,6 +206,29 @@ class StudySessionViewModelTest {
         viewModel.startSession(config)
 
         assertEquals(config, viewModel.activeSessionConfig.first())
+    }
+
+    @Test
+    fun `startSession clamps focus and break minutes to ninety nine`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+        val config = StudySessionConfig("Math", SessionMode.TIMER, 120, 140, 3)
+
+        viewModel.startSession(config)
+
+        val activeConfig = viewModel.activeSessionConfig.first()
+        assertEquals(99, activeConfig?.focusMinutes)
+        assertEquals(99, activeConfig?.breakMinutes)
+    }
+
+    @Test
+    fun `clearActiveSession resets activeSessionConfig`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+        val config = StudySessionConfig("Math", SessionMode.TIMER, 25, 5, 3)
+
+        viewModel.startSession(config)
+        viewModel.clearActiveSession()
+
+        assertNull(viewModel.activeSessionConfig.first())
     }
 
     @Test

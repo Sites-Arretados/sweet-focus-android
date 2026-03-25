@@ -30,20 +30,27 @@ private val DurationStepperCompactWidth = 304.dp
 @Composable
 fun CreateSessionScreen(
     onStartSession: (StudySessionConfig) -> Unit,
-    onBack: () -> Unit = {}
+    onBack: () -> Unit = {},
+    initialSubject: String = "",
+    initialMode: SessionMode = SessionMode.TIMER,
+    initialFocusMinutes: Int = 25,
+    initialBreakMinutes: Int = 5,
+    initialTotalFocusSessions: Int = 3
 ) {
-    var subject by remember { mutableStateOf("") }
-    var mode by remember { mutableStateOf(SessionMode.TIMER) }
-    var focusMinutes by remember { mutableIntStateOf(25) }
-    var breakMinutes by remember { mutableIntStateOf(5) }
-    var totalFocusSessions by remember { mutableIntStateOf(3) }
+    var subject by remember(initialSubject) { mutableStateOf(initialSubject) }
+    var mode by remember(initialMode) { mutableStateOf(initialMode) }
+    var focusMinutes by remember(initialFocusMinutes) { mutableIntStateOf(initialFocusMinutes) }
+    var breakMinutes by remember(initialBreakMinutes) { mutableIntStateOf(initialBreakMinutes) }
+    var totalFocusSessions by remember(initialTotalFocusSessions) {
+        mutableIntStateOf(initialTotalFocusSessions)
+    }
     var showDiscardDialog by remember { mutableStateOf(false) }
 
-    val hasChanges = subject.isNotEmpty() ||
-        mode != SessionMode.TIMER ||
-        focusMinutes != 25 ||
-        breakMinutes != 5 ||
-        totalFocusSessions != 3
+    val hasChanges = subject != initialSubject ||
+        mode != initialMode ||
+        focusMinutes != initialFocusMinutes ||
+        breakMinutes != initialBreakMinutes ||
+        totalFocusSessions != initialTotalFocusSessions
 
     val handleBack = {
         if (hasChanges) {
@@ -81,6 +88,8 @@ fun CreateSessionScreen(
             R.string.create_session_stopwatch_subtitle
         }
     )
+    val trimmedSubject = subject.trim()
+    val isSubjectValid = trimmedSubject.length >= 2
 
     if (showDiscardDialog) {
         SweetFocusConfirmationDialog(
@@ -154,6 +163,7 @@ fun CreateSessionScreen(
                                         onValueChange = { focusMinutes = it },
                                         containerColor = SoftPink.copy(alpha = 0.4f),
                                         borderColor = SoftPink,
+                                        maxValue = StudySessionConfig.MAX_DURATION_MINUTES,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .testTag("focus_stepper")
@@ -166,6 +176,7 @@ fun CreateSessionScreen(
                                         onValueChange = { breakMinutes = it },
                                         containerColor = VeryLightLavender,
                                         borderColor = VeryLightLavender,
+                                        maxValue = StudySessionConfig.MAX_DURATION_MINUTES,
                                         modifier = Modifier
                                             .fillMaxWidth()
                                             .testTag("break_stepper")
@@ -184,6 +195,7 @@ fun CreateSessionScreen(
                                         onValueChange = { focusMinutes = it },
                                         containerColor = SoftPink.copy(alpha = 0.4f),
                                         borderColor = SoftPink,
+                                        maxValue = StudySessionConfig.MAX_DURATION_MINUTES,
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("focus_stepper")
@@ -196,6 +208,7 @@ fun CreateSessionScreen(
                                         onValueChange = { breakMinutes = it },
                                         containerColor = VeryLightLavender,
                                         borderColor = VeryLightLavender,
+                                        maxValue = StudySessionConfig.MAX_DURATION_MINUTES,
                                         modifier = Modifier
                                             .weight(1f)
                                             .testTag("break_stepper")
@@ -230,20 +243,13 @@ fun CreateSessionScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
-                    val defaultSubject = stringResource(
-                        if (mode == SessionMode.TIMER) {
-                            R.string.deep_focus_default
-                        } else {
-                            R.string.personal_productivity_default
-                        }
-                    )
                     PrimaryButton(
                         text = stringResource(R.string.btn_start_session),
                         onClick = {
-                            val sub = subject.ifBlank { defaultSubject }
+                            if (!isSubjectValid) return@PrimaryButton
                             onStartSession(
                                 StudySessionConfig(
-                                    subject = sub,
+                                    subject = trimmedSubject,
                                     mode = mode,
                                     focusMinutes = focusMinutes,
                                     breakMinutes = breakMinutes,
@@ -251,6 +257,7 @@ fun CreateSessionScreen(
                                 )
                             )
                         },
+                        enabled = isSubjectValid,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("start_focus_button")

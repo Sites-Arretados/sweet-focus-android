@@ -7,7 +7,10 @@ import com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity
 import com.xiloapps.sweetfocus.domain.logic.DailyStreakCalculator
 import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
 
@@ -16,6 +19,17 @@ open class StudySessionRepository(
     private val dailyStreakDao: DailyStreakDao,
     private val todayProvider: () -> LocalDate = { LocalDate.now() }
 ) {
+    private val activeSessionConfig = MutableStateFlow<StudySessionConfig?>(null)
+
+    open fun observeActiveSession(): StateFlow<StudySessionConfig?> = activeSessionConfig
+
+    open fun setActiveSession(config: StudySessionConfig) {
+        activeSessionConfig.value = config
+    }
+
+    open fun clearActiveSession() {
+        activeSessionConfig.value = null
+    }
 
     open fun getSessions(): Flow<List<StudySession>> {
         return studySessionDao.getAllSessions().map { entities ->

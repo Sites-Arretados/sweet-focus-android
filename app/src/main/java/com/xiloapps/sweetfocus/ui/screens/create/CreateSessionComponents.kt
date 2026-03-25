@@ -336,6 +336,7 @@ fun StepperControl(
     onValueChange: (Int) -> Unit,
     containerColor: Color,
     borderColor: Color,
+    maxValue: Int = Int.MAX_VALUE,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -355,18 +356,25 @@ fun StepperControl(
             )
         )
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
-            StepperButton(
-                icon = Icons.Rounded.Remove,
-                onClick = { if (value > 1) onValueChange(value - 1) },
-                borderColor = borderColor,
-                size = 32.dp,
-                modifier = Modifier.testTag("${testTagPrefix}_minus")
-            )
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterEnd
+            ) {
+                StepperButton(
+                    icon = Icons.Rounded.Remove,
+                    onClick = { if (value > 1) onValueChange(value - 1) },
+                    borderColor = borderColor,
+                    size = 32.dp,
+                    modifier = Modifier.testTag("${testTagPrefix}_minus")
+                )
+            }
             Box(
                 modifier = Modifier
+                    .weight(1f)
                     .widthIn(min = 32.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -384,13 +392,22 @@ fun StepperControl(
                     modifier = Modifier.testTag("${testTagPrefix}_value")
                 )
             }
-            StepperButton(
-                icon = Icons.Rounded.Add,
-                onClick = { onValueChange(value + 1) },
-                borderColor = borderColor,
-                size = 32.dp,
-                modifier = Modifier.testTag("${testTagPrefix}_plus")
-            )
+            Box(
+                modifier = Modifier.weight(1f),
+                contentAlignment = Alignment.CenterStart
+            ) {
+                StepperButton(
+                    icon = Icons.Rounded.Add,
+                    onClick = {
+                        if (value < maxValue) {
+                            onValueChange(value + 1)
+                        }
+                    },
+                    borderColor = borderColor,
+                    size = 32.dp,
+                    modifier = Modifier.testTag("${testTagPrefix}_plus")
+                )
+            }
         }
         Text(
             text = unit,

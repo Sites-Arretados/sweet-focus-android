@@ -45,6 +45,7 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("sessions_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("session_summary").assertIsDisplayed()
         composeTestRule.onNodeWithTag("start_focus_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
     }
 
     @Test
@@ -69,6 +70,22 @@ class CreateSessionScreenTest {
         // Sessions Stepper (initial 3, click plus once -> 4)
         stepperNode("sessions_plus").performClick()
         stepperNode("sessions_value").assertTextEquals("4")
+    }
+
+    @Test
+    fun createSessionScreen_minuteStepper_isVisuallyBalanced() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = {})
+            }
+        }
+
+        val minusBounds = composeTestRule.onNodeWithTag("focus_minus").fetchSemanticsNode().boundsInRoot
+        val plusBounds = composeTestRule.onNodeWithTag("focus_plus").fetchSemanticsNode().boundsInRoot
+        val valueBounds = composeTestRule.onNodeWithTag("focus_value").fetchSemanticsNode().boundsInRoot
+
+        val midpointBetweenButtons = (minusBounds.center.x + plusBounds.center.x) / 2f
+        assertEquals(midpointBetweenButtons, valueBounds.center.x, 1f)
     }
 
     @Test
@@ -100,6 +117,7 @@ class CreateSessionScreenTest {
             stepperNode("sessions_minus").performClick()
         }
 
+        composeTestRule.onNodeWithTag("start_focus_button").assertIsEnabled()
         composeTestRule.onNodeWithTag("start_focus_button").performClick()
 
         assertEquals("Design", capturedConfig?.subject)
@@ -127,6 +145,29 @@ class CreateSessionScreenTest {
         }
         val expectedFinal = context.getString(R.string.time_format_m, 25)
         composeTestRule.onNodeWithTag("session_summary").assertTextContains(expectedFinal, substring = true)
+    }
+
+    @Test
+    fun createSessionScreen_minuteSteppers_stopAtNinetyNine() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = {})
+            }
+        }
+
+        repeat(100) {
+            stepperNode("focus_plus").performClick()
+            stepperNode("break_plus").performClick()
+        }
+
+        stepperNode("focus_value").assertTextEquals("99")
+        stepperNode("break_value").assertTextEquals("99")
+
+        stepperNode("focus_minus").performClick()
+        stepperNode("break_minus").performClick()
+
+        stepperNode("focus_value").assertTextEquals("98")
+        stepperNode("break_value").assertTextEquals("98")
     }
 
     @Test
@@ -304,5 +345,75 @@ class CreateSessionScreenTest {
         assertEquals(25, capturedConfig?.focusMinutes)
         assertEquals(5, capturedConfig?.breakMinutes)
         assertEquals(3, capturedConfig?.totalFocusSessions)
+    }
+
+    @Test
+    fun createSessionScreen_emptySubject_cannotStart() {
+        var capturedConfig: StudySessionConfig? = null
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = { capturedConfig = it })
+            }
+        }
+
+        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
+        assertEquals(null, capturedConfig)
+    }
+
+    @Test
+    fun createSessionScreen_singleCharacterSubject_cannotStart() {
+        var capturedConfig: StudySessionConfig? = null
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = { capturedConfig = it })
+            }
+        }
+
+        composeTestRule.onNodeWithTag("subject_input").performTextInput("A")
+
+        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
+        assertEquals(null, capturedConfig)
+    }
+
+    @Test
+    fun createSessionScreen_twoCharacterSubject_canStart() {
+        var capturedConfig: StudySessionConfig? = null
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = { capturedConfig = it })
+            }
+        }
+
+        composeTestRule.onNodeWithTag("subject_input").performTextInput("AI")
+
+        composeTestRule.onNodeWithTag("start_focus_button").assertIsEnabled()
+        composeTestRule.onNodeWithTag("start_focus_button").performClick()
+
+        assertEquals("AI", capturedConfig?.subject)
+    }
+
+    @Test
+    fun createSessionScreen_trimmedSubjectValidation_worksCorrectly() {
+        var capturedConfig: StudySessionConfig? = null
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                CreateSessionScreen(onStartSession = { capturedConfig = it })
+            }
+        }
+
+        composeTestRule.onNodeWithTag("subject_input").performTextInput(" A ")
+        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
+
+        composeTestRule.onNodeWithTag("subject_input").performTextClearance()
+        composeTestRule.onNodeWithTag("subject_input").performTextInput("  AB  ")
+
+        composeTestRule.onNodeWithTag("start_focus_button").assertIsEnabled()
+        composeTestRule.onNodeWithTag("start_focus_button").performClick()
+
+        assertEquals("AB", capturedConfig?.subject)
     }
 }
