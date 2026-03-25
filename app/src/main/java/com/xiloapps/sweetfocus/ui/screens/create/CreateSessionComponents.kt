@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.res.stringResource
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.SessionMode
@@ -354,7 +355,6 @@ fun StepperControl(
             )
         )
         Row(
-            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -365,18 +365,25 @@ fun StepperControl(
                 size = 32.dp,
                 modifier = Modifier.testTag("${testTagPrefix}_minus")
             )
-            Text(
-                text = value.toString(),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 24.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SoftPurple
-                ),
-                textAlign = TextAlign.Center,
+            Box(
                 modifier = Modifier
-                    .weight(1f)
-                    .testTag("${testTagPrefix}_value")
-            )
+                    .widthIn(min = 32.dp)
+                    .testTag("${testTagPrefix}_value"),
+                contentAlignment = Alignment.Center
+            ) {
+                Text(
+                    text = value.toString(),
+                    style = MaterialTheme.typography.titleLarge.copy(
+                        fontSize = 24.sp,
+                        fontWeight = FontWeight.Bold,
+                        color = SoftPurple
+                    ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip,
+                    textAlign = TextAlign.Center
+                )
+            }
             StepperButton(
                 icon = Icons.Rounded.Add,
                 onClick = { onValueChange(value + 1) },
@@ -408,8 +415,7 @@ fun SessionStepper(
             .clip(RoundedCornerShape(16.dp))
             .background(VeryLightLavender)
             .padding(horizontal = 20.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.SpaceBetween
+        verticalAlignment = Alignment.CenterVertically
     ) {
         StepperButton(
             icon = Icons.Rounded.Remove,
@@ -417,30 +423,45 @@ fun SessionStepper(
             borderColor = Color(0xFFE0D6EC),
             modifier = Modifier.testTag("sessions_minus")
         )
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(6.dp)
+        Box(
+            modifier = Modifier.weight(1f),
+            contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = value.toString(),
-                style = MaterialTheme.typography.titleLarge.copy(
-                    fontSize = 28.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = SoftPurple
-                ),
-                textAlign = TextAlign.Center,
-                modifier = Modifier
-                    .widthIn(min = 32.dp)
-                    .testTag("sessions_value")
-            )
-            Text(
-                text = stringResource(R.string.sessions_unit),
-                style = MaterialTheme.typography.bodyMedium.copy(
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = Color(0xFFB8A5CC)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(6.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .widthIn(min = 32.dp)
+                        .testTag("sessions_value"),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Text(
+                        text = value.toString(),
+                        style = MaterialTheme.typography.titleLarge.copy(
+                            fontSize = 28.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = SoftPurple
+                        ),
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = TextOverflow.Clip,
+                        textAlign = TextAlign.Center
+                    )
+                }
+                Text(
+                    text = stringResource(R.string.sessions_unit),
+                    style = MaterialTheme.typography.bodyMedium.copy(
+                        fontSize = 14.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFFB8A5CC)
+                    ),
+                    maxLines = 1,
+                    softWrap = false,
+                    overflow = TextOverflow.Clip
                 )
-            )
+            }
         }
         StepperButton(
             icon = Icons.Rounded.Add,

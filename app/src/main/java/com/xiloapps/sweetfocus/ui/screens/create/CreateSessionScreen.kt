@@ -14,6 +14,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.xiloapps.sweetfocus.R
@@ -24,6 +25,8 @@ import com.xiloapps.sweetfocus.ui.components.SecondaryButton
 import com.xiloapps.sweetfocus.ui.components.SweetFocusConfirmationDialog
 import com.xiloapps.sweetfocus.ui.theme.SoftPink
 import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
+
+private val DurationStepperCompactWidth = 304.dp
 
 @Composable
 fun CreateSessionScreen(
@@ -36,6 +39,7 @@ fun CreateSessionScreen(
     var breakMinutes by remember { mutableIntStateOf(5) }
     var totalFocusSessions by remember { mutableIntStateOf(3) }
     var showDiscardDialog by remember { mutableStateOf(false) }
+    val isCompactDurationLayout = LocalConfiguration.current.screenWidthDp.dp < DurationStepperCompactWidth
 
     val hasChanges = subject.isNotEmpty() ||
         mode != SessionMode.TIMER ||
@@ -138,34 +142,66 @@ fun CreateSessionScreen(
                             icon = Icons.Rounded.Timer,
                             title = stringResource(R.string.duration_label)
                         )
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            StepperControl(
-                                label = stringResource(R.string.focus_label),
-                                value = focusMinutes,
-                                unit = stringResource(R.string.minutes_unit),
-                                testTagPrefix = "focus",
-                                onValueChange = { focusMinutes = it },
-                                containerColor = SoftPink.copy(alpha = 0.4f),
-                                borderColor = SoftPink,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("focus_stepper")
-                            )
-                            StepperControl(
-                                label = stringResource(R.string.break_label),
-                                value = breakMinutes,
-                                unit = stringResource(R.string.minutes_unit),
-                                testTagPrefix = "break",
-                                onValueChange = { breakMinutes = it },
-                                containerColor = VeryLightLavender,
-                                borderColor = VeryLightLavender,
-                                modifier = Modifier
-                                    .weight(1f)
-                                    .testTag("break_stepper")
-                            )
+                        if (isCompactDurationLayout) {
+                            Column(
+                                modifier = Modifier.fillMaxWidth(),
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                StepperControl(
+                                    label = stringResource(R.string.focus_label),
+                                    value = focusMinutes,
+                                    unit = stringResource(R.string.minutes_unit),
+                                    testTagPrefix = "focus",
+                                    onValueChange = { focusMinutes = it },
+                                    containerColor = SoftPink.copy(alpha = 0.4f),
+                                    borderColor = SoftPink,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("focus_stepper")
+                                )
+                                StepperControl(
+                                    label = stringResource(R.string.break_label),
+                                    value = breakMinutes,
+                                    unit = stringResource(R.string.minutes_unit),
+                                    testTagPrefix = "break",
+                                    onValueChange = { breakMinutes = it },
+                                    containerColor = VeryLightLavender,
+                                    borderColor = VeryLightLavender,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .testTag("break_stepper")
+                                )
+                            }
+                        } else {
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                StepperControl(
+                                    label = stringResource(R.string.focus_label),
+                                    value = focusMinutes,
+                                    unit = stringResource(R.string.minutes_unit),
+                                    testTagPrefix = "focus",
+                                    onValueChange = { focusMinutes = it },
+                                    containerColor = SoftPink.copy(alpha = 0.4f),
+                                    borderColor = SoftPink,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("focus_stepper")
+                                )
+                                StepperControl(
+                                    label = stringResource(R.string.break_label),
+                                    value = breakMinutes,
+                                    unit = stringResource(R.string.minutes_unit),
+                                    testTagPrefix = "break",
+                                    onValueChange = { breakMinutes = it },
+                                    containerColor = VeryLightLavender,
+                                    borderColor = VeryLightLavender,
+                                    modifier = Modifier
+                                        .weight(1f)
+                                        .testTag("break_stepper")
+                                )
+                            }
                         }
                     }
 

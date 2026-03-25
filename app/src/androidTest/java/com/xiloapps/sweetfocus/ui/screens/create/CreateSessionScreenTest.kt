@@ -1,7 +1,11 @@
 package com.xiloapps.sweetfocus.ui.screens.create
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.unit.dp
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.SessionMode
@@ -240,6 +244,45 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("break_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("sessions_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("session_summary").assertIsDisplayed()
+    }
+
+    @Test
+    fun createSessionScreen_durationSteppers_stackOnCompactWidth() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                Box(modifier = Modifier.width(320.dp)) {
+                    CreateSessionScreen(onStartSession = {})
+                }
+            }
+        }
+
+        val focusBounds = composeTestRule.onNodeWithTag("focus_stepper").fetchSemanticsNode().boundsInRoot
+        val breakBounds = composeTestRule.onNodeWithTag("break_stepper").fetchSemanticsNode().boundsInRoot
+
+        assertTrue(breakBounds.top >= focusBounds.bottom)
+    }
+
+    @Test
+    fun sessionStepper_largeValue_preservesFixedButtons() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                Box(modifier = Modifier.width(240.dp)) {
+                    SessionStepper(
+                        value = 120,
+                        onValueChange = {}
+                    )
+                }
+            }
+        }
+
+        stepperNode("sessions_value").assertTextEquals("120")
+
+        val minusBounds = composeTestRule.onNodeWithTag("sessions_minus").fetchSemanticsNode().boundsInRoot
+        val plusBounds = composeTestRule.onNodeWithTag("sessions_plus").fetchSemanticsNode().boundsInRoot
+
+        assertEquals(minusBounds.width, plusBounds.width, 0.01f)
+        assertEquals(minusBounds.height, plusBounds.height, 0.01f)
+        assertTrue(minusBounds.width > 0f)
     }
 
     @Test
