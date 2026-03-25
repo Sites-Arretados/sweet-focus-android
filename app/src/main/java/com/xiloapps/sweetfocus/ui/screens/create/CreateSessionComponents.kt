@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
@@ -263,6 +264,7 @@ fun StepperControl(
             )
         )
         Row(
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
@@ -270,6 +272,7 @@ fun StepperControl(
                 icon = Icons.Rounded.Remove,
                 onClick = { if (value > 1) onValueChange(value - 1) },
                 borderColor = borderColor,
+                size = 32.dp,
                 modifier = Modifier.testTag("${label.lowercase()}_minus")
             )
             Text(
@@ -281,13 +284,14 @@ fun StepperControl(
                 ),
                 textAlign = TextAlign.Center,
                 modifier = Modifier
-                    .widthIn(min = 32.dp)
+                    .weight(1f)
                     .testTag("${label.lowercase()}_value")
             )
             StepperButton(
                 icon = Icons.Rounded.Add,
                 onClick = { onValueChange(value + 1) },
                 borderColor = borderColor,
+                size = 32.dp,
                 modifier = Modifier.testTag("${label.lowercase()}_plus")
             )
         }
@@ -362,11 +366,12 @@ fun StepperButton(
     icon: ImageVector,
     onClick: () -> Unit,
     borderColor: Color,
+    size: Dp = 36.dp,
     modifier: Modifier = Modifier
 ) {
     Box(
         modifier = modifier
-            .size(36.dp)
+            .requiredSize(size)
             .clip(RoundedCornerShape(12.dp))
             .background(Color.White)
             .border(1.dp, borderColor, RoundedCornerShape(12.dp))
