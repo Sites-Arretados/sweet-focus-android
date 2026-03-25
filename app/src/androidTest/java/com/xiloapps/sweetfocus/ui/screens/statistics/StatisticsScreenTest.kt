@@ -3,6 +3,8 @@ package com.xiloapps.sweetfocus.ui.screens.statistics
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.test.platform.app.InstrumentationRegistry
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
@@ -13,6 +15,8 @@ class StatisticsScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
     @Test
     fun statisticsScreen_whenEmpty_displaysEmptyState() {
         composeTestRule.setContent {
@@ -21,8 +25,8 @@ class StatisticsScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("No data to show").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Complete your first focus session to see your study statistics").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.statistics_empty_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.statistics_empty_message)).assertIsDisplayed()
     }
 
     @Test
@@ -54,12 +58,12 @@ class StatisticsScreenTest {
 
         // Check Overview
         composeTestRule.onNodeWithText("2").assertIsDisplayed() // Total Sessions
-        composeTestRule.onNodeWithText("60 min").assertIsDisplayed() // Total Focus
+        composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_short, 60)).assertIsDisplayed() // Total Focus
 
         // Check Subject Distribution
         composeTestRule.onNodeWithText("Mathematics").assertIsDisplayed()
-        composeTestRule.onNodeWithText("25 min").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_short, 25)).assertIsDisplayed()
         composeTestRule.onNodeWithText("Science").assertIsDisplayed()
-        composeTestRule.onNodeWithText("35 min").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_short, 35)).assertIsDisplayed()
     }
 }

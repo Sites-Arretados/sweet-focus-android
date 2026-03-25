@@ -8,6 +8,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.Nunito
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 import com.xiloapps.sweetfocus.ui.theme.TextSecondary
@@ -16,7 +18,7 @@ import com.xiloapps.sweetfocus.ui.theme.TextSecondary
 fun GreetingSection(name: String) {
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = "Hi, $name",
+            text = stringResource(R.string.hi_name, name),
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontFamily = Nunito,
                 fontWeight = FontWeight.Bold,
@@ -25,7 +27,7 @@ fun GreetingSection(name: String) {
             )
         )
         Text(
-            text = "Ready to focus today?",
+            text = stringResource(R.string.ready_to_focus),
             style = MaterialTheme.typography.bodyLarge.copy(
                 fontFamily = Nunito,
                 fontWeight = FontWeight.Medium,

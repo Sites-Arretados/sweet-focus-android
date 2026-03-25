@@ -142,5 +142,30 @@ A task is **NOT** complete if:
 - There are avoidable compiler or IDE warnings.
 - The code introduces unnecessary clutter.
 
+## Multilingual / Localization Rules
+
+### General Rule
+All new user-facing text must be localization-ready from the start.
+
+### Required Rules
+- **Do NOT hardcode user-visible strings** in Kotlin/Compose UI.
+- **Always use Android string resources** (`strings.xml`).
+- **Use semantic resource keys** (e.g., `settings_language_title` instead of `text1`).
+- **Use format arguments** (e.g., `%1$s`) instead of string concatenation in code.
+- **Use plurals** (`<plurals>`) where grammatically necessary (e.g., minute vs minutes).
+- **Any new feature must update all supported locales**:
+  - pt-BR (Portuguese - Brazil)
+  - en-US (English - US)
+  - es-ES (Spanish - Spain)
+- If a translation is temporarily missing during development, clearly mark it and resolve it before considering the task complete.
+- Snackbar, dialogs, empty states, and error messages must also be localized.
+
+### Definition of Done Update
+A task is **NOT** complete if:
+- New hardcoded UI strings were introduced.
+- Translations were only added for one language.
+- Plural-sensitive text was implemented incorrectly.
+- The code ignores current localization structure.
+
 ---
 **Note**: Always read and follow these guidelines when performing tasks in this codebase.

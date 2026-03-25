@@ -14,6 +14,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import androidx.annotation.StringRes
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 
@@ -33,36 +36,40 @@ fun HomeBottomNavigation(
             NavigationItem(
                 route = SweetFocusDestinations.HOME,
                 icon = Icons.Rounded.Timer,
-                label = "Timer"
+                labelRes = R.string.bottom_nav_timer
             ),
             NavigationItem(
                 route = SweetFocusDestinations.HISTORY,
                 icon = Icons.Rounded.History,
-                label = "History"
+                labelRes = R.string.bottom_nav_history
             ),
             NavigationItem(
                 route = SweetFocusDestinations.STATISTICS,
                 icon = Icons.Rounded.BarChart,
-                label = "Stats"
+                labelRes = R.string.bottom_nav_stats
             ),
             NavigationItem(
                 route = SweetFocusDestinations.SETTINGS,
                 icon = Icons.Rounded.Settings,
-                label = "Settings"
+                labelRes = R.string.bottom_nav_settings
             )
         )
 
         items.forEach { item ->
             val isSelected = currentRoute == item.route
+            val label = stringResource(item.labelRes)
             NavigationBarItem(
                 selected = isSelected,
                 onClick = { onNavigate(item.route) },
-                icon = { Icon(item.icon, contentDescription = item.label) },
+                icon = { Icon(item.icon, contentDescription = label) },
                 label = { 
                     Text(
-                        text = item.label, 
+                        text = label, 
                         fontSize = 11.sp, 
-                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal
+                        fontWeight = if (isSelected) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        softWrap = false,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     ) 
                 },
                 colors = NavigationBarItemDefaults.colors(
@@ -80,5 +87,5 @@ fun HomeBottomNavigation(
 private data class NavigationItem(
     val route: String,
     val icon: androidx.compose.ui.graphics.vector.ImageVector,
-    val label: String
+    @StringRes val labelRes: Int
 )

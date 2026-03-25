@@ -4,6 +4,8 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.test.platform.app.InstrumentationRegistry
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -13,6 +15,8 @@ class SummaryScreenTest {
 
     @get:Rule
     val composeTestRule = createComposeRule()
+
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
     fun summaryScreen_displaysSessionInfo() {
@@ -33,10 +37,10 @@ class SummaryScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Well done! 🌸").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.summary_well_done)).assertIsDisplayed()
         composeTestRule.onNodeWithText(subject).assertIsDisplayed()
-        composeTestRule.onNodeWithText("$focus minutes").assertIsDisplayed()
-        composeTestRule.onNodeWithText("$breakTime minutes").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_full, focus)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_full, breakTime)).assertIsDisplayed()
     }
 
     @Test
@@ -54,8 +58,8 @@ class SummaryScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Save Session").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Discard").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_save_session)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_discard)).assertIsDisplayed()
     }
 
     @Test
@@ -74,7 +78,7 @@ class SummaryScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Save Session").performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_save_session)).performClick()
         assertTrue(saveClicked)
     }
 
@@ -94,7 +98,7 @@ class SummaryScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Discard").performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_discard)).performClick()
         assertTrue(discardClicked)
     }
 }

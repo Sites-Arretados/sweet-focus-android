@@ -2,6 +2,8 @@ package com.xiloapps.sweetfocus.ui.screens.create
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -12,6 +14,8 @@ class CreateSessionScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
     @Test
     fun createSessionScreen_displaysInitialState() {
         composeTestRule.setContent {
@@ -20,8 +24,8 @@ class CreateSessionScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Create Session").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Set up your focus time").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.create_session_subtitle)).assertIsDisplayed()
         composeTestRule.onNodeWithTag("subject_input").assertIsDisplayed()
         composeTestRule.onNodeWithTag("focus_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("break_stepper").assertIsDisplayed()
@@ -108,13 +112,15 @@ class CreateSessionScreenTest {
         }
 
         // Initial: 3 sessions, 25 focus, 5 break -> 3*25 + 2*5 = 85min = 1h 25min
-        composeTestRule.onNodeWithTag("session_summary").assertTextContains("1h 25min", substring = true)
+        val expectedInitial = context.getString(R.string.time_format_h_m, 1, 25)
+        composeTestRule.onNodeWithTag("session_summary").assertTextContains(expectedInitial, substring = true)
 
         // Change sessions to 1 -> 25min
         repeat(2) {
             composeTestRule.onNodeWithTag("sessions_minus").performClick()
         }
-        composeTestRule.onNodeWithTag("session_summary").assertTextContains("25min", substring = true)
+        val expectedFinal = context.getString(R.string.time_format_m, 25)
+        composeTestRule.onNodeWithTag("session_summary").assertTextContains(expectedFinal, substring = true)
     }
 
     @Test
@@ -136,12 +142,12 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("cancel_button").performClick()
 
         // 3. Verify dialog shows
-        composeTestRule.onNodeWithText("Discard session setup?").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Your changes won't be saved.").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.discard_dialog_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.discard_dialog_message)).assertIsDisplayed()
 
         // 4. Click Keep Editing
         composeTestRule.onNodeWithTag("discard_cancel_button").performClick()
-        composeTestRule.onNodeWithText("Discard session setup?").assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.discard_dialog_title)).assertDoesNotExist()
         assert(!backed)
 
         // 5. Click Cancel again then Discard
@@ -167,6 +173,6 @@ class CreateSessionScreenTest {
         
         // Should back immediately
         assert(backed)
-        composeTestRule.onNodeWithText("Discard session setup?").assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.discard_dialog_title)).assertDoesNotExist()
     }
 }

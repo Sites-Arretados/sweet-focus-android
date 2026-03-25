@@ -15,6 +15,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.components.PrimaryButton
 import com.xiloapps.sweetfocus.ui.theme.*
 
@@ -82,14 +84,14 @@ fun SummaryScreen(
                     verticalArrangement = Arrangement.spacedBy(6.dp)
                 ) {
                     Text(
-                        text = "Well done! 🌸",
+                        text = stringResource(R.string.summary_well_done),
                         color = Color(0xFF5B2D8E),
                         fontSize = 28.sp,
                         fontWeight = FontWeight.ExtraBold,
                         textAlign = TextAlign.Center
                     )
                     Text(
-                        text = "You completed a focus session",
+                        text = stringResource(R.string.summary_subtitle),
                         color = Color(0xFFB8A5CC),
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Medium,
@@ -115,7 +117,7 @@ fun SummaryScreen(
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 PrimaryButton(
-                    text = "Save Session",
+                    text = stringResource(R.string.btn_save_session),
                     onClick = onSave,
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -137,7 +139,7 @@ fun SummaryScreen(
                     )
                 ) {
                     Text(
-                        text = "Discard",
+                        text = stringResource(R.string.btn_discard),
                         fontSize = 16.sp,
                         fontWeight = FontWeight.Bold
                     )

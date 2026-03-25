@@ -15,6 +15,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.components.PrimaryButton
 import com.xiloapps.sweetfocus.ui.components.SecondaryButton
 import com.xiloapps.sweetfocus.ui.components.SweetFocusConfirmationDialog
@@ -48,8 +50,20 @@ fun CreateSessionScreen(
     val totalMinutes = (totalFocusSessions * focusMinutes) + ((totalFocusSessions - 1).coerceAtLeast(0) * breakMinutes)
     val hours = totalMinutes / 60
     val minutes = totalMinutes % 60
-    val totalTimeFormatted = if (hours > 0) "${hours}h ${minutes}min" else "${minutes}min"
-    val summaryDetails = "$totalFocusSessions × ${focusMinutes}min focus + ${if (totalFocusSessions > 1) (totalFocusSessions - 1) else 0} × ${breakMinutes}min break"
+    
+    val totalTimeFormatted = if (hours > 0) {
+        stringResource(R.string.time_format_h_m, hours, minutes)
+    } else {
+        stringResource(R.string.time_format_m, minutes)
+    }
+    
+    val summaryDetails = stringResource(
+        R.string.session_summary_details,
+        totalFocusSessions,
+        focusMinutes,
+        if (totalFocusSessions > 1) (totalFocusSessions - 1) else 0,
+        breakMinutes
+    )
 
     if (showDiscardDialog) {
         SweetFocusConfirmationDialog(
@@ -58,10 +72,10 @@ fun CreateSessionScreen(
                 showDiscardDialog = false
                 onBack()
             },
-            title = "Discard session setup?",
-            message = "Your changes won't be saved.",
-            confirmButtonText = "Discard",
-            cancelButtonText = "Keep editing",
+            title = stringResource(R.string.discard_dialog_title),
+            message = stringResource(R.string.discard_dialog_message),
+            confirmButtonText = stringResource(R.string.btn_discard),
+            cancelButtonText = stringResource(R.string.btn_keep_editing),
             icon = Icons.Rounded.Delete,
             isDestructive = true,
             confirmButtonTag = "confirm_discard_button",
@@ -85,7 +99,7 @@ fun CreateSessionScreen(
 
                 // Subject Card
                 SessionCard {
-                    CardHeader(icon = Icons.AutoMirrored.Rounded.MenuBook, title = "Subject")
+                    CardHeader(icon = Icons.AutoMirrored.Rounded.MenuBook, title = stringResource(R.string.subject_label))
                     SubjectInput(
                         value = subject,
                         onValueChange = { subject = it },
@@ -95,24 +109,24 @@ fun CreateSessionScreen(
 
                 // Duration Card
                 SessionCard {
-                    CardHeader(icon = Icons.Rounded.Timer, title = "Duration")
+                    CardHeader(icon = Icons.Rounded.Timer, title = stringResource(R.string.duration_label))
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         StepperControl(
-                            label = "Focus",
+                            label = stringResource(R.string.focus_label),
                             value = focusMinutes,
-                            unit = "minutes",
+                            unit = stringResource(R.string.minutes_unit),
                             onValueChange = { focusMinutes = it },
                             containerColor = SoftPink.copy(alpha = 0.4f), // Approximating #FFEAF4
                             borderColor = SoftPink,
                             modifier = Modifier.weight(1f).testTag("focus_stepper")
                         )
                         StepperControl(
-                            label = "Break",
+                            label = stringResource(R.string.break_label),
                             value = breakMinutes,
-                            unit = "minutes",
+                            unit = stringResource(R.string.minutes_unit),
                             onValueChange = { breakMinutes = it },
                             containerColor = VeryLightLavender,
                             borderColor = VeryLightLavender,
@@ -123,7 +137,7 @@ fun CreateSessionScreen(
 
                 // Sessions Card
                 SessionCard {
-                    CardHeader(icon = Icons.Rounded.Repeat, title = "Sessions")
+                    CardHeader(icon = Icons.Rounded.Repeat, title = stringResource(R.string.sessions_label))
                     SessionStepper(
                         value = totalFocusSessions,
                         onValueChange = { totalFocusSessions = it },
@@ -143,10 +157,11 @@ fun CreateSessionScreen(
                     modifier = Modifier.fillMaxWidth(),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
+                    val defaultSubject = stringResource(R.string.deep_focus_default)
                     PrimaryButton(
-                        text = "Start Session",
+                        text = stringResource(R.string.btn_start_session),
                         onClick = {
-                            val sub = subject.ifBlank { "Deep Focus" }
+                            val sub = subject.ifBlank { defaultSubject }
                             onStartFocus(sub, focusMinutes, breakMinutes, totalFocusSessions)
                         },
                         modifier = Modifier
@@ -154,7 +169,7 @@ fun CreateSessionScreen(
                             .testTag("start_focus_button")
                     )
                     SecondaryButton(
-                        text = "Cancel",
+                        text = stringResource(R.string.btn_cancel),
                         onClick = handleBack,
                         modifier = Modifier
                             .fillMaxWidth()

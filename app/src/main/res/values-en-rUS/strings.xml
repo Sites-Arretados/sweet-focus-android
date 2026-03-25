@@ -1,0 +1,122 @@
+<resources>
+    <string name="app_name">Sweet Focus</string>
+
+    <!-- Navigation -->
+    <string name="bottom_nav_timer">Timer</string>
+    <string name="bottom_nav_history">History</string>
+    <string name="bottom_nav_stats">Stats</string>
+    <string name="bottom_nav_settings">Settings</string>
+
+    <!-- Buttons -->
+    <string name="btn_start">Start</string>
+    <string name="btn_pause">Pause</string>
+    <string name="btn_resume">Resume</string>
+    <string name="btn_stop">Stop</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_discard">Discard</string>
+    <string name="btn_save_session">Save Session</string>
+    <string name="btn_keep_editing">Keep editing</string>
+    <string name="btn_edit">Edit</string>
+    <string name="btn_start_focus_session">Start Focus Session</string>
+    <string name="btn_start_last_session">Start Last Session</string>
+    <string name="btn_start_session">Start session</string>
+
+    <!-- Home -->
+    <string name="hi_name">Hi, %1$s</string>
+    <string name="ready_to_focus">Ready to focus today?</string>
+    <string name="quick_start_title">Quick Start</string>
+    <string name="last_session_title">Last Session</string>
+    <string name="todays_progress_title">Today\'s Progress</string>
+    <string name="sessions_label">Sessions</string>
+    <string name="total_focus_label">Total Focus</string>
+    <string name="total_sessions_label">Total Sessions</string>
+    <string name="focus_time_label">Focus Time</string>
+    <string name="break_time_label">Break Time</string>
+    <string name="home_quote">Small steps every day lead to big results</string>
+    <string name="duration_minutes_short">%1$d min</string>
+
+    <!-- Create Session -->
+    <string name="create_session_title">Create Session</string>
+    <string name="create_session_subtitle">Set up your focus time</string>
+    <string name="subject_label">Subject</string>
+    <string name="subject_placeholder">What are you studying?</string>
+    <string name="duration_label">Duration</string>
+    <string name="focus_label">Focus</string>
+    <string name="break_label">Break</string>
+    <string name="minutes_unit">minutes</string>
+    <string name="sessions_unit">sessions</string>
+    <string name="deep_focus_default">Deep Focus</string>
+    <string name="personal_productivity_default">Personal Productivity</string>
+    <string name="discard_dialog_title">Discard session setup?</string>
+    <string name="discard_dialog_message">Your changes won\'t be saved.</string>
+    <string name="session_summary_bar_total">Total: %1$s (%2$s)</string>
+    <string name="session_summary_details">%1$d × %2$dmin focus + %3$d × %4$dmin break</string>
+
+    <!-- Timer -->
+    <string name="timer_relax_phase">Relax</string>
+    <string name="timer_status_focusing">Focusing</string>
+    <string name="timer_status_break">Break Time ☕</string>
+    <string name="timer_status_completed">Completed</string>
+    <string name="timer_status_paused">Paused</string>
+    <string name="timer_status_ready">Ready to focus</string>
+    <string name="timer_session_progress">Session %1$d of %2$d</string>
+    <string name="stop_dialog_title">Stop session?</string>
+    <string name="stop_dialog_message">Your current progress will be lost if you leave now.</string>
+
+    <!-- Summary -->
+    <string name="summary_well_done">Well done! 🌸</string>
+    <string name="summary_subtitle">You completed a focus session</string>
+    <string name="summary_focus_time">Focus time</string>
+    <string name="summary_break_time">Break time</string>
+    <string name="duration_minutes_full">%1$d minutes</string>
+
+    <!-- History -->
+    <string name="history_title">History</string>
+    <string name="history_empty_title">No sessions yet</string>
+    <string name="history_empty_message">Start your first focus session and it will appear here</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Study Statistics</string>
+    <string name="statistics_subtitle">Track your productivity and growth 🌸</string>
+    <string name="statistics_empty_title">No data to show</string>
+    <string name="statistics_empty_message">Complete your first focus session to see your study statistics</string>
+    <string name="study_by_subject_title">Study by Subject</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_notifications_title">Notifications</string>
+    <string name="settings_notifications_subtitle">Manage alerts and sounds</string>
+    <string name="settings_theme_title">App Theme</string>
+    <string name="settings_theme_subtitle">Customise visual appearance</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="settings_sound_title">Sound &amp; Haptics</string>
+    <string name="settings_sound_subtitle">Adjust focus timer sounds</string>
+    <string name="settings_about_title">About Sweet Focus</string>
+    <string name="settings_about_subtitle">Version %1$s</string>
+    <string name="premium_card_title">Sweet Focus Premium</string>
+    <string name="premium_card_subtitle">Remove ads &amp; unlock themes</string>
+    <string name="settings_language_title">Language</string>
+    <string name="settings_language_subtitle">Choose your preferred language</string>
+
+    <!-- Snackbars -->
+    <string name="snackbar_session_saved">Session saved successfully</string>
+
+    <!-- Time Formatting -->
+    <string name="time_format_h_m">%1$dh %2$dmin</string>
+    <string name="time_format_m">%1$dmin</string>
+
+    <!-- Plurals -->
+    <plurals name="plural_minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <plurals name="plural_sessions">
+        <item quantity="one">%1$d session</item>
+        <item quantity="other">%1$d sessions</item>
+    </plurals>
+    <plurals name="plural_hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+</resources>

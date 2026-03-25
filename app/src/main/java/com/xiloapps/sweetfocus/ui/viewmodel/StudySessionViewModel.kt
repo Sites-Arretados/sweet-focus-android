@@ -2,6 +2,7 @@ package com.xiloapps.sweetfocus.ui.viewmodel
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
@@ -69,7 +70,7 @@ class StudySessionViewModel(
     fun saveSession(session: StudySession) {
         viewModelScope.launch {
             repository.saveSession(session)
-            _uiEvents.emit(UiEvent.ShowSnackbar("Session saved successfully"))
+            _uiEvents.emit(UiEvent.ShowSnackbar(messageRes = R.string.snackbar_session_saved))
         }
     }
 

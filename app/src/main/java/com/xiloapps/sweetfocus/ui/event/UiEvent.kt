@@ -2,8 +2,10 @@ package com.xiloapps.sweetfocus.ui.event
 
 sealed class UiEvent {
     data class ShowSnackbar(
-        val message: String,
+        val messageRes: Int? = null,
+        val message: String? = null,
         val type: SnackbarType = SnackbarType.SUCCESS,
+        val actionLabelRes: Int? = null,
         val actionLabel: String? = null
     ) : UiEvent()
 }

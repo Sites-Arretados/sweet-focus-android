@@ -23,6 +23,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
@@ -99,7 +101,7 @@ fun CreateSessionHeader(
         ) {
             Icon(
                 imageVector = Icons.AutoMirrored.Rounded.ArrowBack,
-                contentDescription = "Back",
+                contentDescription = stringResource(R.string.btn_cancel),
                 tint = SoftPurple,
                 modifier = Modifier.size(20.dp)
             )
@@ -107,7 +109,7 @@ fun CreateSessionHeader(
 
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
-                text = "Create Session",
+                text = stringResource(R.string.create_session_title),
                 style = MaterialTheme.typography.titleLarge.copy(
                     fontSize = 28.sp,
                     fontWeight = FontWeight.Bold,
@@ -115,7 +117,7 @@ fun CreateSessionHeader(
                 )
             )
             Text(
-                text = "Set up your focus time",
+                text = stringResource(R.string.create_session_subtitle),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 15.sp,
                     fontWeight = FontWeight.Medium,
@@ -201,7 +203,7 @@ fun SubjectInput(
         onValueChange = onValueChange,
         placeholder = {
             Text(
-                "What are you studying?",
+                text = stringResource(R.string.subject_placeholder),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     color = Color(0xFFB8A5CC),
                     fontSize = 14.sp,
@@ -338,7 +340,7 @@ fun SessionStepper(
                     .testTag("sessions_value")
             )
             Text(
-                text = "sessions",
+                text = stringResource(R.string.sessions_unit),
                 style = MaterialTheme.typography.bodyMedium.copy(
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
@@ -405,12 +407,14 @@ fun SessionSummaryBar(
         )
         Spacer(Modifier.width(8.dp))
         Text(
-            text = "Total: $totalTimeFormatted ($details)",
+            text = stringResource(R.string.session_summary_bar_total, totalTimeFormatted, details),
             style = MaterialTheme.typography.bodySmall.copy(
                 fontSize = 12.sp,
                 fontWeight = FontWeight.Medium,
                 color = SoftPurple
-            )
+            ),
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(vertical = 2.dp)
         )
     }
 }

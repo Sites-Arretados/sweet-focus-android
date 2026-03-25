@@ -14,15 +14,17 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.components.PrimaryButton
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
 fun FocusSessionCard(
     modifier: Modifier = Modifier,
-    title: String = "Deep Focus",
-    subtitle: String = "Personal Productivity",
-    buttonText: String = "Start Focus Session",
+    title: String = stringResource(R.string.deep_focus_default),
+    subtitle: String = stringResource(R.string.personal_productivity_default),
+    buttonText: String = stringResource(R.string.btn_start_focus_session),
     onStartClick: () -> Unit
 ) {
     Card(
@@ -80,14 +82,14 @@ fun FocusSessionCard(
                 horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 TimerSettingItem(
-                    label = "Focus Time",
-                    value = "25 min",
+                    label = stringResource(R.string.focus_time_label),
+                    value = stringResource(R.string.duration_minutes_short, 25),
                     backgroundColor = VeryLightPink,
                     modifier = Modifier.weight(1f)
                 )
                 TimerSettingItem(
-                    label = "Break Time",
-                    value = "5 min",
+                    label = stringResource(R.string.break_time_label),
+                    value = stringResource(R.string.duration_minutes_short, 5),
                     backgroundColor = VeryLightLavender,
                     modifier = Modifier.weight(1f)
                 )

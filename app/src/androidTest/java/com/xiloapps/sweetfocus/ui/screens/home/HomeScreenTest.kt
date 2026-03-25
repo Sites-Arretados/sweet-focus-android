@@ -2,6 +2,8 @@ package com.xiloapps.sweetfocus.ui.screens.home
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.test.platform.app.InstrumentationRegistry
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
@@ -14,6 +16,8 @@ class HomeScreenTest {
     @get:Rule
     val composeTestRule = createComposeRule()
 
+    private val context = InstrumentationRegistry.getInstrumentation().targetContext
+
     @Test
     fun homeScreen_displaysGreeting() {
         composeTestRule.setContent {
@@ -22,8 +26,8 @@ class HomeScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Hi, Luan 🌸").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Ready to focus today?").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.hi_name, "Luan 🌸")).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.ready_to_focus)).assertIsDisplayed()
     }
 
     @Test
@@ -34,8 +38,8 @@ class HomeScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Deep Focus").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Start Focus Session").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.deep_focus_default)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_focus_session)).assertIsDisplayed()
     }
 
     @Test
@@ -46,9 +50,9 @@ class HomeScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Today's Progress").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Total Focus").assertIsDisplayed()
-        composeTestRule.onNodeWithText("50 min").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.todays_progress_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.total_focus_label)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_short, 50)).assertIsDisplayed()
     }
 
     @Test
@@ -66,9 +70,9 @@ class HomeScreenTest {
         }
 
         composeTestRule.onNodeWithTag("start_last_session_card").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Last Session").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Kotlin • 30min").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Start Last Session").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.last_session_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("Kotlin • " + context.getString(R.string.duration_minutes_short, 30)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_last_session)).assertIsDisplayed()
     }
 
     @Test
@@ -101,7 +105,7 @@ class HomeScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Quick Start").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.quick_start_title)).assertIsDisplayed()
         composeTestRule.onNodeWithTag("preset_chip_25_5_3").assertIsDisplayed()
         composeTestRule.onNodeWithTag("preset_chip_50_10_1").assertIsDisplayed()
         
@@ -120,7 +124,7 @@ class HomeScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Quick Start").assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.quick_start_title)).assertDoesNotExist()
     }
 
     @Test

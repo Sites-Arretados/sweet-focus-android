@@ -11,6 +11,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
@@ -40,7 +42,9 @@ fun SecondaryButton(
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
             ),
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
         )
     }
 }
@@ -50,7 +54,7 @@ fun SecondaryButton(
 fun SecondaryButtonPreview() {
     SweetFocusTheme {
         SecondaryButton(
-            text = "Cancel",
+            text = stringResource(R.string.btn_cancel),
             onClick = {}
         )
     }

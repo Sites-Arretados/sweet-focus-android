@@ -12,6 +12,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 
 @Composable
 internal fun SessionSummaryCard(
@@ -37,7 +39,7 @@ internal fun SessionSummaryCard(
         ) {
             SummaryRow(
                 icon = Icons.Rounded.Book,
-                label = "Subject",
+                label = stringResource(R.string.subject_label),
                 value = subject,
                 iconBackground = Color(0xFFF1ECFF),
                 iconTint = Color(0xFF7A4DA3)
@@ -45,16 +47,16 @@ internal fun SessionSummaryCard(
             HorizontalDivider(thickness = 1.dp, color = Color(0xFFF1ECFF))
             SummaryRow(
                 icon = Icons.Rounded.Timer,
-                label = "Focus time",
-                value = "$focusMinutes minutes",
+                label = stringResource(R.string.summary_focus_time),
+                value = stringResource(R.string.duration_minutes_full, focusMinutes),
                 iconBackground = Color(0xFFFFEAF4),
                 iconTint = Color(0xFFF8C8DC)
             )
             HorizontalDivider(thickness = 1.dp, color = Color(0xFFF1ECFF))
             SummaryRow(
                 icon = Icons.Rounded.Coffee,
-                label = "Break time",
-                value = "$breakMinutes minutes",
+                label = stringResource(R.string.summary_break_time),
+                value = stringResource(R.string.duration_minutes_full, breakMinutes),
                 iconBackground = Color(0xFFF1ECFF),
                 iconTint = Color(0xFF7A4DA3)
             )

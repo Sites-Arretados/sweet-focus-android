@@ -18,6 +18,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
@@ -95,10 +97,10 @@ fun EmptyState(
 fun EmptyStatePreview() {
     SweetFocusTheme {
         EmptyState(
-            title = "No sessions yet",
-            message = "Start your first focus session and it will appear here",
+            title = stringResource(R.string.history_empty_title),
+            message = stringResource(R.string.history_empty_message),
             icon = Icons.Rounded.AutoStories,
-            ctaText = "Start session",
+            ctaText = stringResource(R.string.btn_start_session),
             ctaIcon = Icons.Rounded.PlayArrow
         )
     }

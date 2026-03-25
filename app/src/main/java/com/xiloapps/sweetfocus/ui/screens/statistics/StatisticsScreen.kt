@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.logic.StatisticsCalculator
 import com.xiloapps.sweetfocus.domain.logic.StudyStatistics
 import com.xiloapps.sweetfocus.domain.model.StudySession
@@ -70,14 +72,14 @@ fun StatisticsScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 
                 Text(
-                    text = "Study Statistics",
+                    text = stringResource(R.string.statistics_title),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFF5B2D8E)
                 )
 
                 Text(
-                    text = "Track your productivity and growth 🌸",
+                    text = stringResource(R.string.statistics_subtitle),
                     fontSize = 14.sp,
                     fontWeight = FontWeight.Medium,
                     color = Color(0xFFB8A5CC)
@@ -87,10 +89,10 @@ fun StatisticsScreen(
 
                 if (sessions.isEmpty()) {
                     EmptyState(
-                        title = "No data to show",
-                        message = "Complete your first focus session to see your study statistics",
+                        title = stringResource(R.string.statistics_empty_title),
+                        message = stringResource(R.string.statistics_empty_message),
                         icon = Icons.Rounded.BarChart,
-                        ctaText = "Start session",
+                        ctaText = stringResource(R.string.btn_start_session),
                         ctaIcon = Icons.Rounded.PlayArrow,
                         onCtaClick = { onNavigate(CREATE_SESSION) }
                     )
@@ -119,15 +121,15 @@ private fun OverviewSection(stats: StudyStatistics) {
         horizontalArrangement = Arrangement.spacedBy(16.dp)
     ) {
         StatCard(
-            label = "Total Sessions",
+            label = stringResource(R.string.total_sessions_label),
             value = stats.totalSessions.toString(),
             modifier = Modifier.weight(1f),
             color = Color(0xFFF1ECFF),
             textColor = Color(0xFF7A4DA3)
         )
         StatCard(
-            label = "Total Focus",
-            value = "${stats.totalFocusMinutes} min",
+            label = stringResource(R.string.total_focus_label),
+            value = stringResource(R.string.duration_minutes_short, stats.totalFocusMinutes),
             modifier = Modifier.weight(1f),
             color = Color(0xFFFFEAF4),
             textColor = Color(0xFFF8C8DC)
@@ -197,7 +199,7 @@ private fun SubjectDistributionCard(bySubject: Map<String, Int>) {
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Text(
-                text = "Study by Subject",
+                text = stringResource(R.string.study_by_subject_title),
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color(0xFF5B2D8E)
@@ -228,7 +230,7 @@ private fun SubjectRow(subject: String, minutes: Int, fraction: Float) {
                 fontWeight = FontWeight.SemiBold
             )
             Text(
-                text = "$minutes min",
+                text = stringResource(R.string.duration_minutes_short, minutes),
                 fontSize = 15.sp,
                 color = Color(0xFF5B2D8E),
                 fontWeight = FontWeight.Bold

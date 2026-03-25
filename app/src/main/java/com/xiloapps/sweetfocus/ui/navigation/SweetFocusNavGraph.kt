@@ -62,15 +62,19 @@ fun SweetFocusNavGraph(
     
     val snackbarHostState = remember { SnackbarHostState() }
     var snackbarType by remember { mutableStateOf(SnackbarType.SUCCESS) }
+    val context = androidx.compose.ui.platform.LocalContext.current
 
     LaunchedEffect(studyViewModel.uiEvents) {
         studyViewModel.uiEvents.collectLatest { event ->
             when (event) {
                 is UiEvent.ShowSnackbar -> {
                     snackbarType = event.type
+                    val message = event.message ?: event.messageRes?.let { context.getString(it) } ?: ""
+                    val actionLabel = event.actionLabel ?: event.actionLabelRes?.let { context.getString(it) }
+                    
                     snackbarHostState.showSnackbar(
-                        message = event.message,
-                        actionLabel = event.actionLabel,
+                        message = message,
+                        actionLabel = actionLabel,
                         duration = SnackbarDuration.Short
                     )
                 }

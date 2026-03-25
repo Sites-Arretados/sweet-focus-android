@@ -17,6 +17,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.MediumPurple
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
@@ -74,7 +76,9 @@ fun PrimaryButton(
                     fontWeight = FontWeight.Bold,
                     fontSize = 16.sp
                 ),
-                textAlign = TextAlign.Center
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
             )
         }
     }
@@ -84,13 +88,14 @@ fun PrimaryButton(
 @Composable
 fun PrimaryButtonPreview() {
     SweetFocusTheme {
+        val text = stringResource(R.string.btn_start_focus_session)
         Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
             PrimaryButton(
-                text = "Start Focus",
+                text = text,
                 onClick = {}
             )
             PrimaryButton(
-                text = "Start Focus",
+                text = text,
                 onClick = {},
                 icon = Icons.Rounded.PlayArrow
             )

@@ -16,13 +16,15 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
 fun TodayProgressSection(sessions: Int, focusMinutes: Int) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            text = "Today's Progress",
+            text = stringResource(R.string.todays_progress_title),
             style = MaterialTheme.typography.titleSmall.copy(
                 fontWeight = FontWeight.SemiBold,
                 color = SoftPurple,
@@ -49,7 +51,7 @@ fun TodayProgressSection(sessions: Int, focusMinutes: Int) {
             ) {
                 StatItem(
                     value = sessions.toString(),
-                    label = "Sessions",
+                    label = stringResource(R.string.sessions_label),
                     icon = Icons.Rounded.EventAvailable,
                     iconBackground = VeryLightPink,
                     modifier = Modifier.weight(1f)
@@ -64,8 +66,8 @@ fun TodayProgressSection(sessions: Int, focusMinutes: Int) {
                 )
 
                 StatItem(
-                    value = "$focusMinutes min",
-                    label = "Total Focus",
+                    value = stringResource(R.string.duration_minutes_short, focusMinutes),
+                    label = stringResource(R.string.total_focus_label),
                     icon = Icons.Rounded.QueryStats,
                     iconBackground = VeryLightLavender,
                     modifier = Modifier.weight(1f)

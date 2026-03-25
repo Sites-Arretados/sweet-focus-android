@@ -24,6 +24,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
@@ -90,9 +92,9 @@ fun HomeScreen(
 
                 lastSessionConfig?.let { config ->
                     FocusSessionCard(
-                        title = "Last Session",
-                        subtitle = "${config.subject} • ${config.focusMinutes}min",
-                        buttonText = "Start Last Session",
+                        title = stringResource(R.string.last_session_title),
+                        subtitle = "${config.subject} • ${stringResource(R.string.duration_minutes_short, config.focusMinutes)}",
+                        buttonText = stringResource(R.string.btn_start_last_session),
                         onStartClick = {
                             studyViewModel?.startSession(config) {
                                 onNavigate(SweetFocusDestinations.createTimerRoute(
@@ -108,7 +110,7 @@ fun HomeScreen(
                     onNavigate(SweetFocusDestinations.CREATE_SESSION)
                 })
                 TodayProgressSection(sessions = 2, focusMinutes = 50)
-                QuoteCard(quote = "Small steps every day lead to big results")
+                QuoteCard(quote = stringResource(R.string.home_quote))
                 
                 // Extra padding for bottom
                 Spacer(modifier = Modifier.height(24.dp))
@@ -124,7 +126,7 @@ fun QuickPresetsSection(
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(
-            text = "Quick Start",
+            text = stringResource(R.string.quick_start_title),
             style = MaterialTheme.typography.titleMedium.copy(
                 fontWeight = FontWeight.Bold,
                 color = SoftPurple

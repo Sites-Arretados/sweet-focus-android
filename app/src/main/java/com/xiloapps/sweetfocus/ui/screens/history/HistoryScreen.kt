@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.EmptyState
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
@@ -70,7 +72,7 @@ fun HistoryScreen(
                 Spacer(modifier = Modifier.height(24.dp))
                 
                 Text(
-                    text = "History",
+                    text = stringResource(R.string.history_title),
                     fontSize = 28.sp,
                     fontWeight = FontWeight.ExtraBold,
                     color = Color(0xFF5B2D8E)
@@ -80,10 +82,10 @@ fun HistoryScreen(
 
                 if (reversedSessions.isEmpty()) {
                     EmptyState(
-                        title = "No sessions yet",
-                        message = "Start your first focus session and it will appear here",
+                        title = stringResource(R.string.history_empty_title),
+                        message = stringResource(R.string.history_empty_message),
                         icon = Icons.Rounded.AutoStories,
-                        ctaText = "Start session",
+                        ctaText = stringResource(R.string.btn_start_session),
                         ctaIcon = Icons.Rounded.PlayArrow,
                         onCtaClick = { onNavigate(CREATE_SESSION) }
                     )
@@ -131,7 +133,7 @@ private fun HistoryItem(session: StudySession) {
             }
             
             Text(
-                text = "${session.focusMinutes} min",
+                text = stringResource(R.string.duration_minutes_short, session.focusMinutes),
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = Color(0xFF7A4DA3)
@@ -141,7 +143,8 @@ private fun HistoryItem(session: StudySession) {
 }
 
 private fun formatDate(timestamp: Long): String {
-    val sdf = SimpleDateFormat("MMM d, yyyy • HH:mm", Locale.getDefault())
+    // Better to use DateFormat.getDateTimeInstance() for localized format
+    val sdf = SimpleDateFormat.getDateTimeInstance(SimpleDateFormat.MEDIUM, SimpleDateFormat.SHORT, Locale.getDefault())
     return sdf.format(Date(timestamp))
 }
 

@@ -19,6 +19,8 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.components.ProgressRing
 import com.xiloapps.sweetfocus.ui.components.SweetFocusConfirmationDialog
@@ -60,17 +62,17 @@ fun TimerScreen(
 
     // Status Label logic
     val statusLabel = when {
-        isRunning -> if (currentPhase == TimerPhase.FOCUS) "Focusing" else "Break Time ☕"
-        isCompleted -> "Completed"
-        isStarted -> "Paused"
-        else -> "Ready to focus"
+        isRunning -> if (currentPhase == TimerPhase.FOCUS) stringResource(R.string.timer_status_focusing) else stringResource(R.string.timer_status_break)
+        isCompleted -> stringResource(R.string.timer_status_completed)
+        isStarted -> stringResource(R.string.timer_status_paused)
+        else -> stringResource(R.string.timer_status_ready)
     }
 
     // Primary Button Text logic
     val primaryButtonText = when {
-        isRunning -> "Pause"
-        isStarted -> "Resume"
-        else -> "Start"
+        isRunning -> stringResource(R.string.btn_pause)
+        isStarted -> stringResource(R.string.btn_resume)
+        else -> stringResource(R.string.btn_start)
     }
 
     // Countdown Logic
@@ -128,9 +130,10 @@ fun TimerScreen(
                 currentSession = 1
                 remainingSeconds = focusSeconds
             },
-            title = "Stop session?",
-            message = "Your current progress will be lost if you leave now.",
-            confirmButtonText = "Stop",
+            title = stringResource(R.string.stop_dialog_title),
+            message = stringResource(R.string.stop_dialog_message),
+            confirmButtonText = stringResource(R.string.btn_stop),
+            cancelButtonText = stringResource(R.string.btn_keep_editing),
             icon = Icons.Rounded.FrontHand,
             isDestructive = true,
             confirmButtonTag = "confirm_stop_button"
@@ -191,14 +194,16 @@ fun TimerScreen(
                             text = subject,
                             color = Color(0xFF7A4DA3),
                             fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     } else {
                         Text(
-                            text = "Relax",
+                            text = stringResource(R.string.timer_relax_phase),
                             color = Color(0xFFB8A5CC),
                             fontSize = 20.sp,
-                            fontWeight = FontWeight.SemiBold
+                            fontWeight = FontWeight.SemiBold,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center
                         )
                     }
                     Text(
@@ -207,6 +212,7 @@ fun TimerScreen(
                         fontSize = 13.sp,
                         fontWeight = FontWeight.Bold,
                         letterSpacing = 1.sp,
+                        textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                         modifier = Modifier.testTag("timer_status_label")
                     )
                 }
@@ -243,7 +249,7 @@ fun TimerScreen(
                 Spacer(modifier = Modifier.height(8.dp))
 
                 Text(
-                    text = "Session $currentSession of $totalFocusSessions",
+                    text = stringResource(R.string.timer_session_progress, currentSession, totalFocusSessions),
                     color = Color(0xFFB8A5CC),
                     fontSize = 12.sp,
                     fontWeight = FontWeight.Medium,
@@ -274,7 +280,7 @@ fun TimerScreen(
                             .testTag("primary_timer_button")
                     )
                     TimerButton(
-                        text = "Stop",
+                        text = stringResource(R.string.btn_stop),
                         onClick = {
                             if (!hasProgress || isCompleted) {
                                 isRunning = false

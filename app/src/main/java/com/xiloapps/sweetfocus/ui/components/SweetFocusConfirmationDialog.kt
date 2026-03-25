@@ -2,7 +2,6 @@ package com.xiloapps.sweetfocus.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -22,6 +21,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.res.stringResource
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
@@ -31,7 +32,7 @@ fun SweetFocusConfirmationDialog(
     title: String,
     message: String,
     confirmButtonText: String,
-    cancelButtonText: String = "Cancel",
+    cancelButtonText: String = stringResource(R.string.btn_cancel),
     icon: ImageVector,
     isDestructive: Boolean = false,
     confirmButtonTag: String = "confirm_button",

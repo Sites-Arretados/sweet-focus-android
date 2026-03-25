@@ -1,0 +1,125 @@
+<resources>
+    <string name="app_name">Sweet Focus</string>
+
+    <!-- Navigation -->
+    <string name="bottom_nav_timer">Timer</string>
+    <string name="bottom_nav_history">Histórico</string>
+    <string name="bottom_nav_stats">Estatísticas</string>
+    <string name="bottom_nav_settings">Ajustes</string>
+
+    <!-- Buttons -->
+    <string name="btn_start">Iniciar</string>
+    <string name="btn_pause">Pausar</string>
+    <string name="btn_resume">Retomar</string>
+    <string name="btn_stop">Parar</string>
+    <string name="btn_cancel">Cancelar</string>
+    <string name="btn_discard">Descartar</string>
+    <string name="btn_save_session">Salvar Sessão</string>
+    <string name="btn_keep_editing">Continuar editando</string>
+    <string name="btn_edit">Editar</string>
+    <string name="btn_start_focus_session">Iniciar Sessão de Foco</string>
+    <string name="btn_start_last_session">Iniciar Última Sessão</string>
+    <string name="btn_start_session">Iniciar sessão</string>
+
+    <!-- Home -->
+    <string name="hi_name">Olá, %1$s</string>
+    <string name="ready_to_focus">Pronto para focar hoje?</string>
+    <string name="quick_start_title">Início Rápido</string>
+    <string name="last_session_title">Última Sessão</string>
+    <string name="todays_progress_title">Progresso de Hoje</string>
+    <string name="sessions_label">Sessões</string>
+    <string name="total_focus_label">Foco Total</string>
+    <string name="total_sessions_label">Total de Sessões</string>
+    <string name="focus_time_label">Tempo de Foco</string>
+    <string name="break_time_label">Tempo de Pausa</string>
+    <string name="home_quote">Pequenos passos todos os dias levam a grandes resultados</string>
+    <string name="duration_minutes_short">%1$d min</string>
+
+    <!-- Create Session -->
+    <string name="create_session_title">Criar Sessão</string>
+    <string name="create_session_subtitle">Configure seu tempo de foco</string>
+    <string name="subject_label">Matéria</string>
+    <string name="subject_placeholder">O que você está estudando?</string>
+    <string name="duration_label">Duração</string>
+    <string name="focus_label">Foco</string>
+    <string name="break_label">Pausa</string>
+    <string name="minutes_unit">minutos</string>
+    <string name="sessions_unit">sessões</string>
+    <string name="deep_focus_default">Foco Profundo</string>
+    <string name="personal_productivity_default">Produtividade Pessoal</string>
+    <string name="discard_dialog_title">Descartar configuração da sessão?</string>
+    <string name="discard_dialog_message">Suas alterações não serão salvas.</string>
+    <string name="session_summary_bar_total">Total: %1$s (%2$s)</string>
+    <string name="session_summary_details">%1$d × %2$dmin de foco + %3$d × %4$dmin de pausa</string>
+
+    <!-- Timer -->
+    <string name="timer_relax_phase">Relaxar</string>
+    <string name="timer_status_focusing">Focando</string>
+    <string name="timer_status_break">Hora da Pausa ☕</string>
+    <string name="timer_status_completed">Concluído</string>
+    <string name="timer_status_paused">Pausado</string>
+    <string name="timer_status_ready">Pronto para focar</string>
+    <string name="timer_session_progress">Sessão %1$d de %2$d</string>
+    <string name="stop_dialog_title">Parar sessão?</string>
+    <string name="stop_dialog_message">Seu progresso atual será perdido se você sair agora.</string>
+
+    <!-- Summary -->
+    <string name="summary_well_done">Muito bem! 🌸</string>
+    <string name="summary_subtitle">Você concluiu uma sessão de foco</string>
+    <string name="summary_focus_time">Tempo de foco</string>
+    <string name="summary_break_time">Tempo de pausa</string>
+    <string name="duration_minutes_full">%1$d minutos</string>
+
+    <!-- History -->
+    <string name="history_title">Histórico</string>
+    <string name="history_empty_title">Nenhuma sessão ainda</string>
+    <string name="history_empty_message">Inicie sua primeira sessão de foco e ela aparecerá aqui</string>
+
+    <!-- Statistics -->
+    <string name="statistics_title">Estatísticas de Estudo</string>
+    <string name="statistics_subtitle">Acompanhe sua produtividade e crescimento 🌸</string>
+    <string name="statistics_empty_title">Sem dados para exibir</string>
+    <string name="statistics_empty_message">Conclua sua primeira sessão de foco para ver suas estatísticas</string>
+    <string name="study_by_subject_title">Estudo por Matéria</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Configurações</string>
+    <string name="settings_notifications_title">Notificações</string>
+    <string name="settings_notifications_subtitle">Gerenciar alertas e sons</string>
+    <string name="settings_theme_title">Tema do App</string>
+    <string name="settings_theme_subtitle">Personalizar aparência visual</string>
+    <string name="theme_light">Claro</string>
+    <string name="theme_dark">Descuro</string>
+    <string name="settings_sound_title">Sound e Toque</string>
+    <string name="settings_sound_subtitle">Ajustar sons do timer de foco</string>
+    <string name="settings_about_title">Sobre o Sweet Focus</string>
+    <string name="settings_about_subtitle">Versão %1$s</string>
+    <string name="premium_card_title">Sweet Focus Premium</string>
+    <string name="premium_card_subtitle">Remover anúncios e desbloquear temas</string>
+    <string name="settings_language_title">Idioma</string>
+    <string name="settings_language_subtitle">Escolha seu idioma preferido</string>
+
+    <!-- Snackbars -->
+    <string name="snackbar_session_saved">Sessão salva com sucesso</string>
+
+    <!-- Time Formatting -->
+    <string name="time_format_h_m">%1$dh %2$dmin</string>
+    <string name="time_format_m">%1$dmin</string>
+
+    <!-- Plurals -->
+    <plurals name="plural_minutes">
+        <item quantity="one">%1$d minuto</item>
+        <item quantity="other">%1$d minutos</item>
+        <item quantity="many">%1$d minutos</item>
+    </plurals>
+    <plurals name="plural_sessions">
+        <item quantity="one">%1$d sessão</item>
+        <item quantity="other">%1$d sessões</item>
+        <item quantity="many">%1$d sessões</item>
+    </plurals>
+    <plurals name="plural_hours">
+        <item quantity="one">%1$d hora</item>
+        <item quantity="other">%1$d horas</item>
+        <item quantity="many">%1$d horas</item>
+    </plurals>
+</resources>
