@@ -41,7 +41,7 @@ fun TimerScreen(
     totalFocusSessions: Int = 1,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
-    onTimerFinished: (String, Int, Int) -> Unit = { _, _, _ -> },
+    onTimerFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
     onSessionStopped: () -> Unit = {}
 ) {
     val isStopwatch = mode == SessionMode.STOPWATCH
@@ -117,7 +117,7 @@ fun TimerScreen(
                         isStarted = true
                     } else {
                         delay(1200L)
-                        onTimerFinished(subject, focusMinutes, breakMinutes)
+                        onTimerFinished(subject, focusMinutes, breakMinutes, totalFocusSessions)
                     }
                 }
                 TimerPhase.BREAK -> {

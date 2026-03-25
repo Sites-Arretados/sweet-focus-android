@@ -38,7 +38,7 @@ class TimerScreenTest {
                 TimerScreen(
                     focusMinutes = 0,
                     totalFocusSessions = 1,
-                    onTimerFinished = { _, _, _ -> finished = true }
+                    onTimerFinished = { _, _, _, _ -> finished = true }
                 )
             }
         }
