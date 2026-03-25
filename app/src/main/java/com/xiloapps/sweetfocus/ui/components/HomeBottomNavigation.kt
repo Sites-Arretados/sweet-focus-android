@@ -2,9 +2,10 @@ package com.xiloapps.sweetfocus.ui.components
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TrackChanges
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -33,8 +34,13 @@ fun HomeBottomNavigation(
         val items = listOf(
             NavigationItem(
                 route = SweetFocusDestinations.HOME,
-                icon = Icons.Rounded.Timer,
-                labelRes = R.string.bottom_nav_timer
+                icon = Icons.Rounded.Home,
+                labelRes = R.string.bottom_nav_home
+            ),
+            NavigationItem(
+                route = SweetFocusDestinations.FOCUS,
+                icon = Icons.Rounded.TrackChanges,
+                labelRes = R.string.bottom_nav_focus
             ),
             NavigationItem(
                 route = SweetFocusDestinations.HISTORY,

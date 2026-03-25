@@ -9,19 +9,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraph.Companion.findStartDestination
-import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.navArgument
-import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.components.SweetFocusSnackbar
 import com.xiloapps.sweetfocus.ui.event.SnackbarType
 import com.xiloapps.sweetfocus.ui.event.UiEvent
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.FOCUS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HISTORY
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HOME
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.LOGIN
@@ -29,14 +27,13 @@ import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SETTINGS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SHARE
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.STATISTICS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SUMMARY_ROUTE_TEMPLATE
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER_ROUTE_TEMPLATE
 import com.xiloapps.sweetfocus.ui.screens.create.CreateSessionScreen
+import com.xiloapps.sweetfocus.ui.screens.focus.FocusScreen
 import com.xiloapps.sweetfocus.ui.screens.history.HistoryScreen
 import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
 import com.xiloapps.sweetfocus.ui.screens.settings.SettingsScreen
 import com.xiloapps.sweetfocus.ui.screens.statistics.StatisticsScreen
 import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
-import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -60,6 +57,7 @@ fun SweetFocusNavGraph(
     val navBackStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = navBackStackEntry?.destination?.route
     val sessions by studyViewModel.sessions.collectAsState()
+    val activeSessionConfig by studyViewModel.activeSessionConfig.collectAsState()
     
     val snackbarHostState = remember { SnackbarHostState() }
     var snackbarType by remember { mutableStateOf(SnackbarType.SUCCESS) }
@@ -116,69 +114,43 @@ fun SweetFocusNavGraph(
                 HomeScreen(
                     studyViewModel = studyViewModel,
                     currentRoute = currentRoute,
-                    onNavigate = onNavigate
+                    onNavigate = onNavigate,
+                    onStartSession = { config ->
+                        studyViewModel.startSession(config) {
+                            onNavigate(FOCUS)
+                        }
+                    }
                 )
             }
             composable(CREATE_SESSION) {
                 CreateSessionScreen(
                     onStartSession = { config ->
-                        navController.navigate(
-                            SweetFocusDestinations.createTimerRoute(
-                                subject = config.subject,
-                                mode = config.mode,
-                                focusMinutes = config.focusMinutes,
-                                breakMinutes = config.breakMinutes,
-                                totalFocusSessions = config.totalFocusSessions
-                            )
-                        )
+                        studyViewModel.startSession(config) {
+                            onNavigate(FOCUS)
+                        }
                     },
                     onBack = { navController.popBackStack() }
                 )
             }
-            composable(
-                route = TIMER_ROUTE_TEMPLATE,
-                arguments = listOf(
-                    navArgument("subject") { type = NavType.StringType },
-                    navArgument("mode") { type = NavType.StringType },
-                    navArgument("focusMinutes") { type = NavType.IntType },
-                    navArgument("breakMinutes") { type = NavType.IntType },
-                    navArgument("totalFocusSessions") { type = NavType.IntType }
-                )
-            ) { backStackEntry ->
-                val subject = backStackEntry.arguments?.getString("subject") ?: ""
-                val mode = backStackEntry.arguments
-                    ?.getString("mode")
-                    ?.let(SessionMode::valueOf)
-                    ?: SessionMode.TIMER
-                val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 25
-                val breakMinutes = backStackEntry.arguments?.getInt("breakMinutes") ?: 5
-                val totalFocusSessions = backStackEntry.arguments?.getInt("totalFocusSessions") ?: 1
-
-                TimerScreen(
-                    subject = subject,
-                    mode = mode,
-                    focusMinutes = focusMinutes,
-                    breakMinutes = breakMinutes,
-                    totalFocusSessions = totalFocusSessions,
+            composable(FOCUS) {
+                FocusScreen(
+                    activeSession = activeSessionConfig,
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
-                    onTimerFinished = { s, f, b ->
+                    onCreateSession = { navController.navigate(CREATE_SESSION) },
+                    onSessionFinished = { s, f, b, totalSessions ->
+                        studyViewModel.clearActiveSession()
                         navController.navigate(
-                            SweetFocusDestinations.createSummaryRoute(s, f, b, totalFocusSessions)
+                            SweetFocusDestinations.createSummaryRoute(s, f, b, totalSessions)
                         ) {
-                            popUpTo(TIMER_ROUTE_TEMPLATE) { inclusive = true }
+                            popUpTo(FOCUS) { inclusive = false }
                         }
-                    }
+                    },
+                    onSessionStopped = { studyViewModel.clearActiveSession() }
                 )
             }
             composable(
-                route = SUMMARY_ROUTE_TEMPLATE,
-                arguments = listOf(
-                    navArgument("subject") { type = NavType.StringType },
-                    navArgument("focusMinutes") { type = NavType.IntType },
-                    navArgument("breakMinutes") { type = NavType.IntType },
-                    navArgument("totalFocusSessions") { type = NavType.IntType }
-                )
+                route = SUMMARY_ROUTE_TEMPLATE
             ) { backStackEntry ->
                 val subject = backStackEntry.arguments?.getString("subject") ?: ""
                 val focusMinutes = backStackEntry.arguments?.getInt("focusMinutes") ?: 0
@@ -200,9 +172,13 @@ fun SweetFocusNavGraph(
                             completedAt = System.currentTimeMillis()
                         )
                         studyViewModel.saveSession(session)
+                        studyViewModel.clearActiveSession()
                         onNavigate(HOME)
                     },
-                    onDiscard = { onNavigate(HOME) }
+                    onDiscard = {
+                        studyViewModel.clearActiveSession()
+                        onNavigate(HOME)
+                    }
                 )
             }
             composable(HISTORY) {

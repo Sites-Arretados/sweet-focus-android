@@ -98,13 +98,14 @@ class StudySessionViewModelTest {
         viewModel = StudySessionViewModel(repository)
         
         val config = StudySessionConfig("Design", SessionMode.STOPWATCH, 25, 5, 2)
-        var capturedConfig: StudySessionConfig? = null
+        var navigated = false
         
         viewModel.startSession(config) {
-            capturedConfig = it
+            navigated = true
         }
         
-        assertEquals(config, capturedConfig)
+        assertTrue(navigated)
+        assertEquals(config, viewModel.activeSessionConfig.first())
     }
 
     @Test
@@ -153,6 +154,16 @@ class StudySessionViewModelTest {
 
         val presets = viewModel.quickPresets.first()
         assertTrue(presets.isEmpty())
+    }
+
+    @Test
+    fun `startSession sets activeSessionConfig`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+        val config = StudySessionConfig("Math", SessionMode.TIMER, 25, 5, 3)
+
+        viewModel.startSession(config)
+
+        assertEquals(config, viewModel.activeSessionConfig.first())
     }
 
     @Test

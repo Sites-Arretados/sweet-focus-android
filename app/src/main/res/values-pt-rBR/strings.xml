@@ -2,10 +2,11 @@
     <string name="app_name">Sweet Focus</string>
 
     <!-- Navigation -->
-    <string name="bottom_nav_timer">Timer</string>
+    <string name="bottom_nav_home">Home</string>
+    <string name="bottom_nav_focus">Foco</string>
     <string name="bottom_nav_history">Histórico</string>
     <string name="bottom_nav_stats">Estatísticas</string>
-    <string name="bottom_nav_settings">Ajustes</string>
+    <string name="bottom_nav_settings">Configurações</string>
 
     <!-- Buttons -->
     <string name="btn_start">Iniciar</string>
@@ -68,6 +69,9 @@
     <string name="timer_session_progress">Sessão %1$d de %2$d</string>
     <string name="stop_dialog_title">Parar sessão?</string>
     <string name="stop_dialog_message">Seu progresso atual será perdido se você sair agora.</string>
+    <string name="focus_idle_title">Nenhuma sessão ativa</string>
+    <string name="focus_idle_message">Inicie uma nova sessão de foco para começar a acompanhar seu tempo de estudo</string>
+    <string name="focus_idle_cta">Criar sessão</string>
 
     <!-- Summary -->
     <string name="summary_well_done">Muito bem! 🌸</string>

@@ -41,7 +41,8 @@ fun TimerScreen(
     totalFocusSessions: Int = 1,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
-    onTimerFinished: (String, Int, Int) -> Unit = { _, _, _ -> }
+    onTimerFinished: (String, Int, Int) -> Unit = { _, _, _ -> },
+    onSessionStopped: () -> Unit = {}
 ) {
     val isStopwatch = mode == SessionMode.STOPWATCH
     var currentPhase by remember { mutableStateOf(TimerPhase.FOCUS) }
@@ -145,6 +146,7 @@ fun TimerScreen(
                     currentSession = 1
                     remainingSeconds = focusSeconds
                 }
+                onSessionStopped()
             },
             title = stringResource(R.string.stop_dialog_title),
             message = stringResource(R.string.stop_dialog_message),
@@ -317,6 +319,7 @@ fun TimerScreen(
                                     currentSession = 1
                                     remainingSeconds = focusSeconds
                                 }
+                                onSessionStopped()
                             } else {
                                 showStopConfirmation = true
                             }

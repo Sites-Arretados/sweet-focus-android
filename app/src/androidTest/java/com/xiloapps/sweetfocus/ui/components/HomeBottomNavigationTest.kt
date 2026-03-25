@@ -27,7 +27,8 @@ class HomeBottomNavigationTest {
             )
         }
 
-        composeTestRule.onNodeWithText(context.getString(R.string.bottom_nav_timer)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.bottom_nav_home)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.bottom_nav_focus)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.bottom_nav_history)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.bottom_nav_stats)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.bottom_nav_settings)).assertIsDisplayed()
@@ -45,6 +46,9 @@ class HomeBottomNavigationTest {
 
         composeTestRule.onNodeWithTag("bottom_nav_${SweetFocusDestinations.HISTORY}").performClick()
         assertEquals(SweetFocusDestinations.HISTORY, navigatedRoute)
+
+        composeTestRule.onNodeWithTag("bottom_nav_${SweetFocusDestinations.FOCUS}").performClick()
+        assertEquals(SweetFocusDestinations.FOCUS, navigatedRoute)
 
         composeTestRule.onNodeWithTag("bottom_nav_${SweetFocusDestinations.STATISTICS}").performClick()
         assertEquals(SweetFocusDestinations.STATISTICS, navigatedRoute)

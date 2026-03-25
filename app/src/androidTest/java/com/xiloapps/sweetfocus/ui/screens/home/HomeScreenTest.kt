@@ -5,6 +5,7 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import org.junit.Assert.assertTrue
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
@@ -141,14 +142,13 @@ class HomeScreenTest {
             SweetFocusTheme {
                 HomeScreen(
                     studyViewModel = viewModel,
-                    onNavigate = { navRoute = it }
+                    onStartSession = { navRoute = SweetFocusDestinations.FOCUS }
                 )
             }
         }
 
         composeTestRule.onNodeWithTag("preset_chip_25_5_3").performClick()
 
-        // timer/{subject}/{mode}/{focusMinutes}/{breakMinutes}/{totalFocusSessions}
-        assertTrue(navRoute?.startsWith("timer/Kotlin/TIMER/25/5/3") == true)
+        assertTrue(navRoute == SweetFocusDestinations.FOCUS)
     }
 }

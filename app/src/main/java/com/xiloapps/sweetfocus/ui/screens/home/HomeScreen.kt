@@ -2,13 +2,24 @@ package com.xiloapps.sweetfocus.ui.screens.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -20,33 +31,37 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
-import com.xiloapps.sweetfocus.ui.theme.*
+import com.xiloapps.sweetfocus.ui.theme.SoftPurple
+import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
+import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 
 @Composable
 fun HomeScreen(
     studyViewModel: StudySessionViewModel? = null,
     currentRoute: String? = null,
-    onNavigate: (String) -> Unit = {}
+    onNavigate: (String) -> Unit = {},
+    onStartSession: (StudySessionConfig) -> Unit = {}
 ) {
-    val lastSessionConfig by studyViewModel?.lastSessionConfig?.collectAsState() ?: remember { mutableStateOf(null) }
-    val quickPresets by studyViewModel?.quickPresets?.collectAsState() ?: remember { mutableStateOf(emptyList()) }
+    val lastSessionConfig by studyViewModel?.lastSessionConfig?.collectAsState()
+        ?: remember { mutableStateOf(null) }
+    val quickPresets by studyViewModel?.quickPresets?.collectAsState()
+        ?: remember { mutableStateOf(emptyList()) }
 
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(Color(0xFFFEFBFF))
     ) {
-        // Approximate the complex background gradients
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -60,11 +75,11 @@ fun HomeScreen(
 
         Scaffold(
             containerColor = Color.Transparent,
-            bottomBar = { 
+            bottomBar = {
                 HomeBottomNavigation(
                     currentRoute = currentRoute,
                     onNavigate = onNavigate
-                ) 
+                )
             }
         ) { paddingValues ->
             Column(
@@ -76,51 +91,32 @@ fun HomeScreen(
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
                 GreetingSection(name = "Luan 🌸")
-                
+
                 if (quickPresets.isNotEmpty()) {
                     QuickPresetsSection(
                         presets = quickPresets,
-                        onPresetClick = { config ->
-                            studyViewModel?.startSession(config) {
-                                onNavigate(SweetFocusDestinations.createTimerRoute(
-                                    it.subject,
-                                    it.mode,
-                                    it.focusMinutes,
-                                    it.breakMinutes,
-                                    it.totalFocusSessions
-                                ))
-                            }
-                        }
+                        onPresetClick = onStartSession
                     )
                 }
 
                 lastSessionConfig?.let { config ->
                     FocusSessionCard(
                         title = stringResource(R.string.last_session_title),
-                        subtitle = "${config.subject} • ${stringResource(R.string.duration_minutes_short, config.focusMinutes)}",
+                        subtitle = "${config.subject} • ${
+                            stringResource(R.string.duration_minutes_short, config.focusMinutes)
+                        }",
                         buttonText = stringResource(R.string.btn_start_last_session),
-                        onStartClick = {
-                            studyViewModel?.startSession(config) {
-                                onNavigate(SweetFocusDestinations.createTimerRoute(
-                                    it.subject,
-                                    it.mode,
-                                    it.focusMinutes,
-                                    it.breakMinutes,
-                                    it.totalFocusSessions
-                                ))
-                            }
-                        },
+                        onStartClick = { onStartSession(config) },
                         modifier = Modifier.testTag("start_last_session_card")
                     )
                 }
 
-                FocusSessionCard(onStartClick = { 
-                    onNavigate(SweetFocusDestinations.CREATE_SESSION)
-                })
+                FocusSessionCard(
+                    onStartClick = { onNavigate(SweetFocusDestinations.CREATE_SESSION) }
+                )
                 TodayProgressSection(sessions = 2, focusMinutes = 50)
                 QuoteCard(quote = stringResource(R.string.home_quote))
-                
-                // Extra padding for bottom
+
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }

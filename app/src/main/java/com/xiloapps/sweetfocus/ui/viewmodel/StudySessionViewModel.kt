@@ -9,6 +9,7 @@ import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.event.UiEvent
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -23,6 +24,8 @@ class StudySessionViewModel(
 
     private val _uiEvents = MutableSharedFlow<UiEvent>()
     val uiEvents: SharedFlow<UiEvent> = _uiEvents.asSharedFlow()
+    private val _activeSessionConfig = MutableStateFlow<StudySessionConfig?>(null)
+    val activeSessionConfig: StateFlow<StudySessionConfig?> = _activeSessionConfig
 
     val sessions: StateFlow<List<StudySession>> = repository.getSessions()
         .stateIn(
@@ -79,9 +82,13 @@ class StudySessionViewModel(
 
     /**
      * Prepares to start a session with the given config.
-     * In this MVP, the navigation logic handles the actual timer initialization via route arguments.
      */
-    fun startSession(config: StudySessionConfig, onNavigateToTimer: (StudySessionConfig) -> Unit) {
-        onNavigateToTimer(config)
+    fun startSession(config: StudySessionConfig, onNavigateToFocus: () -> Unit = {}) {
+        _activeSessionConfig.value = config
+        onNavigateToFocus()
+    }
+
+    fun clearActiveSession() {
+        _activeSessionConfig.value = null
     }
 }
