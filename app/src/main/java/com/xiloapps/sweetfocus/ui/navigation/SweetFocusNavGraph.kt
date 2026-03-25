@@ -1,6 +1,7 @@
 package com.xiloapps.sweetfocus.ui.navigation
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
@@ -93,7 +94,8 @@ fun SweetFocusNavGraph(
     }
     
     Scaffold(
-        snackbarHost = { 
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = {
             SnackbarHost(snackbarHostState) { data ->
                 SweetFocusSnackbar(
                     message = data.visuals.message,

@@ -1,6 +1,5 @@
 package com.xiloapps.sweetfocus.ui.components
 
-import androidx.compose.foundation.layout.height
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BarChart
 import androidx.compose.material.icons.rounded.History
@@ -27,9 +26,7 @@ fun HomeBottomNavigation(
 ) {
     NavigationBar(
         containerColor = Color.White,
-        modifier = Modifier
-            .height(80.dp)
-            .shadow(12.dp),
+        modifier = Modifier.shadow(12.dp),
         tonalElevation = 0.dp
     ) {
         val items = listOf(
