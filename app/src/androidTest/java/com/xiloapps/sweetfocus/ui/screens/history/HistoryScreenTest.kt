@@ -3,6 +3,7 @@ package com.xiloapps.sweetfocus.ui.screens.history
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
@@ -14,14 +15,32 @@ class HistoryScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun historyScreen_whenEmpty_displaysNoSessionsMessage() {
+    fun historyScreen_whenEmpty_displaysEmptyState() {
         composeTestRule.setContent {
             SweetFocusTheme {
                 HistoryScreen(sessions = emptyList())
             }
         }
 
-        composeTestRule.onNodeWithText("No study sessions yet").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No sessions yet").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start your first focus session and it will appear here").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Start session").assertIsDisplayed()
+    }
+
+    @Test
+    fun historyScreen_ctaClick_callsOnNavigate() {
+        var navigatedRoute: String? = null
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HistoryScreen(
+                    sessions = emptyList(),
+                    onNavigate = { navigatedRoute = it }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText("Start session").performClick()
+        assert(navigatedRoute == "create_session")
     }
 
     @Test

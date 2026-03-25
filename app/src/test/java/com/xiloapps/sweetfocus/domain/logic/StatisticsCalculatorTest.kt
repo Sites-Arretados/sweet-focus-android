@@ -50,6 +50,7 @@ class StatisticsCalculatorTest {
         subject = subject,
         focusMinutes = minutes,
         breakMinutes = 5,
+        totalFocusSessions = 1,
         completedAt = System.currentTimeMillis()
     )
 }

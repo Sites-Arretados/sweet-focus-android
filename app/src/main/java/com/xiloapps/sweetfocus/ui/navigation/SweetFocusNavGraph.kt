@@ -25,7 +25,6 @@ import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.HOME
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.LOGIN
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SETTINGS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SHARE
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SPLASH
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.STATISTICS
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.SUMMARY_ROUTE_TEMPLATE
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.TIMER_ROUTE_TEMPLATE
@@ -33,7 +32,6 @@ import com.xiloapps.sweetfocus.ui.screens.create.CreateSessionScreen
 import com.xiloapps.sweetfocus.ui.screens.history.HistoryScreen
 import com.xiloapps.sweetfocus.ui.screens.home.HomeScreen
 import com.xiloapps.sweetfocus.ui.screens.settings.SettingsScreen
-import com.xiloapps.sweetfocus.ui.screens.splash.SplashScreen
 import com.xiloapps.sweetfocus.ui.screens.statistics.StatisticsScreen
 import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
 import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
@@ -73,17 +71,8 @@ fun SweetFocusNavGraph(
     
     NavHost(
         navController = navController,
-        startDestination = SPLASH
+        startDestination = HOME
     ) {
-        composable(SPLASH) {
-            SplashScreen(
-                onSplashFinished = {
-                    navController.navigate(HOME) {
-                        popUpTo(SPLASH) { inclusive = true }
-                    }
-                }
-            )
-        }
         composable(HOME) {
             HomeScreen(
                 studyViewModel = studyViewModel,
@@ -190,9 +179,6 @@ fun SweetFocusNavGraph(
         }
         composable(LOGIN) {
             PlaceholderScreen(name = "Login Screen", currentRoute, onNavigate)
-        }
-        composable(SPLASH) {
-            PlaceholderScreen(name = "Splash Screen", currentRoute, onNavigate)
         }
     }
 }

@@ -4,6 +4,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BarChart
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -19,7 +22,9 @@ import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.domain.logic.StatisticsCalculator
 import com.xiloapps.sweetfocus.domain.logic.StudyStatistics
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.ui.components.EmptyState
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
 @Composable
@@ -81,16 +86,14 @@ fun StatisticsScreen(
                 Spacer(modifier = Modifier.height(24.dp))
 
                 if (sessions.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "Start a session to see statistics",
-                            color = Color(0xFFB8A5CC),
-                            fontSize = 16.sp
-                        )
-                    }
+                    EmptyState(
+                        title = "No data to show",
+                        message = "Complete your first focus session to see your study statistics",
+                        icon = Icons.Rounded.BarChart,
+                        ctaText = "Start session",
+                        ctaIcon = Icons.Rounded.PlayArrow,
+                        onCtaClick = { onNavigate(CREATE_SESSION) }
+                    )
                 } else {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(20.dp),

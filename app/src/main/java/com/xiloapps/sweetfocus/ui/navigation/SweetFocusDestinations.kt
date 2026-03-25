@@ -8,7 +8,6 @@ object SweetFocusDestinations {
     const val SETTINGS = "settings"
     const val SHARE = "share"
     const val LOGIN = "login"
-    const val SPLASH = "splash"
 
     fun createTimerRoute(subject: String, focusMinutes: Int, breakMinutes: Int, totalFocusSessions: Int): String {
         return "timer/$subject/$focusMinutes/$breakMinutes/$totalFocusSessions"

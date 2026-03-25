@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.AutoStories
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -17,7 +20,9 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.ui.components.EmptyState
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import java.text.SimpleDateFormat
 import java.util.*
@@ -74,16 +79,14 @@ fun HistoryScreen(
                 Spacer(modifier = Modifier.height(16.dp))
 
                 if (reversedSessions.isEmpty()) {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Text(
-                            text = "No study sessions yet",
-                            color = Color(0xFFB8A5CC),
-                            fontSize = 16.sp
-                        )
-                    }
+                    EmptyState(
+                        title = "No sessions yet",
+                        message = "Start your first focus session and it will appear here",
+                        icon = Icons.Rounded.AutoStories,
+                        ctaText = "Start session",
+                        ctaIcon = Icons.Rounded.PlayArrow,
+                        onCtaClick = { onNavigate(CREATE_SESSION) }
+                    )
                 } else {
                     LazyColumn(
                         verticalArrangement = Arrangement.spacedBy(12.dp),

@@ -14,3 +14,4 @@ val DestructiveRed = Color(0xFFD4748C)
 
 val TextPrimary = Color(0xFF4A3B5C)
 val TextSecondary = Color(0xFF8A7A9A)
+val MutedText = Color(0xFFB8A5CC)

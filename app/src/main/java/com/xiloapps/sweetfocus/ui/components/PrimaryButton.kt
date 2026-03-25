@@ -1,21 +1,17 @@
 package com.xiloapps.sweetfocus.ui.components
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -29,7 +25,8 @@ import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 fun PrimaryButton(
     text: String,
     onClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    icon: ImageVector? = null
 ) {
     // Design gradient from SoftPurple to MediumPurple
     val primaryGradient = Brush.verticalGradient(
@@ -52,15 +49,24 @@ fun PrimaryButton(
             defaultElevation = 8.dp,
             pressedElevation = 4.dp
         ),
-        contentPadding = PaddingValues(0.dp) // Reset padding to allow Box to fill with gradient
+        contentPadding = PaddingValues(0.dp) // Reset padding to allow Row/Box to fill with gradient
     ) {
-        Box(
+        Row(
             modifier = Modifier
                 .fillMaxSize()
                 .background(primaryGradient)
                 .padding(horizontal = 24.dp),
-            contentAlignment = Alignment.Center
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
         ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(18.dp) // Design is 16, but Material Icons look better with slightly more
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+            }
             Text(
                 text = text,
                 color = Color.White,
@@ -78,9 +84,16 @@ fun PrimaryButton(
 @Composable
 fun PrimaryButtonPreview() {
     SweetFocusTheme {
-        PrimaryButton(
-            text = "Start Focus",
-            onClick = {}
-        )
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            PrimaryButton(
+                text = "Start Focus",
+                onClick = {}
+            )
+            PrimaryButton(
+                text = "Start Focus",
+                onClick = {},
+                icon = Icons.Rounded.PlayArrow
+            )
+        }
     }
 }

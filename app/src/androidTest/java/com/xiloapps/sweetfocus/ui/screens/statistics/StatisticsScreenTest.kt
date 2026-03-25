@@ -7,7 +7,6 @@ import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
 import org.junit.Test
-import kotlin.collections.emptyList
 
 class StatisticsScreenTest {
 
@@ -15,14 +14,15 @@ class StatisticsScreenTest {
     val composeTestRule = createComposeRule()
 
     @Test
-    fun statisticsScreen_whenEmpty_displaysNoStatsMessage() {
+    fun statisticsScreen_whenEmpty_displaysEmptyState() {
         composeTestRule.setContent {
             SweetFocusTheme {
                 StatisticsScreen(sessions = emptyList())
             }
         }
 
-        composeTestRule.onNodeWithText("Start a session to see statistics").assertIsDisplayed()
+        composeTestRule.onNodeWithText("No data to show").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Complete your first focus session to see your study statistics").assertIsDisplayed()
     }
 
     @Test
