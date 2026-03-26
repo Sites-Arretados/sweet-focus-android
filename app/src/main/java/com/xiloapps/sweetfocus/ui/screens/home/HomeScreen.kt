@@ -92,7 +92,7 @@ fun HomeScreen(
                     .padding(horizontal = 24.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                GreetingSection(name = "Luan 🌸")
+                GreetingSection(name = "Willi 🌸")
 
                 if (quickPresets.isNotEmpty()) {
                     QuickPresetsSection(

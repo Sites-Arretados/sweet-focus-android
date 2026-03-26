@@ -90,6 +90,12 @@ fun SweetFocusNavGraph(
             restoreState = true
         }
     }
+    val navigateToFocusFromCreate: () -> Unit = {
+        navController.navigate(FOCUS) {
+            popUpTo(CREATE_SESSION) { inclusive = true }
+            launchSingleTop = true
+        }
+    }
     
     Scaffold(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
@@ -126,7 +132,7 @@ fun SweetFocusNavGraph(
                 CreateSessionScreen(
                     onStartSession = { config ->
                         studyViewModel.startSession(config) {
-                            onNavigate(FOCUS)
+                            navigateToFocusFromCreate()
                         }
                     },
                     onBack = { navController.popBackStack() }
