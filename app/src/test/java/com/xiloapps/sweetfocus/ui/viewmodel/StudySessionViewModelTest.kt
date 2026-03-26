@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.After
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
@@ -49,7 +50,7 @@ class FakeStudySessionRepository(
     override fun observeActiveSession(): StateFlow<StudySessionConfig?> = activeSessionFlow
 
     override fun setActiveSession(config: StudySessionConfig) {
-        activeSessionFlow.value = config
+        activeSessionFlow.value = config.takeIf { it.isValid }
     }
 
     override fun clearActiveSession() {
@@ -136,6 +137,24 @@ class StudySessionViewModelTest {
     }
 
     @Test
+    fun `lastSessionConfig skips invalid latest session and uses latest valid config`() = runTest {
+        repository.setSessions(
+            listOf(
+                StudySession("1", "Broken", 0, 0, 0, 200L),
+                StudySession("2", "Kotlin", 30, 10, 4, 100L)
+            )
+        )
+
+        viewModel = StudySessionViewModel(repository)
+
+        val lastConfig = viewModel.lastSessionConfig.first()
+        assertEquals("Kotlin", lastConfig?.subject)
+        assertEquals(30, lastConfig?.focusMinutes)
+        assertEquals(10, lastConfig?.breakMinutes)
+        assertEquals(4, lastConfig?.totalFocusSessions)
+    }
+
+    @Test
     fun `startSession triggers navigation callback with correct config`() = runTest {
         viewModel = StudySessionViewModel(repository)
         
@@ -153,10 +172,10 @@ class StudySessionViewModelTest {
     @Test
     fun `quickPresets correctly generated from history without duplicates`() = runTest {
         val sessions = listOf(
-            StudySession("1", "A", 25, 5, 3, 100L),
-            StudySession("2", "B", 25, 5, 3, 90L), // Duplicate config of 1
-            StudySession("3", "C", 50, 10, 1, 80L),
-            StudySession("4", "D", 25, 5, 1, 70L)
+            StudySession("1", "Algebra", 25, 5, 3, 100L),
+            StudySession("2", "Biology", 25, 5, 3, 90L), // Duplicate config of 1
+            StudySession("3", "Chemistry", 50, 10, 1, 80L),
+            StudySession("4", "Design", 25, 5, 1, 70L)
         )
         repository.setSessions(sessions)
         viewModel = StudySessionViewModel(repository)
@@ -176,11 +195,11 @@ class StudySessionViewModelTest {
     @Test
     fun `quickPresets limited to max 4 items`() = runTest {
         val sessions = listOf(
-            StudySession("1", "A", 10, 5, 1, 100L),
-            StudySession("2", "B", 20, 5, 1, 90L),
-            StudySession("3", "C", 30, 5, 1, 80L),
-            StudySession("4", "D", 40, 5, 1, 70L),
-            StudySession("5", "E", 50, 5, 1, 60L)
+            StudySession("1", "Math", 10, 5, 1, 100L),
+            StudySession("2", "Biology", 20, 5, 1, 90L),
+            StudySession("3", "Chemistry", 30, 5, 1, 80L),
+            StudySession("4", "Design", 40, 5, 1, 70L),
+            StudySession("5", "French", 50, 5, 1, 60L)
         )
         repository.setSessions(sessions)
         viewModel = StudySessionViewModel(repository)
@@ -199,6 +218,22 @@ class StudySessionViewModelTest {
     }
 
     @Test
+    fun `quickPresets filters out invalid persisted sessions`() = runTest {
+        repository.setSessions(
+            listOf(
+                StudySession("1", "Broken", 0, 0, 0, 200L),
+                StudySession("2", "Math", 25, 5, 3, 100L)
+            )
+        )
+        viewModel = StudySessionViewModel(repository)
+
+        val presets = viewModel.quickPresets.first()
+        assertEquals(1, presets.size)
+        assertEquals("Math", presets.single().subject)
+        assertTrue(presets.all { it.isValid })
+    }
+
+    @Test
     fun `startSession sets activeSessionConfig`() = runTest {
         viewModel = StudySessionViewModel(repository)
         val config = StudySessionConfig("Math", SessionMode.TIMER, 25, 5, 3)
@@ -206,6 +241,20 @@ class StudySessionViewModelTest {
         viewModel.startSession(config)
 
         assertEquals(config, viewModel.activeSessionConfig.first())
+    }
+
+    @Test
+    fun `startSession ignores invalid config`() = runTest {
+        viewModel = StudySessionViewModel(repository)
+        val invalidConfig = StudySessionConfig("Math", SessionMode.TIMER, 0, 0, 0)
+        var navigated = false
+
+        viewModel.startSession(invalidConfig) {
+            navigated = true
+        }
+
+        assertNull(viewModel.activeSessionConfig.first())
+        assertFalse(navigated)
     }
 
     @Test

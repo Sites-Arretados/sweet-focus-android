@@ -88,8 +88,13 @@ fun CreateSessionScreen(
             R.string.create_session_stopwatch_subtitle
         }
     )
-    val trimmedSubject = subject.trim()
-    val isSubjectValid = trimmedSubject.length >= 2
+    val startableConfig = StudySessionConfig.createOrNull(
+        subject = subject,
+        mode = mode,
+        focusMinutes = focusMinutes,
+        breakMinutes = breakMinutes,
+        totalFocusSessions = totalFocusSessions
+    )
 
     if (showDiscardDialog) {
         SweetFocusConfirmationDialog(
@@ -246,18 +251,9 @@ fun CreateSessionScreen(
                     PrimaryButton(
                         text = stringResource(R.string.btn_start_session),
                         onClick = {
-                            if (!isSubjectValid) return@PrimaryButton
-                            onStartSession(
-                                StudySessionConfig(
-                                    subject = trimmedSubject,
-                                    mode = mode,
-                                    focusMinutes = focusMinutes,
-                                    breakMinutes = breakMinutes,
-                                    totalFocusSessions = totalFocusSessions
-                                )
-                            )
+                            startableConfig?.let(onStartSession)
                         },
-                        enabled = isSubjectValid,
+                        enabled = startableConfig != null,
                         modifier = Modifier
                             .fillMaxWidth()
                             .testTag("start_focus_button")

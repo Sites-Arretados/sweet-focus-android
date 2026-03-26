@@ -111,6 +111,21 @@ class HomeScreenTest {
     }
 
     @Test
+    fun homeScreen_hidesLastSessionCard_whenHistoryContainsOnlyInvalidSession() {
+        val repository = FakeStudySessionRepository()
+        repository.setSessions(listOf(StudySession("1", "Broken", 0, 0, 0, 123456789L)))
+        val viewModel = StudySessionViewModel(repository)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(studyViewModel = viewModel)
+            }
+        }
+
+        composeTestRule.onNodeWithTag("start_last_session_card").assertDoesNotExist()
+    }
+
+    @Test
     fun homeScreen_showsQuickPresets_whenHistoryExists() {
         val repository = FakeStudySessionRepository()
         val sessions = listOf(
@@ -146,6 +161,28 @@ class HomeScreenTest {
         }
 
         composeTestRule.onNodeWithText(context.getString(R.string.quick_start_title)).assertDoesNotExist()
+    }
+
+    @Test
+    fun homeScreen_filtersInvalidQuickPresetHistory() {
+        val repository = FakeStudySessionRepository()
+        repository.setSessions(
+            listOf(
+                StudySession("1", "Broken", 0, 0, 0, 100L),
+                StudySession("2", "Kotlin", 25, 5, 3, 90L)
+            )
+        )
+        val viewModel = StudySessionViewModel(repository)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(studyViewModel = viewModel)
+            }
+        }
+
+        composeTestRule.onNodeWithTag("preset_chip_25_5_3").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("preset_chip_0_0_0").assertDoesNotExist()
+        composeTestRule.onNodeWithText("0 / 0").assertDoesNotExist()
     }
 
     @Test

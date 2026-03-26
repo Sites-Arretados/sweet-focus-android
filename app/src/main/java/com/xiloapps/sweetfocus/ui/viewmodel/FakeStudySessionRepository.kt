@@ -8,8 +8,10 @@ import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.logic.DailyStreakCalculator
 import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import java.time.LocalDate
@@ -19,12 +21,23 @@ class FakeStudySessionRepository(
 ) : StudySessionRepository(mockStudySessionDao(), mockDailyStreakDao(), todayProvider) {
     private val sessionsFlow = MutableStateFlow<List<StudySession>>(emptyList())
     private val streakFlow = MutableStateFlow(DailyStreak(currentStreak = 0, lastSessionDate = null))
+    private val activeSessionFlow = MutableStateFlow<StudySessionConfig?>(null)
 
     override fun getSessions(): Flow<List<StudySession>> = sessionsFlow
     
     override fun getLastSession(): Flow<StudySession?> = sessionsFlow.map { it.firstOrNull() }
 
     override fun getDailyStreak(): Flow<DailyStreak> = streakFlow
+
+    override fun observeActiveSession(): StateFlow<StudySessionConfig?> = activeSessionFlow
+
+    override fun setActiveSession(config: StudySessionConfig) {
+        activeSessionFlow.value = config.takeIf { it.isValid }
+    }
+
+    override fun clearActiveSession() {
+        activeSessionFlow.value = null
+    }
 
     override suspend fun saveSession(session: StudySession) {
         sessionsFlow.value = listOf(session) + sessionsFlow.value

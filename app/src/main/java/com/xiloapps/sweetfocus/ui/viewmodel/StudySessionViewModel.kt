@@ -32,16 +32,10 @@ class StudySessionViewModel(
             initialValue = emptyList()
         )
 
-    val lastSessionConfig: StateFlow<StudySessionConfig?> = repository.getLastSession()
-        .map { session ->
-            session?.let {
-                StudySessionConfig(
-                    subject = it.subject,
-                    mode = SessionMode.TIMER,
-                    focusMinutes = it.focusMinutes,
-                    breakMinutes = it.breakMinutes,
-                    totalFocusSessions = it.totalFocusSessions
-                )
+    val lastSessionConfig: StateFlow<StudySessionConfig?> = sessions
+        .map { sessionList ->
+            sessionList.firstNotNullOfOrNull { session ->
+                StudySessionConfig.fromStudySessionOrNull(session, SessionMode.TIMER)
             }
         }
         .stateIn(
@@ -53,17 +47,11 @@ class StudySessionViewModel(
     val quickPresets: StateFlow<List<StudySessionConfig>> = sessions
         .map { sessionList ->
             sessionList
+                .mapNotNull { session ->
+                    StudySessionConfig.fromStudySessionOrNull(session, SessionMode.TIMER)
+                }
                 .distinctBy { Triple(it.focusMinutes, it.breakMinutes, it.totalFocusSessions) }
                 .take(4)
-                .map {
-                    StudySessionConfig(
-                        subject = it.subject,
-                        mode = SessionMode.TIMER,
-                        focusMinutes = it.focusMinutes,
-                        breakMinutes = it.breakMinutes,
-                        totalFocusSessions = it.totalFocusSessions
-                    )
-                }
         }
         .stateIn(
             scope = viewModelScope,
@@ -90,6 +78,11 @@ class StudySessionViewModel(
      * Prepares to start a session with the given config.
      */
     fun startSession(config: StudySessionConfig, onNavigateToFocus: () -> Unit = {}) {
+        if (!config.isValid) {
+            repository.clearActiveSession()
+            return
+        }
+
         repository.setActiveSession(config)
         onNavigateToFocus()
     }

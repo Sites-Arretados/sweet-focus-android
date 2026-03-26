@@ -24,7 +24,7 @@ open class StudySessionRepository(
     open fun observeActiveSession(): StateFlow<StudySessionConfig?> = activeSessionConfig
 
     open fun setActiveSession(config: StudySessionConfig) {
-        activeSessionConfig.value = config
+        activeSessionConfig.value = config.takeIf { it.isValid }
     }
 
     open fun clearActiveSession() {

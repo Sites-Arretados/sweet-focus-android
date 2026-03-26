@@ -77,4 +77,25 @@ class FocusScreenTest {
 
         assertEquals(SweetFocusDestinations.CREATE_SESSION, navigatedRoute)
     }
+
+    @Test
+    fun focusScreen_showsIdleState_whenActiveSessionIsInvalid() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                FocusScreen(
+                    activeSession = StudySessionConfig(
+                        subject = "Math",
+                        mode = SessionMode.TIMER,
+                        focusMinutes = 0,
+                        breakMinutes = 0,
+                        totalFocusSessions = 0
+                    ),
+                    currentRoute = SweetFocusDestinations.FOCUS
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("focus_idle_title").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("timer_display_text").assertDoesNotExist()
+    }
 }

@@ -45,20 +45,22 @@ fun FocusScreen(
     onSessionFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
     onSessionStopped: () -> Unit = {}
 ) {
-    if (activeSession == null) {
+    val startableSession = activeSession?.takeIf { it.isValid }
+
+    if (startableSession == null) {
         FocusIdleScreen(
             currentRoute = currentRoute,
             onNavigate = onNavigate,
             onCreateSession = onCreateSession
         )
     } else {
-        key(activeSession) {
+        key(startableSession) {
             TimerScreen(
-                subject = activeSession.subject,
-                mode = activeSession.mode,
-                focusMinutes = activeSession.focusMinutes,
-                breakMinutes = activeSession.breakMinutes,
-                totalFocusSessions = activeSession.totalFocusSessions,
+                subject = startableSession.subject,
+                mode = startableSession.mode,
+                focusMinutes = startableSession.focusMinutes,
+                breakMinutes = startableSession.breakMinutes,
+                totalFocusSessions = startableSession.totalFocusSessions,
                 currentRoute = currentRoute ?: SweetFocusDestinations.FOCUS,
                 onNavigate = onNavigate,
                 onTimerFinished = onSessionFinished,
