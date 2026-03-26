@@ -1,7 +1,7 @@
 *.iml
 .gradle
 .gradle-project
-.gradle-user-home
+.gradle-user-home*
 .kotlin
 /local.properties
 /.idea/caches
