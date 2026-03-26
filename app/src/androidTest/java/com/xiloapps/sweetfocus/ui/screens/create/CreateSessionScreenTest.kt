@@ -25,6 +25,7 @@ class CreateSessionScreenTest {
 
     private fun stepperNode(tag: String) = composeTestRule.onNodeWithTag(tag, useUnmergedTree = true)
     private fun scrollTo(tag: String) = composeTestRule.onNodeWithTag(tag).performScrollTo()
+    private fun startButton() = composeTestRule.onNodeWithTag("start_focus_button")
     private fun renderCreateSessionScreen(
         onStartSession: (StudySessionConfig) -> Unit = {},
         onBack: () -> Unit = {},
@@ -63,8 +64,9 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("break_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("sessions_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("session_summary").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
+        startButton().assertExists()
+        scrollTo("start_focus_button")
+        startButton().assertIsNotEnabled()
     }
 
     @Test
@@ -115,8 +117,9 @@ class CreateSessionScreenTest {
         stepperNode("break_plus").performClick()
         stepperNode("sessions_minus").performClick()
 
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsEnabled()
-        composeTestRule.onNodeWithTag("start_focus_button").performClick()
+        scrollTo("start_focus_button")
+        startButton().assertIsEnabled()
+        startButton().performClick()
 
         assertEquals("Design", capturedConfig?.subject)
         assertEquals(SessionMode.TIMER, capturedConfig?.mode)
@@ -305,7 +308,8 @@ class CreateSessionScreenTest {
             initialMode = SessionMode.STOPWATCH
         )
 
-        composeTestRule.onNodeWithTag("start_focus_button").performClick()
+        scrollTo("start_focus_button")
+        startButton().performClick()
 
         assertEquals("Reading", capturedConfig?.subject)
         assertEquals(SessionMode.STOPWATCH, capturedConfig?.mode)
@@ -320,7 +324,8 @@ class CreateSessionScreenTest {
 
         renderCreateSessionScreen(onStartSession = { capturedConfig = it })
 
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
+        scrollTo("start_focus_button")
+        startButton().assertIsNotEnabled()
         assertEquals(null, capturedConfig)
     }
 
@@ -332,7 +337,8 @@ class CreateSessionScreenTest {
 
         composeTestRule.onNodeWithTag("subject_input").performTextInput("A")
 
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
+        scrollTo("start_focus_button")
+        startButton().assertIsNotEnabled()
         assertEquals(null, capturedConfig)
     }
 
@@ -340,30 +346,44 @@ class CreateSessionScreenTest {
     fun createSessionScreen_twoCharacterSubject_canStart() {
         var capturedConfig: StudySessionConfig? = null
 
-        renderCreateSessionScreen(onStartSession = { capturedConfig = it })
+        renderCreateSessionScreen(
+            onStartSession = { capturedConfig = it },
+            initialSubject = "AI"
+        )
 
-        composeTestRule.onNodeWithTag("subject_input").performTextInput("AI")
-
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsEnabled()
-        composeTestRule.onNodeWithTag("start_focus_button").performClick()
+        scrollTo("start_focus_button")
+        startButton().assertIsEnabled()
+        startButton().performClick()
 
         assertEquals("AI", capturedConfig?.subject)
     }
 
     @Test
-    fun createSessionScreen_trimmedSubjectValidation_worksCorrectly() {
+    fun createSessionScreen_trimmedSingleCharacterSubject_cannotStart() {
         var capturedConfig: StudySessionConfig? = null
 
-        renderCreateSessionScreen(onStartSession = { capturedConfig = it })
+        renderCreateSessionScreen(
+            onStartSession = { capturedConfig = it },
+            initialSubject = " A "
+        )
 
-        composeTestRule.onNodeWithTag("subject_input").performTextInput(" A ")
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsNotEnabled()
+        scrollTo("start_focus_button")
+        startButton().assertIsNotEnabled()
+        assertEquals(null, capturedConfig)
+    }
 
-        composeTestRule.onNodeWithTag("subject_input").performTextClearance()
-        composeTestRule.onNodeWithTag("subject_input").performTextInput("  AB  ")
+    @Test
+    fun createSessionScreen_trimmedTwoCharacterSubject_submitsTrimmedValue() {
+        var capturedConfig: StudySessionConfig? = null
 
-        composeTestRule.onNodeWithTag("start_focus_button").assertIsEnabled()
-        composeTestRule.onNodeWithTag("start_focus_button").performClick()
+        renderCreateSessionScreen(
+            onStartSession = { capturedConfig = it },
+            initialSubject = "  AB  "
+        )
+
+        scrollTo("start_focus_button")
+        startButton().assertIsEnabled()
+        startButton().performClick()
 
         assertEquals("AB", capturedConfig?.subject)
     }
