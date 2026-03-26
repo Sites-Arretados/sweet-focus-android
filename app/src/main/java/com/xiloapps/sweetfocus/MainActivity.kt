@@ -16,10 +16,16 @@ import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
 class MainActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
-        installSplashScreen()
+        if (savedInstanceState == null) {
+            installSplashScreen()
+        } else {
+            setTheme(R.style.Theme_SweetFocus)
+        }
+
         super.onCreate(savedInstanceState)
-        
+
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        window.setBackgroundDrawableResource(R.color.very_light_lavender)
 
         val database = SweetFocusDatabase.getDatabase(this)
         val repository = StudySessionRepository(

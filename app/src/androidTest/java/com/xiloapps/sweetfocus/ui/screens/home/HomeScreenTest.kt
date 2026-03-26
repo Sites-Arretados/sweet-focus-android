@@ -30,7 +30,7 @@ class HomeScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText(context.getString(R.string.hi_name, "Luan 🌸")).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.hi_name, "Willi 🌸")).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.ready_to_focus)).assertIsDisplayed()
     }
 

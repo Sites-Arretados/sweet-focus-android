@@ -9,6 +9,7 @@
 
     <!-- Post-launch theme for the SplashScreen API. -->
     <style name="Theme.SweetFocus.Splash" parent="Theme.SplashScreen">
+        <item name="android:windowBackground">@color/very_light_lavender</item>
         <item name="windowSplashScreenBackground">@color/very_light_lavender</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
         <item name="postSplashScreenTheme">@style/Theme.SweetFocus</item>
