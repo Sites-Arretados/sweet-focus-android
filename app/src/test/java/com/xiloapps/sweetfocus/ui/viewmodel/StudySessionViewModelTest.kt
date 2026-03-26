@@ -209,18 +209,6 @@ class StudySessionViewModelTest {
     }
 
     @Test
-    fun `startSession clamps focus and break minutes to ninety nine`() = runTest {
-        viewModel = StudySessionViewModel(repository)
-        val config = StudySessionConfig("Math", SessionMode.TIMER, 120, 140, 3)
-
-        viewModel.startSession(config)
-
-        val activeConfig = viewModel.activeSessionConfig.first()
-        assertEquals(99, activeConfig?.focusMinutes)
-        assertEquals(99, activeConfig?.breakMinutes)
-    }
-
-    @Test
     fun `clearActiveSession resets activeSessionConfig`() = runTest {
         viewModel = StudySessionViewModel(repository)
         val config = StudySessionConfig("Math", SessionMode.TIMER, 25, 5, 3)

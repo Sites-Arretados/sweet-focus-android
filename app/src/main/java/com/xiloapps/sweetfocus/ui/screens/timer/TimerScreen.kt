@@ -39,6 +39,7 @@ fun TimerScreen(
     focusMinutes: Int = 25,
     breakMinutes: Int = 5,
     totalFocusSessions: Int = 1,
+    secondsPerMinute: Int = 60,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
     onTimerFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
@@ -48,8 +49,9 @@ fun TimerScreen(
     var currentPhase by remember { mutableStateOf(TimerPhase.FOCUS) }
     var currentSession by remember { mutableIntStateOf(1) }
 
-    val focusSeconds = focusMinutes * 60
-    val breakSeconds = breakMinutes * 60
+    val safeSecondsPerMinute = secondsPerMinute.coerceAtLeast(1)
+    val focusSeconds = focusMinutes * safeSecondsPerMinute
+    val breakSeconds = breakMinutes * safeSecondsPerMinute
 
     var remainingSeconds by remember {
         mutableIntStateOf(if (currentPhase == TimerPhase.FOCUS) focusSeconds else breakSeconds)
