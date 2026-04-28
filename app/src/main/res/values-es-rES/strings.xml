@@ -24,6 +24,7 @@
 
     <!-- Home -->
     <string name="hi_name">Hola, %1$s</string>
+    <string name="hi_there">Hola</string>
     <string name="ready_to_focus">¿Listo para enfocarte hoy?</string>
     <string name="quick_start_title">Inicio rápido</string>
     <string name="last_session_title">Última sesión</string>
@@ -110,6 +111,36 @@
     <string name="premium_card_subtitle">Eliminar anuncios y desbloquear temas</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_subtitle">Elige tu idioma preferido</string>
+    <string name="settings_account_guest_title">Usando Sweet Focus como invitado</string>
+    <string name="settings_account_guest_subtitle">Sigue en local por ahora y conecta una cuenta mÃ¡s adelante para funciones en la nube.</string>
+    <string name="settings_account_guest_local_only">Tus datos estÃ¡n guardados localmente en este dispositivo.</string>
+    <string name="settings_account_connect_cta">Conectar cuenta</string>
+    <string name="account_required_dialog_title">El inicio de sesiÃ³n harÃ¡ falta para las funciones en la nube</string>
+    <string name="account_required_dialog_message">La sincronizaciÃ³n, las copias de seguridad y el acceso entre dispositivos usarÃ¡n Google Sign-In cuando esta funciÃ³n estÃ© disponible.</string>
+    <string name="account_required_dialog_primary_cta">Google Sign-In</string>
+    <string name="account_required_dialog_not_now">Ahora no</string>
+    <string name="language_english_short">InglÃ©s</string>
+    <string name="language_portuguese_short">PortuguÃ©s</string>
+    <string name="language_spanish_short">EspaÃ±ol</string>
+
+    <!-- Onboarding -->
+    <string name="onboarding_name_title">Te damos la bienvenida a Sweet Focus</string>
+    <string name="onboarding_name_subtitle">Vamos a hacer que tu primera sesión se sienta más personal.</string>
+    <string name="onboarding_name_prompt">¿Cómo quieres que te llamemos?</string>
+    <string name="onboarding_name_placeholder">Tu nombre o apodo</string>
+    <string name="onboarding_name_helper">Podrás cambiarlo más adelante cuando quieras.</string>
+    <string name="onboarding_name_continue">Continuar</string>
+    <string name="onboarding_intro_title">Encantados de conocerte, %1$s</string>
+    <string name="onboarding_intro_subtitle">Sweet Focus está pensado para ayudarte a entrar en flow rápido, mantener la constancia y ver tu progreso con el tiempo.</string>
+    <string name="onboarding_intro_finish">Empezar a usar Sweet Focus</string>
+    <string name="onboarding_value_focus_title">Sesiones de enfoque</string>
+    <string name="onboarding_value_focus_body">Prepara una sesión de estudio en segundos y entra directo en trabajo profundo.</string>
+    <string name="onboarding_value_timer_title">Temporizador o cronómetro</string>
+    <string name="onboarding_value_timer_body">Elige bloques estructurados de enfoque o registra el tiempo con más libertad.</string>
+    <string name="onboarding_value_streak_title">Constancia que se mantiene</string>
+    <string name="onboarding_value_streak_body">Mantén tu ritmo con rachas que premian volver cada día.</string>
+    <string name="onboarding_value_progress_title">Progreso que se nota</string>
+    <string name="onboarding_value_progress_body">Mira cómo crecen tus sesiones, tu tiempo invertido y tu impulso.</string>
 
     <!-- Snackbars -->
     <string name="snackbar_session_saved">Sesión guardada con éxito</string>

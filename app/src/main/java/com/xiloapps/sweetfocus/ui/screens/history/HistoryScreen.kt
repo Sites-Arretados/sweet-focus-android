@@ -4,14 +4,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.AutoStories
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -26,8 +24,6 @@ import com.xiloapps.sweetfocus.ui.components.EmptyState
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
-import java.text.DateFormat
-import java.util.*
 
 @Composable
 fun HistoryScreen(
@@ -95,56 +91,13 @@ fun HistoryScreen(
                         contentPadding = PaddingValues(bottom = 24.dp)
                     ) {
                         items(reversedSessions) { session ->
-                            HistoryItem(session)
+                            HistorySessionCard(session)
                         }
                     }
                 }
             }
         }
     }
-}
-
-@Composable
-private fun HistoryItem(session: StudySession) {
-    Card(
-        shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color.White),
-        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-    ) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(20.dp),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(
-                    text = session.subject,
-                    fontSize = 16.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color(0xFF5B2D8E)
-                )
-                Text(
-                    text = formatDate(session.completedAt),
-                    fontSize = 12.sp,
-                    color = Color(0xFFB8A5CC)
-                )
-            }
-            
-            Text(
-                text = stringResource(R.string.duration_minutes_short, session.focusMinutes),
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = Color(0xFF7A4DA3)
-            )
-        }
-    }
-}
-
-private fun formatDate(timestamp: Long): String {
-    val df = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT, Locale.getDefault())
-    return df.format(Date(timestamp))
 }
 
 @Preview(showBackground = true)

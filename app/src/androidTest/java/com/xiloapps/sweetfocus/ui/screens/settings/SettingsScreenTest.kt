@@ -4,6 +4,7 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.AccountState
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -16,18 +17,24 @@ class SettingsScreenTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun settingsScreen_rendersExpectedContent() {
+    fun settingsScreen_rendersGuestAccountSectionAndSettingsContent() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                SettingsScreen()
+                SettingsScreen(accountState = AccountState.GUEST)
             }
         }
 
         val settingsContent = composeTestRule.onNodeWithTag("settings_content")
 
         composeTestRule.onNodeWithTag("settings_screen_title").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Luan Menezes").assertIsDisplayed()
-        composeTestRule.onNodeWithText("luan@sweetfocus.app").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("guest_account_card").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_account_guest_title))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.settings_account_guest_subtitle))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("guest_account_local_only").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("guest_account_connect_button").assertIsDisplayed()
+
         settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_notifications_title)))
         composeTestRule.onNodeWithText(context.getString(R.string.settings_notifications_title)).assertIsDisplayed()
         settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_theme_title)))
@@ -41,10 +48,34 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun settingsScreen_accountPromptCanBeShownAndDismissed() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                SettingsScreen(accountState = AccountState.GUEST)
+            }
+        }
+
+        composeTestRule.onNodeWithTag("guest_account_connect_button").performClick()
+
+        composeTestRule.onNodeWithTag("account_required_dialog").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.account_required_dialog_title))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.account_required_dialog_message))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("account_required_primary_action").assertIsNotEnabled()
+        composeTestRule.onNodeWithText(context.getString(R.string.account_required_dialog_not_now))
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithTag("account_required_not_now").performClick()
+
+        composeTestRule.onNodeWithTag("account_required_dialog").assertDoesNotExist()
+    }
+
+    @Test
     fun settingsScreen_toggleNotifications_updatesState() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                SettingsScreen()
+                SettingsScreen(accountState = AccountState.GUEST)
             }
         }
 
@@ -58,20 +89,10 @@ class SettingsScreenTest {
     fun settingsScreen_changeTheme_updatesState() {
         composeTestRule.setContent {
             SweetFocusTheme {
-                SettingsScreen()
+                SettingsScreen(accountState = AccountState.GUEST)
             }
         }
 
-        // Initially Light is selected (White background in our custom SegmentedControl)
-        // We can't easily assert background color in Compose UI tests without custom semantics,
-        // but we can check if the node exists and is clickable.
-        
-        val lightOption = composeTestRule.onNodeWithTag("theme_option_Light")
-        val darkOption = composeTestRule.onNodeWithTag("theme_option_Dark")
-
-        darkOption.performClick()
-        
-        // No crash and interaction happened.
-        // In a real app we might assert on a ViewModel state if passed.
+        composeTestRule.onNodeWithTag("theme_option_Dark").performClick()
     }
 }

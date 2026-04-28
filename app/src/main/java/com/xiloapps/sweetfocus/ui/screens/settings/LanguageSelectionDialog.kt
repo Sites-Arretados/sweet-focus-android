@@ -130,9 +130,9 @@ internal fun LanguageSelectionDialog(
                         onClick = { onLanguageSelected("es") }
                     )
                 }
-                
+
                 Spacer(modifier = Modifier.height(8.dp))
-                
+
                 TextButton(onClick = onDismiss) {
                     Text(
                         text = stringResource(R.string.btn_cancel),

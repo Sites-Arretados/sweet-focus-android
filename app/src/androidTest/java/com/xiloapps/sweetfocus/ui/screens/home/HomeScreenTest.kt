@@ -6,14 +6,14 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.StudySession
-import org.junit.Assert.assertTrue
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import com.xiloapps.sweetfocus.ui.viewmodel.FakeStudySessionRepository
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
+import java.time.LocalDate
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-import java.time.LocalDate
 
 class HomeScreenTest {
 
@@ -23,14 +23,26 @@ class HomeScreenTest {
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
 
     @Test
-    fun homeScreen_displaysGreeting() {
+    fun homeScreen_displaysFallbackGreeting_whenNameIsMissing() {
         composeTestRule.setContent {
             SweetFocusTheme {
                 HomeScreen()
             }
         }
 
-        composeTestRule.onNodeWithText(context.getString(R.string.hi_name, "Willi 🌸")).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.hi_there)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.ready_to_focus)).assertIsDisplayed()
+    }
+
+    @Test
+    fun homeScreen_displaysPersonalizedGreeting_whenNameExists() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(greetingName = "Willi")
+            }
+        }
+
+        composeTestRule.onNodeWithText(context.getString(R.string.hi_name, "Willi")).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.ready_to_focus)).assertIsDisplayed()
     }
 
@@ -81,7 +93,7 @@ class HomeScreenTest {
         val repository = FakeStudySessionRepository()
         val lastSession = StudySession("1", "Kotlin", 30, 10, 4, 123456789L)
         repository.setSessions(listOf(lastSession))
-        
+
         val viewModel = StudySessionViewModel(repository)
 
         composeTestRule.setContent {
@@ -144,7 +156,7 @@ class HomeScreenTest {
         composeTestRule.onNodeWithText(context.getString(R.string.quick_start_title)).assertIsDisplayed()
         composeTestRule.onNodeWithTag("preset_chip_25_5_3").assertIsDisplayed()
         composeTestRule.onNodeWithTag("preset_chip_50_10_1").assertIsDisplayed()
-        
+
         composeTestRule.onNodeWithText("25 / 5").assertIsDisplayed()
         composeTestRule.onNodeWithText("×3").assertIsDisplayed()
     }
@@ -190,7 +202,7 @@ class HomeScreenTest {
         val repository = FakeStudySessionRepository()
         val session = StudySession("1", "Kotlin", 25, 5, 3, 100L)
         repository.setSessions(listOf(session))
-        
+
         var navRoute: String? = null
         val viewModel = StudySessionViewModel(repository)
 

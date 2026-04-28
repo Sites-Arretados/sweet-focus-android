@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -55,7 +54,7 @@ fun TodayProgressSection(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                StatItem(
+                TodayProgressStatItem(
                     value = sessions.toString(),
                     label = stringResource(R.string.sessions_label),
                     icon = Icons.Rounded.EventAvailable,
@@ -65,7 +64,7 @@ fun TodayProgressSection(
 
                 VerticalStatDivider()
 
-                StatItem(
+                TodayProgressStatItem(
                     value = stringResource(R.string.duration_minutes_short, focusMinutes),
                     label = stringResource(R.string.total_focus_label),
                     icon = Icons.Rounded.QueryStats,
@@ -75,7 +74,7 @@ fun TodayProgressSection(
 
                 VerticalStatDivider()
 
-                StatItem(
+                TodayProgressStatItem(
                     value = streak.toString(),
                     label = stringResource(R.string.streak_label),
                     icon = Icons.Rounded.LocalFireDepartment,
@@ -98,50 +97,4 @@ private fun VerticalStatDivider() {
             .height(40.dp)
             .background(VeryLightLavender)
     )
-}
-
-@Composable
-fun StatItem(
-    value: String,
-    label: String,
-    icon: ImageVector,
-    iconBackground: Color,
-    iconTint: Color = SoftPurple,
-    modifier: Modifier = Modifier
-) {
-    Column(
-        modifier = modifier,
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(6.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(36.dp)
-                .background(iconBackground, RoundedCornerShape(12.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-                tint = iconTint
-            )
-        }
-        Text(
-            text = value,
-            style = MaterialTheme.typography.headlineSmall.copy(
-                fontWeight = FontWeight.Bold,
-                color = SoftPurple,
-                fontSize = 22.sp
-            )
-        )
-        Text(
-            text = label,
-            style = MaterialTheme.typography.labelSmall.copy(
-                color = TextSecondary,
-                fontSize = 11.sp,
-                fontWeight = FontWeight.Medium
-            )
-        )
-    }
 }

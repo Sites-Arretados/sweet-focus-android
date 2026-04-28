@@ -2,11 +2,23 @@ package com.xiloapps.sweetfocus.ui.screens.settings
 
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -17,22 +29,41 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.AccountState
+import com.xiloapps.sweetfocus.ui.components.AccountRequiredDialog
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
-import com.xiloapps.sweetfocus.ui.theme.*
+import com.xiloapps.sweetfocus.ui.theme.DeepPurple
+import com.xiloapps.sweetfocus.ui.theme.Lilac
+import com.xiloapps.sweetfocus.ui.theme.SoftPink
+import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
 @Composable
 fun SettingsScreen(
+    accountState: AccountState = AccountState.GUEST,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {}
 ) {
     var notificationsEnabled by remember { mutableStateOf(true) }
     var selectedTheme by remember { mutableStateOf("Light") }
-    
+    var showAccountPrompt by remember { mutableStateOf(false) }
+
     val currentLocale = AppCompatDelegate.getApplicationLocales().get(0)?.language ?: "en"
     val selectedLanguage = when (currentLocale) {
-        "pt" -> "Português"
-        "es" -> "Español"
-        else -> "English"
+        "pt" -> stringResource(R.string.language_portuguese_short)
+        "es" -> stringResource(R.string.language_spanish_short)
+        else -> stringResource(R.string.language_english_short)
+    }
+
+    if (showAccountPrompt) {
+        AccountRequiredDialog(
+            title = stringResource(R.string.account_required_dialog_title),
+            message = stringResource(R.string.account_required_dialog_message),
+            primaryActionLabel = stringResource(R.string.account_required_dialog_primary_cta),
+            secondaryActionLabel = stringResource(R.string.account_required_dialog_not_now),
+            onDismiss = { showAccountPrompt = false },
+            onPrimaryActionClick = { showAccountPrompt = false },
+            primaryActionEnabled = false
+        )
     }
 
     Box(
@@ -40,7 +71,6 @@ fun SettingsScreen(
             .fillMaxSize()
             .background(Color(0xFFFEFBFF))
     ) {
-        // Background Gradients
         Box(
             modifier = Modifier
                 .fillMaxSize()
@@ -102,11 +132,11 @@ fun SettingsScreen(
                         .testTag("settings_screen_title")
                 )
 
-                ProfileCard(
-                    name = "Luan Menezes",
-                    email = "luan@sweetfocus.app",
-                    onEditClick = {}
-                )
+                if (accountState == AccountState.GUEST) {
+                    GuestAccountCard(
+                        onConnectAccountClick = { showAccountPrompt = true }
+                    )
+                }
 
                 SettingsList(
                     notificationsEnabled = notificationsEnabled,

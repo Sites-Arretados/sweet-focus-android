@@ -5,20 +5,26 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.res.stringResource
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.theme.Nunito
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 import com.xiloapps.sweetfocus.ui.theme.TextSecondary
 
 @Composable
-fun GreetingSection(name: String) {
+fun GreetingSection(name: String?) {
+    val greetingText = if (name.isNullOrBlank()) {
+        stringResource(R.string.hi_there)
+    } else {
+        stringResource(R.string.hi_name, name)
+    }
+
     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(
-            text = stringResource(R.string.hi_name, name),
+            text = greetingText,
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontFamily = Nunito,
                 fontWeight = FontWeight.Bold,

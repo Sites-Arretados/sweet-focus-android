@@ -6,8 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Scaffold
@@ -35,6 +35,7 @@ fun HomeScreen(
     studyViewModel: StudySessionViewModel? = null,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
+    greetingName: String? = null,
     onStartSession: (StudySessionConfig) -> Unit = {}
 ) {
     val lastSessionConfig by studyViewModel?.lastSessionConfig?.collectAsState()
@@ -77,7 +78,7 @@ fun HomeScreen(
                     .padding(horizontal = 24.dp, vertical = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(24.dp)
             ) {
-                GreetingSection(name = "Willi 🌸")
+                GreetingSection(name = greetingName)
 
                 if (quickPresets.isNotEmpty()) {
                     QuickPresetsSection(
