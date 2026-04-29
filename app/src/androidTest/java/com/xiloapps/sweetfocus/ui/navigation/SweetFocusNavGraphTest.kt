@@ -2,7 +2,7 @@ package com.xiloapps.sweetfocus.ui.navigation
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.test.espresso.Espresso.pressBack
+import androidx.test.espresso.Espresso.pressBackUnconditionally
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.local.preferences.AccountPreferences
@@ -55,7 +55,7 @@ class SweetFocusNavGraphTest {
         composeTestRule.onNodeWithText("Math").assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertDoesNotExist()
 
-        pressBack()
+        pressBackUnconditionally()
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertDoesNotExist()

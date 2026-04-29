@@ -253,6 +253,9 @@
     <string name="cloud_backup_error_sign_in_required">Inicia sesión para continuar con la copia de seguridad</string>
     <string name="cloud_backup_error_sync_failed">No se pudo completar la copia de seguridad</string>
     <string name="cloud_backup_error_restore_failed">No se pudo completar la restauración</string>
+    <string name="auth_sign_in_failed">Error al iniciar sesión</string>
+    <string name="auth_sign_in_not_configured">El inicio de sesión no está configurado para esta compilación</string>
+    <string name="auth_sign_in_unexpected_credential">Credencial de inicio de sesión inesperada</string>
     <string name="cloud_backup_error_reassurance">Tu progreso local sigue a salvo. Vuelve a intentarlo cuando estés listo.</string>
     <string name="cloud_backup_guest_title">Haz copia de seguridad de tu progreso</string>
     <string name="cloud_backup_guest_message">Inicia sesión con Google para mantener tus datos de Sweet Focus seguros y fáciles de restaurar.</string>

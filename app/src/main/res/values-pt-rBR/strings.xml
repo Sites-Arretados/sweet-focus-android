@@ -197,6 +197,9 @@
     <string name="cloud_backup_error_sign_in_required">Entre para continuar o backup</string>
     <string name="cloud_backup_error_sync_failed">Não foi possível concluir o backup</string>
     <string name="cloud_backup_error_restore_failed">Não foi possível concluir a restauração</string>
+    <string name="auth_sign_in_failed">Falha ao entrar</string>
+    <string name="auth_sign_in_not_configured">A entrada não está configurada para esta versão</string>
+    <string name="auth_sign_in_unexpected_credential">Credencial de entrada inesperada</string>
     <string name="cloud_backup_error_reassurance">Seu progresso local continua seguro. Tente novamente quando estiver pronto.</string>
     <string name="cloud_backup_guest_title">Faça backup do seu progresso</string>
     <string name="cloud_backup_guest_message">Entre com o Google para manter seus dados do Sweet Focus seguros e fáceis de restaurar.</string>

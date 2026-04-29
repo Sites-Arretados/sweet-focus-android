@@ -5,6 +5,8 @@ import androidx.credentials.CredentialManager
 import androidx.credentials.GetCredentialRequest
 import androidx.credentials.GetCredentialResponse
 import androidx.credentials.exceptions.GetCredentialCancellationException
+import com.xiloapps.sweetfocus.BuildConfig
+import com.xiloapps.sweetfocus.R
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
 import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
@@ -42,9 +44,17 @@ class AuthCoordinator(
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         val credentialManager = CredentialManager.create(context)
-
-        // TODO: Replace with real Server Client ID from Google Cloud Console
-        val serverClientId = "YOUR_SERVER_CLIENT_ID.apps.googleusercontent.com"
+        val serverClientId = BuildConfig.GOOGLE_SERVER_CLIENT_ID
+        if (serverClientId.isBlank()) {
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    errorMessage = context.getString(R.string.auth_sign_in_not_configured)
+                )
+            }
+            analytics.trackSignInFailed()
+            return
+        }
 
         val googleIdOption = GetGoogleIdOption.Builder()
             .setFilterByAuthorizedAccounts(false)
@@ -58,21 +68,21 @@ class AuthCoordinator(
 
         try {
             val result = credentialManager.getCredential(context, request)
-            handleSignInSuccess(result)
+            handleSignInSuccess(context, result)
         } catch (e: GetCredentialCancellationException) {
             _uiState.update { it.copy(isLoading = false) }
         } catch (e: Exception) {
             _uiState.update { 
                 it.copy(
                     isLoading = false, 
-                    errorMessage = e.localizedMessage ?: "Sign-in failed"
+                    errorMessage = e.localizedMessage ?: context.getString(R.string.auth_sign_in_failed)
                 ) 
             }
             analytics.trackSignInFailed()
         }
     }
 
-    private fun handleSignInSuccess(result: GetCredentialResponse) {
+    private fun handleSignInSuccess(context: Context, result: GetCredentialResponse) {
         val credential = result.credential
         
         if (credential.type == GoogleIdTokenCredential.TYPE_GOOGLE_ID_TOKEN_CREDENTIAL) {
@@ -86,7 +96,12 @@ class AuthCoordinator(
             _uiState.update { it.copy(userProfile = profile, isLoading = false) }
             analytics.trackSignInSuccess()
         } else {
-            _uiState.update { it.copy(isLoading = false, errorMessage = "Unexpected credential type") }
+            _uiState.update {
+                it.copy(
+                    isLoading = false,
+                    errorMessage = context.getString(R.string.auth_sign_in_unexpected_credential)
+                )
+            }
             analytics.trackSignInFailed()
         }
     }

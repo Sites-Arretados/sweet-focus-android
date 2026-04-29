@@ -258,6 +258,9 @@
     <string name="cloud_backup_error_sign_in_required">Sign in to continue backup</string>
     <string name="cloud_backup_error_sync_failed">Backup could not finish</string>
     <string name="cloud_backup_error_restore_failed">Restore could not finish</string>
+    <string name="auth_sign_in_failed">Sign-in failed</string>
+    <string name="auth_sign_in_not_configured">Sign-in is not configured for this build</string>
+    <string name="auth_sign_in_unexpected_credential">Unexpected sign-in credential</string>
     <string name="cloud_backup_error_reassurance">Your local progress stays safe. Try again when you are ready.</string>
     <string name="cloud_backup_guest_title">Back up your progress</string>
     <string name="cloud_backup_guest_message">Sign in with Google to keep your Sweet Focus data safe and easy to restore.</string>
