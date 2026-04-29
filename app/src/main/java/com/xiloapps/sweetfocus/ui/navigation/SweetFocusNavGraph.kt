@@ -212,12 +212,21 @@ fun SweetFocusNavGraph(
     }
 
     val onNavigate: (String) -> Unit = { route ->
-        navController.navigate(route) {
-            popUpTo(HOME) {
-                saveState = true
+        if (route == HOME) {
+            if (!navController.popBackStack(HOME, false)) {
+                navController.navigate(HOME) {
+                    launchSingleTop = true
+                    restoreState = true
+                }
             }
-            launchSingleTop = true
-            restoreState = true
+        } else {
+            navController.navigate(route) {
+                popUpTo(HOME) {
+                    saveState = true
+                }
+                launchSingleTop = true
+                restoreState = true
+            }
         }
     }
     val navigateToFocusFromCreate: () -> Unit = {
@@ -274,6 +283,7 @@ fun SweetFocusNavGraph(
             composable(HOME) {
                 HomeScreen(
                     studyViewModel = studyViewModel,
+                    premiumController = premiumCoordinator,
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
                     greetingName = onboardingPreferences.getDisplayName(),

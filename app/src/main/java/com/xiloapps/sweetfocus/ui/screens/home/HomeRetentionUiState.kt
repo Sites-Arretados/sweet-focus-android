@@ -12,6 +12,7 @@ enum class HomeStreakState {
 data class HomeRetentionUiState(
     val todaySessions: Int = 0,
     val todayFocusMinutes: Int = 0,
+    val totalSessions: Int = 0,
     val currentStreak: Int = 0,
     val streakState: HomeStreakState = HomeStreakState.ZERO,
     val weeklyProgress: WeeklyProgressSummary = WeeklyProgressSummary.Empty,

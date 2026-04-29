@@ -16,7 +16,11 @@ interface PremiumBillingGateway {
     suspend fun connect(): PremiumBillingResult<Unit>
     suspend fun loadProduct(productId: String = DEFAULT_PREMIUM_PRODUCT_ID): PremiumBillingResult<PremiumProductInfo>
     suspend fun queryPurchases(): PremiumBillingResult<List<PremiumPurchaseRecord>>
-    suspend fun launchPurchase(activity: Activity, product: PremiumProductInfo): PremiumBillingResult<Unit>
+    suspend fun launchPurchase(
+        activity: Activity,
+        product: PremiumProductInfo,
+        selectedOfferToken: String? = null
+    ): PremiumBillingResult<Unit>
     suspend fun acknowledgePurchase(purchaseToken: String): PremiumBillingResult<Unit>
     suspend fun restorePurchases(): PremiumBillingResult<List<PremiumPurchaseRecord>>
     fun manageSubscriptionIntent(context: Context, productId: String? = null): Intent
@@ -26,4 +30,3 @@ interface PremiumBillingGateway {
         const val DEFAULT_PREMIUM_PRODUCT_ID = "sweet_focus_premium"
     }
 }
-

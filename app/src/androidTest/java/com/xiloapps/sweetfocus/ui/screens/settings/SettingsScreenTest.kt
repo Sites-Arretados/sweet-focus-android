@@ -16,6 +16,7 @@ import com.xiloapps.sweetfocus.data.backup.CloudBackupUiState
 import com.xiloapps.sweetfocus.data.premium.PremiumEntitlementStatus
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallState
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallTrigger
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionUiState
 import com.xiloapps.sweetfocus.data.sessionimmersion.AmbientSoundPreset
@@ -174,10 +175,14 @@ class SettingsScreenTest {
             refreshCount += 1
         }
 
-        override fun requestUpgrade(entryPoint: PremiumPaywallEntryPoint, feature: com.xiloapps.sweetfocus.data.premium.PremiumFeature?) {
+        override fun requestUpgrade(
+            entryPoint: PremiumPaywallEntryPoint,
+            feature: com.xiloapps.sweetfocus.data.premium.PremiumFeature?,
+            trigger: PremiumPaywallTrigger
+        ) {
             lastRequestedEntryPoint = entryPoint
             stateFlow.value = stateFlow.value.copy(
-                paywall = PremiumPaywallState(entryPoint = entryPoint, feature = feature)
+                paywall = PremiumPaywallState(entryPoint = entryPoint, feature = feature, trigger = trigger)
             )
         }
 
@@ -190,7 +195,7 @@ class SettingsScreenTest {
             stateFlow.value = stateFlow.value.copy(errorType = null)
         }
 
-        override suspend fun upgrade(activity: Activity) {
+        override suspend fun upgrade(activity: Activity, selectedOfferToken: String?) {
             upgradeCount += 1
             stateFlow.value = stateFlow.value.copy(
                 status = PremiumEntitlementStatus.ACTIVE,

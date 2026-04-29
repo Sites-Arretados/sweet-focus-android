@@ -16,6 +16,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -24,6 +25,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.data.premium.PremiumConversionPromptPolicy
+import com.xiloapps.sweetfocus.data.premium.PremiumEntitlementStatus
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
+import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
+import com.xiloapps.sweetfocus.data.premium.SharedPreferencesPremiumConversionPromptStore
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
@@ -33,6 +39,7 @@ import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 @Composable
 fun HomeScreen(
     studyViewModel: StudySessionViewModel? = null,
+    premiumController: PremiumSubscriptionController? = null,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
     greetingName: String? = null,
@@ -44,6 +51,24 @@ fun HomeScreen(
         ?: remember { mutableStateOf(emptyList()) }
     val homeRetentionState by studyViewModel?.homeRetentionState?.collectAsState()
         ?: remember { mutableStateOf(HomeRetentionUiState()) }
+    val premiumUiState by premiumController?.uiState?.collectAsState()
+        ?: remember { mutableStateOf(null) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val premiumPromptStore = remember(context) { SharedPreferencesPremiumConversionPromptStore(context) }
+    var premiumPromptState by remember { mutableStateOf(premiumPromptStore.getState()) }
+    val premiumPromptDecision = remember(
+        homeRetentionState.totalSessions,
+        homeRetentionState.currentStreak,
+        premiumUiState?.status,
+        premiumPromptState
+    ) {
+        PremiumConversionPromptPolicy.shouldShowHomePrompt(
+            totalSessions = homeRetentionState.totalSessions,
+            currentStreak = homeRetentionState.currentStreak,
+            premiumStatus = premiumUiState?.status ?: PremiumEntitlementStatus.FREE,
+            promptState = premiumPromptState
+        )
+    }
 
     Box(
         modifier = Modifier
@@ -109,6 +134,23 @@ fun HomeScreen(
                     streakState = homeRetentionState.streakState
                 )
                 WeeklyProgressSection(summary = homeRetentionState.weeklyProgress)
+                if (premiumPromptDecision != null) {
+                    PremiumMomentumPromptCard(
+                        decision = premiumPromptDecision,
+                        onViewPremiumClick = {
+                            premiumPromptStore.markHomePromptShown()
+                            premiumPromptState = premiumPromptStore.getState()
+                            premiumController?.requestUpgrade(
+                                PremiumPaywallEntryPoint.HOME_PROMPT,
+                                trigger = premiumPromptDecision.trigger
+                            )
+                        },
+                        onDismissClick = {
+                            premiumPromptStore.markHomePromptShown()
+                            premiumPromptState = premiumPromptStore.getState()
+                        }
+                    )
+                }
                 GentleDailyNudgeCard(nudgeType = homeRetentionState.nudgeType)
 
                 Spacer(modifier = Modifier.height(24.dp))

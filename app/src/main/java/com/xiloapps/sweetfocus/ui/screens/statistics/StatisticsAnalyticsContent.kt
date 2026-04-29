@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.premium.PremiumFeature
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallTrigger
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
 import com.xiloapps.sweetfocus.domain.logic.AdvancedAnalyticsSummary
 import com.xiloapps.sweetfocus.domain.logic.AnalyticsBucket
@@ -191,8 +192,9 @@ private fun FreePreviewCard(
                 text = stringResource(R.string.analytics_upgrade_cta),
                 onClick = {
                     premiumController.requestUpgrade(
-                        PremiumPaywallEntryPoint.FEATURE_PROMPT,
-                        PremiumFeature.ADVANCED_ANALYTICS
+                        entryPoint = PremiumPaywallEntryPoint.STATISTICS_PREVIEW,
+                        feature = PremiumFeature.ADVANCED_ANALYTICS,
+                        trigger = PremiumPaywallTrigger.VALUE
                     )
                 },
                 modifier = Modifier.fillMaxWidth()

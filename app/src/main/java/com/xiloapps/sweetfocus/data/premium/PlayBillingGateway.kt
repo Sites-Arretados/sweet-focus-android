@@ -81,14 +81,20 @@ class PlayBillingGateway(
         return client.queryPurchasesAwait()
     }
 
-    override suspend fun launchPurchase(activity: Activity, product: PremiumProductInfo): PremiumBillingResult<Unit> {
+    override suspend fun launchPurchase(
+        activity: Activity,
+        product: PremiumProductInfo,
+        selectedOfferToken: String?
+    ): PremiumBillingResult<Unit> {
         val client = ensureBillingClient()
         val details = cachedProductDetails
             ?: return PremiumBillingResult.Failure(
                 errorType = PremiumBillingErrorType.PRODUCT_UNAVAILABLE
             )
 
-        val offerToken = product.offerToken ?: details.subscriptionOfferDetails?.firstOrNull()?.offerToken
+        val offerToken = selectedOfferToken
+            ?: product.offerToken
+            ?: details.subscriptionOfferDetails?.firstOrNull()?.offerToken
             ?: return PremiumBillingResult.Failure(
                 errorType = PremiumBillingErrorType.PRODUCT_UNAVAILABLE
             )
@@ -274,19 +280,39 @@ class PlayBillingGateway(
     }
 
     private fun ProductDetails.toPremiumProductInfo(): PremiumProductInfo {
-        val offerDetails = subscriptionOfferDetails?.firstOrNull()
-        val formattedPrice = offerDetails?.pricingPhases?.pricingPhaseList
-            ?.firstOrNull()
-            ?.formattedPrice
-            ?: title
+        val offerDetails = subscriptionOfferDetails.orEmpty()
+        val mappedPlans = offerDetails.mapNotNull { offer ->
+            val pricingPhase = offer.pricingPhases.pricingPhaseList.firstOrNull() ?: return@mapNotNull null
+            val billingPeriodMonths = pricingPhase.billingPeriod.toBillingPeriodMonths()
+            PremiumPlanInfo(
+                planId = offer.basePlanId ?: offer.offerToken ?: pricingPhase.billingPeriod,
+                title = title,
+                formattedPrice = pricingPhase.formattedPrice,
+                billingPeriodMonths = billingPeriodMonths,
+                offerToken = offer.offerToken,
+                isBestValue = billingPeriodMonths >= 12,
+                description = description
+            )
+        }.sortedBy { it.billingPeriodMonths }
+        val primaryPlan = mappedPlans.firstOrNull { it.isBestValue } ?: mappedPlans.firstOrNull()
+        val formattedPrice = primaryPlan?.formattedPrice ?: title
 
         return PremiumProductInfo(
             productId = productId,
             title = title,
             formattedPrice = formattedPrice,
             description = description,
-            offerToken = offerDetails?.offerToken
+            offerToken = primaryPlan?.offerToken,
+            plans = mappedPlans
         )
+    }
+
+    private fun String.toBillingPeriodMonths(): Int {
+        val regex = Regex("""P(?:(\d+)Y)?(?:(\d+)M)?""")
+        val match = regex.matchEntire(this) ?: return 1
+        val years = match.groupValues.getOrNull(1)?.toIntOrNull() ?: 0
+        val months = match.groupValues.getOrNull(2)?.toIntOrNull() ?: 0
+        return (years * 12 + months).coerceAtLeast(1)
     }
 
     private fun Purchase.toPremiumPurchaseRecord(): PremiumPurchaseRecord {

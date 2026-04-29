@@ -10,6 +10,7 @@ import com.xiloapps.sweetfocus.data.premium.PremiumEntitlementStatus
 import com.xiloapps.sweetfocus.data.premium.PremiumFeature
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallState
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallTrigger
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionUiState
 import com.xiloapps.sweetfocus.domain.model.StudySession
@@ -150,15 +151,19 @@ class StatisticsScreenTest {
 
         override fun refresh() = Unit
 
-        override fun requestUpgrade(entryPoint: PremiumPaywallEntryPoint, feature: PremiumFeature?) {
+        override fun requestUpgrade(
+            entryPoint: PremiumPaywallEntryPoint,
+            feature: PremiumFeature?,
+            trigger: PremiumPaywallTrigger
+        ) {
             state.value = state.value.copy(
-                paywall = PremiumPaywallState(entryPoint = entryPoint, feature = feature)
+                paywall = PremiumPaywallState(entryPoint = entryPoint, feature = feature, trigger = trigger)
             )
         }
 
         override fun dismissPaywall() = Unit
         override fun clearError() = Unit
-        override suspend fun upgrade(activity: android.app.Activity) = Unit
+        override suspend fun upgrade(activity: android.app.Activity, selectedOfferToken: String?) = Unit
         override suspend fun restorePurchases() = Unit
         override fun manageSubscription(context: android.content.Context) = Unit
         override fun canAccess(feature: PremiumFeature): Boolean = state.value.status == PremiumEntitlementStatus.ACTIVE

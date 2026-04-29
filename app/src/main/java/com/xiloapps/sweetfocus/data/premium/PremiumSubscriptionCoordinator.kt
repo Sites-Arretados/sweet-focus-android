@@ -19,10 +19,14 @@ interface PremiumSubscriptionController {
     val uiState: StateFlow<PremiumSubscriptionUiState>
 
     fun refresh()
-    fun requestUpgrade(entryPoint: PremiumPaywallEntryPoint, feature: PremiumFeature? = null)
+    fun requestUpgrade(
+        entryPoint: PremiumPaywallEntryPoint,
+        feature: PremiumFeature? = null,
+        trigger: PremiumPaywallTrigger = PremiumPaywallTrigger.FEATURE
+    )
     fun dismissPaywall()
     fun clearError()
-    suspend fun upgrade(activity: Activity)
+    suspend fun upgrade(activity: Activity, selectedOfferToken: String? = null)
     suspend fun restorePurchases()
     fun manageSubscription(context: Context)
     fun canAccess(feature: PremiumFeature): Boolean
@@ -32,6 +36,7 @@ interface PremiumSubscriptionController {
 class PremiumSubscriptionCoordinator(
     private val billingGateway: PremiumBillingGateway,
     private val store: PremiumSubscriptionStore,
+    private val eventReporter: PremiumPaywallEventReporter = NoOpPremiumPaywallEventReporter,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : PremiumSubscriptionController {
     private val _uiState = MutableStateFlow(loadInitialState())
@@ -41,7 +46,7 @@ class PremiumSubscriptionCoordinator(
             when (update.responseCode) {
                 BillingClient.BillingResponseCode.OK -> {
                     if (update.purchases.isNotEmpty()) {
-                        handlePurchases(update.purchases)
+                        handlePurchases(update.purchases, PurchaseOrigin.BILLING_SYNC)
                     } else {
                         refresh()
                     }
@@ -125,7 +130,10 @@ class PremiumSubscriptionCoordinator(
 
             val purchasesResult = billingGateway.queryPurchases()
             when (purchasesResult) {
-                is PremiumBillingResult.Success -> handlePurchases(purchasesResult.value)
+                is PremiumBillingResult.Success -> handlePurchases(
+                    purchasesResult.value,
+                    PurchaseOrigin.BILLING_SYNC
+                )
                 is PremiumBillingResult.Failure -> {
                     _uiState.update { current ->
                         current.copy(
@@ -141,7 +149,20 @@ class PremiumSubscriptionCoordinator(
         }
     }
 
-    override fun requestUpgrade(entryPoint: PremiumPaywallEntryPoint, feature: PremiumFeature?) {
+    override fun requestUpgrade(
+        entryPoint: PremiumPaywallEntryPoint,
+        feature: PremiumFeature?,
+        trigger: PremiumPaywallTrigger
+    ) {
+        val shouldOpen = uiState.value.status != PremiumEntitlementStatus.ACTIVE
+        if (shouldOpen) {
+            reportEvent(
+                type = PremiumPaywallEventType.OPENED,
+                entryPoint = entryPoint,
+                trigger = trigger,
+                feature = feature
+            )
+        }
         _uiState.update { current ->
             if (current.status == PremiumEntitlementStatus.ACTIVE) {
                 current
@@ -149,7 +170,8 @@ class PremiumSubscriptionCoordinator(
                 current.copy(
                     paywall = PremiumPaywallState(
                         entryPoint = entryPoint,
-                        feature = feature
+                        feature = feature,
+                        trigger = trigger
                     ),
                     errorType = null
                 )
@@ -158,6 +180,15 @@ class PremiumSubscriptionCoordinator(
     }
 
     override fun dismissPaywall() {
+        val paywall = uiState.value.paywall
+        if (paywall != null) {
+            reportEvent(
+                type = PremiumPaywallEventType.DISMISSED,
+                entryPoint = paywall.entryPoint,
+                trigger = paywall.trigger,
+                feature = paywall.feature
+            )
+        }
         _uiState.update { it.copy(paywall = null) }
     }
 
@@ -165,7 +196,7 @@ class PremiumSubscriptionCoordinator(
         _uiState.update { it.copy(errorType = null) }
     }
 
-    override suspend fun upgrade(activity: Activity) {
+    override suspend fun upgrade(activity: Activity, selectedOfferToken: String?) {
         val product = uiState.value.product ?: when (val result = billingGateway.loadProduct()) {
             is PremiumBillingResult.Success -> {
                 _uiState.update { it.copy(product = result.value, isLoadingProducts = false) }
@@ -197,9 +228,23 @@ class PremiumSubscriptionCoordinator(
         }
 
         _uiState.update { it.copy(isPurchasing = true, errorType = null) }
-        when (val result = billingGateway.launchPurchase(activity, product)) {
+        reportEvent(
+            type = PremiumPaywallEventType.PURCHASE_STARTED,
+            entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
+            trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.FEATURE,
+            planId = selectedOfferToken,
+            productId = product.productId
+        )
+        when (val result = billingGateway.launchPurchase(activity, product, selectedOfferToken)) {
             is PremiumBillingResult.Success -> Unit
             is PremiumBillingResult.Canceled -> {
+                reportEvent(
+                    type = PremiumPaywallEventType.PURCHASE_CANCELED,
+                    entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
+                    trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.FEATURE,
+                    planId = selectedOfferToken,
+                    productId = product.productId
+                )
                 _uiState.update { current ->
                     current.copy(isPurchasing = false, errorType = PremiumBillingErrorType.PURCHASE_CANCELED)
                 }
@@ -223,8 +268,13 @@ class PremiumSubscriptionCoordinator(
 
     override suspend fun restorePurchases() {
         _uiState.update { it.copy(isRestoring = true, errorType = null) }
+        reportEvent(
+            type = PremiumPaywallEventType.RESTORE_STARTED,
+            entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.RESTORE_PROMPT,
+            trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.RESTORE
+        )
         when (val result = billingGateway.restorePurchases()) {
-            is PremiumBillingResult.Success -> handlePurchases(result.value)
+            is PremiumBillingResult.Success -> handlePurchases(result.value, PurchaseOrigin.RESTORE)
             is PremiumBillingResult.Failure -> {
                 _uiState.update { current ->
                     current.copy(
@@ -268,7 +318,10 @@ class PremiumSubscriptionCoordinator(
         }
     }
 
-    private fun handlePurchases(purchases: List<PremiumPurchaseRecord>) {
+    private fun handlePurchases(
+        purchases: List<PremiumPurchaseRecord>,
+        origin: PurchaseOrigin
+    ) {
         val currentSnapshot = store.getSnapshot()
         val activePurchase = purchases.firstOrNull { purchase ->
             purchase.purchaseState == Purchase.PurchaseState.PURCHASED &&
@@ -310,7 +363,8 @@ class PremiumSubscriptionCoordinator(
                 lastSyncAtMillis = snapshot.lastRefreshAtMillis,
                 errorType = null,
                 entitlementSnapshot = snapshot,
-                product = product ?: current.product
+                product = product ?: current.product,
+                paywall = if (newStatus == PremiumEntitlementStatus.ACTIVE) null else current.paywall
             )
         }
 
@@ -318,6 +372,20 @@ class PremiumSubscriptionCoordinator(
             scope.launch {
                 billingGateway.acknowledgePurchase(activePurchase.purchaseToken)
             }
+        }
+
+        if (newStatus == PremiumEntitlementStatus.ACTIVE) {
+            reportEvent(
+                type = if (origin == PurchaseOrigin.RESTORE) {
+                    PremiumPaywallEventType.RESTORE_COMPLETED
+                } else {
+                    PremiumPaywallEventType.PURCHASE_COMPLETED
+                },
+                entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
+                trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.FEATURE,
+                planId = product?.offerToken,
+                productId = product?.productId ?: currentSnapshot?.productId
+            )
         }
     }
 
@@ -330,7 +398,32 @@ class PremiumSubscriptionCoordinator(
             title = title,
             formattedPrice = price,
             description = null,
-            offerToken = null
+            offerToken = null,
+            plans = emptyList()
         )
+    }
+
+    private fun reportEvent(
+        type: PremiumPaywallEventType,
+        entryPoint: PremiumPaywallEntryPoint,
+        trigger: PremiumPaywallTrigger,
+        planId: String? = null,
+        productId: String? = null,
+        feature: PremiumFeature? = null
+    ) {
+        eventReporter.report(
+            PremiumPaywallEvent(
+                type = type,
+                entryPoint = entryPoint,
+                trigger = trigger,
+                planId = planId ?: feature?.name,
+                productId = productId
+            )
+        )
+    }
+
+    private enum class PurchaseOrigin {
+        BILLING_SYNC,
+        RESTORE
     }
 }

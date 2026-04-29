@@ -1,5 +1,8 @@
 package com.xiloapps.sweetfocus.ui.screens.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -19,6 +22,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -27,22 +35,103 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.data.premium.PremiumPlanInfo
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionUiState
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallTrigger
 import com.xiloapps.sweetfocus.ui.components.SecondaryButton
 import com.xiloapps.sweetfocus.ui.theme.DeepPurple
 import com.xiloapps.sweetfocus.ui.theme.MutedText
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
+import com.xiloapps.sweetfocus.ui.theme.VeryLightPink
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PremiumPaywallSheet(
     uiState: PremiumSubscriptionUiState,
     onDismiss: () -> Unit,
-    onUpgradeClick: () -> Unit,
+    onUpgradeClick: (String?) -> Unit,
     onRestoreClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
+    val paywall = uiState.paywall
+    val plans = remember(uiState.product) {
+        val productPlans = uiState.product?.plans.orEmpty()
+        if (productPlans.isNotEmpty()) {
+            productPlans
+        } else {
+            listOf(
+                PremiumPlanInfo(
+                    planId = uiState.product?.productId ?: "premium",
+                    title = uiState.product?.title.orEmpty(),
+                    formattedPrice = uiState.product?.formattedPrice.orEmpty(),
+                    billingPeriodMonths = 1,
+                    offerToken = uiState.product?.offerToken,
+                    isBestValue = true,
+                    description = uiState.product?.description
+                )
+            )
+        }
+    }
+    val defaultSelection = remember(plans) {
+        plans.firstOrNull { it.isBestValue } ?: plans.firstOrNull()
+    }
+    var selectedPlanToken by rememberSaveable(paywall?.entryPoint, uiState.product?.productId) {
+        mutableStateOf(defaultSelection?.offerToken)
+    }
+
+    val title = when (paywall?.trigger) {
+        PremiumPaywallTrigger.PROGRESS -> stringResource(R.string.premium_paywall_progress_title)
+        PremiumPaywallTrigger.VALUE -> stringResource(R.string.premium_paywall_value_title)
+        PremiumPaywallTrigger.SETTINGS -> stringResource(R.string.premium_paywall_settings_title)
+        PremiumPaywallTrigger.RESTORE -> stringResource(R.string.premium_paywall_restore_title)
+        PremiumPaywallTrigger.FEATURE,
+        null -> when (paywall?.entryPoint) {
+            PremiumPaywallEntryPoint.FEATURE_PROMPT -> stringResource(R.string.premium_paywall_feature_title)
+            PremiumPaywallEntryPoint.HOME_PROMPT -> stringResource(R.string.premium_paywall_progress_title)
+            PremiumPaywallEntryPoint.STATISTICS_PREVIEW -> stringResource(R.string.premium_paywall_value_title)
+            PremiumPaywallEntryPoint.RESTORE_PROMPT -> stringResource(R.string.premium_paywall_restore_title)
+            PremiumPaywallEntryPoint.SETTINGS_CARD,
+            null -> stringResource(R.string.premium_paywall_settings_title)
+        }
+    }
+    val subtitle = when (paywall?.trigger) {
+        PremiumPaywallTrigger.PROGRESS -> stringResource(R.string.premium_paywall_progress_subtitle)
+        PremiumPaywallTrigger.VALUE -> stringResource(R.string.premium_paywall_value_subtitle)
+        PremiumPaywallTrigger.SETTINGS -> stringResource(R.string.premium_paywall_settings_subtitle)
+        PremiumPaywallTrigger.RESTORE -> stringResource(R.string.premium_paywall_restore_subtitle)
+        PremiumPaywallTrigger.FEATURE,
+        null -> when (paywall?.entryPoint) {
+            PremiumPaywallEntryPoint.FEATURE_PROMPT -> stringResource(R.string.premium_paywall_feature_subtitle)
+            PremiumPaywallEntryPoint.HOME_PROMPT -> stringResource(R.string.premium_paywall_progress_subtitle)
+            PremiumPaywallEntryPoint.STATISTICS_PREVIEW -> stringResource(R.string.premium_paywall_value_subtitle)
+            PremiumPaywallEntryPoint.RESTORE_PROMPT -> stringResource(R.string.premium_paywall_restore_subtitle)
+            PremiumPaywallEntryPoint.SETTINGS_CARD,
+            null -> stringResource(R.string.premium_paywall_settings_subtitle)
+        }
+    }
+    val outcomeBullets = when (paywall?.trigger) {
+        PremiumPaywallTrigger.PROGRESS -> listOf(
+            R.string.premium_paywall_bullet_progress_1,
+            R.string.premium_paywall_bullet_progress_2,
+            R.string.premium_paywall_bullet_progress_3
+        )
+        PremiumPaywallTrigger.VALUE -> listOf(
+            R.string.premium_paywall_bullet_value_1,
+            R.string.premium_paywall_bullet_value_2,
+            R.string.premium_paywall_bullet_value_3
+        )
+        PremiumPaywallTrigger.SETTINGS,
+        PremiumPaywallTrigger.FEATURE,
+        PremiumPaywallTrigger.RESTORE,
+        null -> listOf(
+            R.string.premium_paywall_bullet_default_1,
+            R.string.premium_paywall_bullet_default_2,
+            R.string.premium_paywall_bullet_default_3
+        )
+    }
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
         modifier = modifier.testTag("premium_paywall_sheet"),
@@ -51,7 +140,7 @@ internal fun PremiumPaywallSheet(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 24.dp, vertical = 20.dp),
+                .padding(horizontal = 20.dp, vertical = 18.dp),
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
             Row(
@@ -78,17 +167,14 @@ internal fun PremiumPaywallSheet(
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(
-                        text = stringResource(R.string.premium_paywall_title),
+                        text = title,
                         style = MaterialTheme.typography.titleLarge.copy(
                             color = DeepPurple,
                             fontWeight = FontWeight.ExtraBold
                         )
                     )
                     Text(
-                        text = stringResource(
-                            R.string.premium_paywall_subtitle,
-                            uiState.product?.formattedPrice ?: stringResource(R.string.premium_paywall_price_placeholder)
-                        ),
+                        text = subtitle,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             color = MutedText,
                             fontWeight = FontWeight.Medium,
@@ -98,30 +184,69 @@ internal fun PremiumPaywallSheet(
                 }
             }
 
-            PremiumFeatureBullet(text = stringResource(R.string.premium_paywall_feature_analytics))
-            PremiumFeatureBullet(text = stringResource(R.string.premium_paywall_feature_presets))
-            PremiumFeatureBullet(text = stringResource(R.string.premium_paywall_feature_themes))
-            PremiumFeatureBullet(text = stringResource(R.string.premium_paywall_feature_sounds))
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                outcomeBullets.forEach { textRes ->
+                    PremiumFeatureBullet(text = stringResource(textRes))
+                }
+            }
 
-            uiState.errorType?.let {
+            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 Text(
-                    text = stringResource(R.string.premium_paywall_error_reassurance),
+                    text = stringResource(R.string.premium_paywall_plans_title),
+                    style = MaterialTheme.typography.titleMedium.copy(
+                        color = DeepPurple,
+                        fontWeight = FontWeight.Bold
+                    )
+                )
+                Text(
+                    text = stringResource(R.string.premium_paywall_plans_subtitle),
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MutedText,
+                        fontWeight = FontWeight.Medium,
+                        lineHeight = 18.sp
+                    )
+                )
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    plans.forEach { plan ->
+                        PremiumPlanRow(
+                            plan = plan,
+                            selected = selectedPlanToken == plan.offerToken || plans.size == 1,
+                            onClick = { selectedPlanToken = plan.offerToken }
+                        )
+                    }
+                }
+            }
+
+            Text(
+                text = stringResource(R.string.premium_paywall_secure_note),
+                style = MaterialTheme.typography.bodySmall.copy(
+                    color = SoftPurple,
+                    fontWeight = FontWeight.SemiBold
+                )
+            )
+
+            SecondaryButton(
+                text = stringResource(
+                    R.string.premium_paywall_upgrade_cta,
+                    plans.firstOrNull { it.offerToken == selectedPlanToken }?.formattedPrice
+                        ?: defaultSelection?.formattedPrice
+                        ?: stringResource(R.string.premium_paywall_price_placeholder)
+                ),
+                onClick = { onUpgradeClick(selectedPlanToken) },
+                enabled = !uiState.isPurchasing && !uiState.isRestoring,
+                modifier = Modifier.fillMaxWidth()
+            )
+
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(imageVector = Icons.Rounded.CheckCircle, contentDescription = null, tint = SoftPurple)
+                Text(
+                    text = stringResource(R.string.premium_paywall_restore_hint),
                     style = MaterialTheme.typography.bodySmall.copy(
                         color = MutedText,
                         fontWeight = FontWeight.Medium
                     )
                 )
             }
-
-            SecondaryButton(
-                text = stringResource(
-                    R.string.premium_paywall_upgrade_cta,
-                    uiState.product?.formattedPrice ?: stringResource(R.string.premium_paywall_price_placeholder)
-                ),
-                onClick = onUpgradeClick,
-                enabled = !uiState.isPurchasing && !uiState.isRestoring,
-                modifier = Modifier.fillMaxWidth()
-            )
 
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = onRestoreClick, enabled = !uiState.isPurchasing && !uiState.isRestoring) {
@@ -156,3 +281,69 @@ private fun PremiumFeatureBullet(text: String) {
     }
 }
 
+@Composable
+private fun PremiumPlanRow(
+    plan: PremiumPlanInfo,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    val title = when (plan.billingPeriodMonths) {
+        1 -> stringResource(R.string.premium_plan_monthly)
+        12 -> stringResource(R.string.premium_plan_yearly)
+        else -> stringResource(R.string.premium_plan_custom, plan.billingPeriodMonths)
+    }
+    val subtitle = plan.description ?: stringResource(R.string.premium_plan_transparent_pricing)
+    val borderColor = if (selected) SoftPurple else VeryLightLavender
+    val backgroundColor = if (selected) VeryLightLavender else VeryLightPink.copy(alpha = 0.45f)
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .border(1.dp, borderColor, RoundedCornerShape(20.dp))
+            .background(backgroundColor, RoundedCornerShape(20.dp))
+            .clickable(onClick = onClick)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = title,
+                        style = MaterialTheme.typography.titleSmall.copy(
+                            color = DeepPurple,
+                            fontWeight = FontWeight.Bold
+                        )
+                    )
+                    if (plan.isBestValue) {
+                        Text(
+                            text = stringResource(R.string.premium_plan_best_value),
+                            style = MaterialTheme.typography.labelSmall.copy(
+                                color = SoftPurple,
+                                fontWeight = FontWeight.Bold
+                            )
+                        )
+                    }
+                }
+                Text(
+                    text = subtitle,
+                    style = MaterialTheme.typography.bodySmall.copy(
+                        color = MutedText,
+                        fontWeight = FontWeight.Medium
+                    )
+                )
+            }
+            Text(
+                text = plan.formattedPrice.ifBlank { stringResource(R.string.premium_paywall_price_placeholder) },
+                style = MaterialTheme.typography.titleMedium.copy(
+                    color = DeepPurple,
+                    fontWeight = FontWeight.ExtraBold
+                )
+            )
+        }
+    }
+}

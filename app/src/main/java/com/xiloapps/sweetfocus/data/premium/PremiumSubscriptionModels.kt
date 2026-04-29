@@ -5,7 +5,18 @@ data class PremiumProductInfo(
     val title: String,
     val formattedPrice: String,
     val description: String?,
-    val offerToken: String?
+    val offerToken: String?,
+    val plans: List<PremiumPlanInfo> = emptyList()
+)
+
+data class PremiumPlanInfo(
+    val planId: String,
+    val title: String,
+    val formattedPrice: String,
+    val billingPeriodMonths: Int,
+    val offerToken: String?,
+    val isBestValue: Boolean = false,
+    val description: String? = null
 )
 
 data class PremiumPurchaseRecord(
@@ -29,7 +40,8 @@ data class PremiumEntitlementSnapshot(
 
 data class PremiumPaywallState(
     val entryPoint: PremiumPaywallEntryPoint,
-    val feature: PremiumFeature? = null
+    val feature: PremiumFeature? = null,
+    val trigger: PremiumPaywallTrigger = PremiumPaywallTrigger.FEATURE
 )
 
 data class PremiumSubscriptionUiState(
@@ -64,7 +76,17 @@ enum class PremiumFeature {
 enum class PremiumPaywallEntryPoint {
     SETTINGS_CARD,
     FEATURE_PROMPT,
-    RESTORE_PROMPT
+    RESTORE_PROMPT,
+    HOME_PROMPT,
+    STATISTICS_PREVIEW
+}
+
+enum class PremiumPaywallTrigger {
+    FEATURE,
+    PROGRESS,
+    VALUE,
+    SETTINGS,
+    RESTORE
 }
 
 enum class PremiumBillingErrorType {
@@ -86,4 +108,3 @@ sealed class PremiumBillingResult<out T> {
     data object Canceled : PremiumBillingResult<Nothing>()
     data object Pending : PremiumBillingResult<Nothing>()
 }
-

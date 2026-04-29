@@ -125,6 +125,33 @@ class PremiumSubscriptionCoordinatorTest {
         coordinator.close()
     }
 
+    @Test
+    fun `restore purchases clears paywall after premium is restored`() = runTest {
+        val activePurchase = PremiumPurchaseRecord(
+            productIds = listOf(PremiumBillingGateway.DEFAULT_PREMIUM_PRODUCT_ID),
+            purchaseToken = "token-restore",
+            purchaseState = Purchase.PurchaseState.PURCHASED,
+            isAcknowledged = true,
+            purchaseTimeMillis = 789L
+        )
+        val gateway = FakePremiumBillingGateway(
+            restoreResult = PremiumBillingResult.Success(listOf(activePurchase))
+        )
+        val coordinator = createCoordinator(gateway, InMemoryPremiumSubscriptionStore(), testScheduler)
+
+        advanceUntilIdle()
+        coordinator.requestUpgrade(PremiumPaywallEntryPoint.FEATURE_PROMPT)
+        assertEquals(PremiumPaywallEntryPoint.FEATURE_PROMPT, coordinator.uiState.value.paywall?.entryPoint)
+
+        coordinator.restorePurchases()
+        advanceUntilIdle()
+
+        assertEquals(PremiumEntitlementStatus.ACTIVE, coordinator.uiState.value.status)
+        assertFalse(coordinator.uiState.value.paywall != null)
+
+        coordinator.close()
+    }
+
     private fun createCoordinator(
         gateway: FakePremiumBillingGateway,
         store: InMemoryPremiumSubscriptionStore,
@@ -190,7 +217,11 @@ class PremiumSubscriptionCoordinatorTest {
             return purchasesResult
         }
 
-        override suspend fun launchPurchase(activity: Activity, product: PremiumProductInfo): PremiumBillingResult<Unit> {
+        override suspend fun launchPurchase(
+            activity: Activity,
+            product: PremiumProductInfo,
+            selectedOfferToken: String?
+        ): PremiumBillingResult<Unit> {
             return launchResult
         }
 

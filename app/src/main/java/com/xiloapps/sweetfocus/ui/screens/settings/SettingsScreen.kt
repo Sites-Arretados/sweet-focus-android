@@ -159,11 +159,11 @@ fun SettingsScreen(
         PremiumPaywallSheet(
             uiState = premiumUiState,
             onDismiss = { resolvedPremiumController?.dismissPaywall() },
-            onUpgradeClick = {
+            onUpgradeClick = { selectedOfferToken ->
                 scope.launch {
                     val activity = context.findActivity()
                     if (activity != null) {
-                        resolvedPremiumController?.upgrade(activity)
+                        resolvedPremiumController?.upgrade(activity, selectedOfferToken)
                     }
                 }
             },
@@ -372,7 +372,10 @@ fun SettingsScreen(
                 PremiumCard(
                     uiState = premiumUiState ?: PremiumSubscriptionUiState(),
                     onOpenPaywallClick = {
-                        resolvedPremiumController?.requestUpgrade(PremiumPaywallEntryPoint.SETTINGS_CARD)
+                        resolvedPremiumController?.requestUpgrade(
+                            PremiumPaywallEntryPoint.SETTINGS_CARD,
+                            trigger = com.xiloapps.sweetfocus.data.premium.PremiumPaywallTrigger.SETTINGS
+                        )
                     },
                     onManageSubscriptionClick = {
                         resolvedPremiumController?.manageSubscription(context)

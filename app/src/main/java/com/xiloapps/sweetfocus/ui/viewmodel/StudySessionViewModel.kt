@@ -102,6 +102,7 @@ class StudySessionViewModel(
         HomeRetentionUiState(
             todaySessions = todaySessions.size,
             todayFocusMinutes = todaySessions.sumOf { it.focusMinutes },
+            totalSessions = sessionList.size,
             currentStreak = streak.currentStreak,
             streakState = HomeStreakStateResolver.resolve(streak.currentStreak),
             weeklyProgress = WeeklyProgressCalculator.calculate(sessionList, today, zoneId),
