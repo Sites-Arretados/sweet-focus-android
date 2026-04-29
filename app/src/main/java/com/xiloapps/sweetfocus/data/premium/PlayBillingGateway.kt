@@ -27,7 +27,7 @@ import kotlin.coroutines.resume
 
 class PlayBillingGateway(
     context: Context,
-    private val productId: String = PremiumBillingGateway.DEFAULT_PREMIUM_PRODUCT_ID,
+    private val defaultProductId: String = PremiumBillingGateway.DEFAULT_PREMIUM_PRODUCT_ID,
     @Suppress("unused")
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : PremiumBillingGateway {
@@ -130,11 +130,8 @@ class PlayBillingGateway(
 
     override fun manageSubscriptionIntent(context: Context, productId: String?): Intent {
         val packageName = context.packageName
-        val uri = if (productId.isNullOrBlank()) {
-            Uri.parse("https://play.google.com/store/account/subscriptions?package=$packageName")
-        } else {
-            Uri.parse("https://play.google.com/store/account/subscriptions?package=$packageName&sku=$productId")
-        }
+        val targetProductId = productId ?: defaultProductId
+        val uri = Uri.parse("https://play.google.com/store/account/subscriptions?package=$packageName&sku=$targetProductId")
         return Intent(Intent.ACTION_VIEW, uri).apply {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
         }
@@ -159,6 +156,7 @@ class PlayBillingGateway(
                 }
                 .enablePendingPurchases(
                     PendingPurchasesParams.newBuilder()
+                        .enableOneTimeProducts()
                         .enablePrepaidPlans()
                         .build()
                 )
@@ -197,7 +195,7 @@ class PlayBillingGateway(
                 )
                 .build()
 
-            queryProductDetailsAsync(params) { billingResult, result ->
+            queryProductDetailsAsync(params) { billingResult, queryProductDetailsResult ->
                 if (billingResult.responseCode != BillingClient.BillingResponseCode.OK) {
                     continuation.resume(
                         PremiumBillingResult.Failure(
@@ -209,7 +207,7 @@ class PlayBillingGateway(
                     return@queryProductDetailsAsync
                 }
 
-                val productDetails = result.productDetailsList.firstOrNull()
+                val productDetails = queryProductDetailsResult.productDetailsList.firstOrNull()
                 if (productDetails == null) {
                     continuation.resume(
                         PremiumBillingResult.Failure(
@@ -230,7 +228,6 @@ class PlayBillingGateway(
         return suspendCancellableCoroutine { continuation ->
             val params = QueryPurchasesParams.newBuilder()
                 .setProductType(BillingClient.ProductType.SUBS)
-                .includeSuspendedSubscriptions(true)
                 .build()
 
             queryPurchasesAsync(params) { billingResult, purchases ->
