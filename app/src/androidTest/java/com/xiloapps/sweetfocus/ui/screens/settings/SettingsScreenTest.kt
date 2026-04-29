@@ -4,13 +4,23 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.data.backup.CloudBackupController
+import com.xiloapps.sweetfocus.data.backup.CloudBackupRestorePrompt
+import com.xiloapps.sweetfocus.data.backup.CloudBackupUiState
 import com.xiloapps.sweetfocus.auth.AuthController
 import com.xiloapps.sweetfocus.auth.AuthUiState
 import com.xiloapps.sweetfocus.auth.UserProfile
+import com.xiloapps.sweetfocus.data.premium.PremiumEntitlementStatus
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallState
+import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
+import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionUiState
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsController
 import com.xiloapps.sweetfocus.reminders.ReminderToggleResult
 import com.xiloapps.sweetfocus.reminders.ReminderUiState
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
+import android.app.Activity
+import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Rule
@@ -87,14 +97,128 @@ class SettingsScreenTest {
         override fun refresh() = Unit
     }
 
+    private class FakeBackupController(
+        initialState: CloudBackupUiState = CloudBackupUiState()
+    ) : CloudBackupController {
+        private val stateFlow = MutableStateFlow(initialState)
+        override val uiState: StateFlow<CloudBackupUiState> = stateFlow
+
+        var refreshCount = 0
+        var requestRestoreCount = 0
+        var syncNowCount = 0
+        var confirmRestoreCount = 0
+
+        override fun refresh() {
+            refreshCount += 1
+        }
+
+        override fun requestRestore() {
+            requestRestoreCount += 1
+            stateFlow.value = stateFlow.value.copy(
+                restorePrompt = CloudBackupRestorePrompt(
+                    accountEmail = stateFlow.value.accountEmail,
+                    lastSyncAtMillis = stateFlow.value.lastSyncAtMillis,
+                    hasLocalData = true
+                )
+            )
+        }
+
+        override fun dismissRestore() {
+            stateFlow.value = stateFlow.value.copy(restorePrompt = null)
+        }
+
+        override fun clearError() {
+            stateFlow.value = stateFlow.value.copy(errorType = null)
+        }
+
+        override suspend fun syncNow() {
+            syncNowCount += 1
+            stateFlow.value = stateFlow.value.copy(
+                isSignedIn = true,
+                hasBackup = true,
+                lastSyncAtMillis = 1L,
+                isSyncing = false,
+                errorType = null
+            )
+        }
+
+        override suspend fun confirmRestore() {
+            confirmRestoreCount += 1
+            stateFlow.value = stateFlow.value.copy(
+                hasBackup = true,
+                restorePrompt = null,
+                isSyncing = false,
+                errorType = null
+            )
+        }
+    }
+
+    private class FakePremiumController(
+        initialState: PremiumSubscriptionUiState = PremiumSubscriptionUiState()
+    ) : PremiumSubscriptionController {
+        private val stateFlow = MutableStateFlow(initialState)
+        override val uiState: StateFlow<PremiumSubscriptionUiState> = stateFlow
+
+        var refreshCount = 0
+        var dismissCount = 0
+        var restoreCount = 0
+        var manageCount = 0
+        var upgradeCount = 0
+        var lastRequestedEntryPoint: PremiumPaywallEntryPoint? = null
+
+        override fun refresh() {
+            refreshCount += 1
+        }
+
+        override fun requestUpgrade(entryPoint: PremiumPaywallEntryPoint, feature: com.xiloapps.sweetfocus.data.premium.PremiumFeature?) {
+            lastRequestedEntryPoint = entryPoint
+            stateFlow.value = stateFlow.value.copy(
+                paywall = PremiumPaywallState(entryPoint = entryPoint, feature = feature)
+            )
+        }
+
+        override fun dismissPaywall() {
+            dismissCount += 1
+            stateFlow.value = stateFlow.value.copy(paywall = null)
+        }
+
+        override fun clearError() {
+            stateFlow.value = stateFlow.value.copy(errorType = null)
+        }
+
+        override suspend fun upgrade(activity: Activity) {
+            upgradeCount += 1
+            stateFlow.value = stateFlow.value.copy(
+                status = PremiumEntitlementStatus.ACTIVE,
+                paywall = null
+            )
+        }
+
+        override suspend fun restorePurchases() {
+            restoreCount += 1
+        }
+
+        override fun manageSubscription(context: Context) {
+            manageCount += 1
+        }
+
+        override fun canAccess(feature: com.xiloapps.sweetfocus.data.premium.PremiumFeature): Boolean {
+            return stateFlow.value.status == PremiumEntitlementStatus.ACTIVE
+        }
+
+        override fun close() = Unit
+    }
+
     @Test
     fun settingsScreen_rendersGuestAccountSectionAndSettingsContent() {
         val reminderController = FakeReminderController()
         val authController = FakeAuthController()
+        val backupController = FakeBackupController()
         composeTestRule.setContent {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = authController,
+                    backupController = backupController,
                     reminderController = reminderController
                 )
             }
@@ -110,6 +234,7 @@ class SettingsScreenTest {
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag("guest_account_local_only").assertIsDisplayed()
         composeTestRule.onNodeWithTag("guest_account_connect_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("cloud_backup_section").assertDoesNotExist()
 
         composeTestRule.onNodeWithTag("reminder_settings_section").assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.settings_daily_reminder_title)).assertIsDisplayed()
@@ -128,11 +253,19 @@ class SettingsScreenTest {
     fun settingsScreen_rendersSignedInAccountSection() {
         val profile = UserProfile("Luan Menezes", "luan@gmail.com", null)
         val authController = FakeAuthController(AuthUiState(userProfile = profile))
+        val backupController = FakeBackupController(
+            CloudBackupUiState(
+                isSignedIn = true,
+                hasBackup = true,
+                lastSyncAtMillis = 1L
+            )
+        )
         
         composeTestRule.setContent {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = authController,
+                    backupController = backupController,
                     reminderController = FakeReminderController()
                 )
             }
@@ -143,16 +276,21 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithText("luan@gmail.com").assertIsDisplayed()
         composeTestRule.onNodeWithTag("manage_account_button").assertIsDisplayed()
         composeTestRule.onNodeWithTag("sign_out_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("cloud_backup_section").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("cloud_backup_sync_now_button").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("cloud_backup_restore_button").assertIsDisplayed()
     }
 
     @Test
-    fun settingsScreen_accountPromptCanBeShownAndDismissed() {
+    fun settingsScreen_backupPromptCanBeShownAndDismissed() {
         val reminderController = FakeReminderController()
         val authController = FakeAuthController()
+        val backupController = FakeBackupController()
         composeTestRule.setContent {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = authController,
+                    backupController = backupController,
                     reminderController = reminderController
                 )
             }
@@ -160,18 +298,50 @@ class SettingsScreenTest {
 
         composeTestRule.onNodeWithTag("guest_account_connect_button").performClick()
 
-        composeTestRule.onNodeWithTag("account_required_dialog").assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.account_required_dialog_title))
+        composeTestRule.onNodeWithTag("cloud_backup_prompt_sheet").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.cloud_backup_guest_title))
             .assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.account_required_dialog_message))
+        composeTestRule.onNodeWithText(context.getString(R.string.cloud_backup_guest_message))
             .assertIsDisplayed()
-        composeTestRule.onNodeWithTag("account_required_primary_action").assertIsEnabled()
-        composeTestRule.onNodeWithText(context.getString(R.string.account_required_dialog_not_now))
+        composeTestRule.onNodeWithTag("cloud_backup_prompt_primary").assertIsEnabled()
+        composeTestRule.onNodeWithText(context.getString(R.string.cloud_backup_guest_secondary))
             .assertIsDisplayed()
 
-        composeTestRule.onNodeWithTag("account_required_not_now").performClick()
+        composeTestRule.onNodeWithTag("cloud_backup_prompt_secondary").performClick()
 
-        composeTestRule.onNodeWithTag("account_required_dialog").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("cloud_backup_prompt_sheet").assertDoesNotExist()
+    }
+
+    @Test
+    fun settingsScreen_restorePromptCanBeShown() {
+        val authController = FakeAuthController(
+            AuthUiState(userProfile = UserProfile("Luan Menezes", "luan@gmail.com", null))
+        )
+        val backupController = FakeBackupController(
+            CloudBackupUiState(
+                isSignedIn = true,
+                hasBackup = true,
+                restorePrompt = CloudBackupRestorePrompt(
+                    accountEmail = "luan@gmail.com",
+                    lastSyncAtMillis = 1L,
+                    hasLocalData = false
+                )
+            )
+        )
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                SettingsScreen(
+                    authController = authController,
+                    backupController = backupController,
+                    reminderController = FakeReminderController()
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithTag("cloud_backup_prompt_sheet").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.cloud_backup_restore_title))
+            .assertIsDisplayed()
     }
 
     @Test
@@ -181,6 +351,7 @@ class SettingsScreenTest {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = FakeAuthController(),
+                    backupController = FakeBackupController(),
                     reminderController = reminderController
                 )
             }
@@ -200,6 +371,7 @@ class SettingsScreenTest {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = FakeAuthController(),
+                    backupController = FakeBackupController(),
                     reminderController = reminderController
                 )
             }
@@ -220,6 +392,7 @@ class SettingsScreenTest {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = FakeAuthController(),
+                    backupController = FakeBackupController(),
                     reminderController = reminderController
                 )
             }
@@ -244,5 +417,39 @@ class SettingsScreenTest {
         }
 
         composeTestRule.onNodeWithTag("theme_option_Dark").performClick()
+    }
+
+    @Test
+    fun settingsScreen_premiumCardOpensAndDismissesPaywallForFreeUser() {
+        val premiumController = FakePremiumController(
+            PremiumSubscriptionUiState(status = PremiumEntitlementStatus.FREE)
+        )
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                SettingsScreen(
+                    authController = FakeAuthController(),
+                    backupController = FakeBackupController(),
+                    premiumController = premiumController,
+                    reminderController = FakeReminderController()
+                )
+            }
+        }
+
+        val settingsContent = composeTestRule.onNodeWithTag("settings_content")
+        settingsContent.performScrollToNode(hasText(context.getString(R.string.premium_card_upgrade_now)))
+
+        composeTestRule.onNodeWithText(context.getString(R.string.premium_card_upgrade_now))
+            .performClick()
+
+        composeTestRule.onNodeWithTag("premium_paywall_sheet").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.premium_paywall_title))
+            .assertIsDisplayed()
+
+        composeTestRule.onNodeWithText(context.getString(R.string.premium_paywall_dismiss_cta))
+            .performClick()
+
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("premium_paywall_sheet").assertDoesNotExist()
     }
 }

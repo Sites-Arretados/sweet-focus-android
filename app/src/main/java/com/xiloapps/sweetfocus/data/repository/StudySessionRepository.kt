@@ -41,8 +41,12 @@ open class StudySessionRepository(
         return studySessionDao.getLastSession().map { it?.toDomain() }
     }
 
+    open suspend fun getAllSessionsOnce(): List<StudySession> {
+        return studySessionDao.getAllSessionsOnce().map { it.toDomain() }
+    }
+
     open fun getDailyStreak(): Flow<DailyStreak> {
-        return dailyStreakDao.observeDailyStreak().map { streak ->
+        return dailyStreakDao.observeDailyStreak().map { streak -> 
             streak?.toDomain() ?: DailyStreak(currentStreak = 0, lastSessionDate = null)
         }
     }
@@ -50,10 +54,22 @@ open class StudySessionRepository(
     open suspend fun saveSession(session: StudySession) {
         studySessionDao.insertSession(session.toEntity())
         val updatedStreak = DailyStreakCalculator.update(
-            current = dailyStreakDao.getDailyStreak()?.toDomain(),
+            current = dailyStreakDao.getDailyStreakOnce()?.toDomain(),
             today = todayProvider()
         )
         dailyStreakDao.upsertDailyStreak(updatedStreak.toEntity())
+    }
+
+    open suspend fun replaceAllData(
+        sessions: List<StudySession>,
+        dailyStreak: DailyStreak
+    ) {
+        studySessionDao.clearAllSessions()
+        sessions.forEach { session ->
+            studySessionDao.insertSession(session.toEntity())
+        }
+        dailyStreakDao.clearDailyStreak()
+        dailyStreakDao.upsertDailyStreak(dailyStreak.toEntity())
     }
 }
 

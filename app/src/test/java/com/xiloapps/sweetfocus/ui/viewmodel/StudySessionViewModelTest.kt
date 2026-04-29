@@ -81,16 +81,20 @@ class FakeStudySessionRepository(
 private fun mockStudySessionDao(): com.xiloapps.sweetfocus.data.local.dao.StudySessionDao {
     return object : com.xiloapps.sweetfocus.data.local.dao.StudySessionDao {
         override suspend fun insertSession(session: com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity) {}
+        override suspend fun getAllSessionsOnce(): List<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity> = emptyList()
         override fun getAllSessions(): Flow<List<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity>> = emptyFlow()
         override fun getLastSession(): Flow<com.xiloapps.sweetfocus.data.local.entity.StudySessionEntity?> = emptyFlow()
+        override suspend fun clearAllSessions() = Unit
     }
 }
 
 private fun mockDailyStreakDao(): DailyStreakDao {
     return object : DailyStreakDao {
         override suspend fun upsertDailyStreak(streak: DailyStreakEntity) {}
+        override suspend fun getDailyStreakOnce(): DailyStreakEntity? = null
         override fun observeDailyStreak(): Flow<DailyStreakEntity?> = emptyFlow()
         override suspend fun getDailyStreak(): DailyStreakEntity? = null
+        override suspend fun clearDailyStreak() = Unit
     }
 }
 

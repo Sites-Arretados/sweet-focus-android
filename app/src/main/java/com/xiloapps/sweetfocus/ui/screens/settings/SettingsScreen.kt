@@ -1,6 +1,7 @@
 package com.xiloapps.sweetfocus.ui.screens.settings
 
 import android.Manifest
+import android.app.Activity
 import android.app.TimePickerDialog
 import android.os.Build
 import androidx.appcompat.app.AppCompatDelegate
@@ -38,6 +39,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.data.backup.CloudBackupController
+import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
+import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
+import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionUiState
 import com.xiloapps.sweetfocus.auth.AuthController
 import com.xiloapps.sweetfocus.auth.AuthCoordinator
 import com.xiloapps.sweetfocus.auth.AuthUiState
@@ -47,7 +52,6 @@ import com.xiloapps.sweetfocus.reminders.AndroidReminderScheduler
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsController
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsCoordinator
 import com.xiloapps.sweetfocus.reminders.ReminderToggleResult
-import com.xiloapps.sweetfocus.ui.components.AccountRequiredDialog
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.theme.DeepPurple
 import com.xiloapps.sweetfocus.ui.theme.Lilac
@@ -60,12 +64,14 @@ import kotlinx.coroutines.launch
 @Composable
 fun SettingsScreen(
     authController: AuthController? = null,
+    backupController: CloudBackupController? = null,
+    premiumController: PremiumSubscriptionController? = null,
     reminderController: ReminderSettingsController? = null,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {}
 ) {
     var selectedTheme by remember { mutableStateOf("Light") }
-    var showAccountPrompt by remember { mutableStateOf(false) }
+    var showBackupUpsell by remember { mutableStateOf(false) }
     var showReminderPermissionDialog by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
@@ -74,6 +80,10 @@ fun SettingsScreen(
         AuthCoordinator(authStore = AuthPreferences(context))
     }
     val authUiState by resolvedAuthController.uiState.collectAsState()
+    val resolvedBackupController = backupController
+    val backupUiState = resolvedBackupController?.uiState?.collectAsState()?.value
+    val resolvedPremiumController = premiumController
+    val premiumUiState = resolvedPremiumController?.uiState?.collectAsState()?.value
 
     val resolvedReminderController = reminderController ?: remember(context) {
         ReminderSettingsCoordinator(
@@ -115,18 +125,67 @@ fun SettingsScreen(
         else -> stringResource(R.string.language_english_short)
     }
 
-    if (showAccountPrompt) {
-        AccountRequiredDialog(
-            title = stringResource(R.string.account_required_dialog_title),
-            message = stringResource(R.string.account_required_dialog_message),
-            primaryActionLabel = stringResource(R.string.account_required_dialog_primary_cta),
-            secondaryActionLabel = stringResource(R.string.account_required_dialog_not_now),
-            onDismiss = { showAccountPrompt = false },
-            onPrimaryActionClick = { 
-                showAccountPrompt = false
+    LaunchedEffect(authUiState.userProfile) {
+        resolvedBackupController?.refresh()
+    }
+
+    LaunchedEffect(resolvedPremiumController) {
+        resolvedPremiumController?.refresh()
+    }
+
+    LaunchedEffect(backupUiState?.restorePrompt) {
+        if (backupUiState?.restorePrompt != null) {
+            showBackupUpsell = false
+        }
+    }
+
+    if (premiumUiState?.paywall != null) {
+        PremiumPaywallSheet(
+            uiState = premiumUiState,
+            onDismiss = { resolvedPremiumController?.dismissPaywall() },
+            onUpgradeClick = {
+                scope.launch {
+                    val activity = context.findActivity()
+                    if (activity != null) {
+                        resolvedPremiumController?.upgrade(activity)
+                    }
+                }
+            },
+            onRestoreClick = {
+                scope.launch { resolvedPremiumController?.restorePurchases() }
+            }
+        )
+    }
+
+    if (showBackupUpsell) {
+        CloudBackupPromptSheet(
+            title = stringResource(R.string.cloud_backup_guest_title),
+            message = stringResource(R.string.cloud_backup_guest_message),
+            primaryActionLabel = stringResource(R.string.cloud_backup_guest_primary),
+            secondaryActionLabel = stringResource(R.string.cloud_backup_guest_secondary),
+            footerNote = stringResource(R.string.cloud_backup_guest_note),
+            onDismiss = { showBackupUpsell = false },
+            onPrimaryActionClick = {
+                showBackupUpsell = false
                 scope.launch { resolvedAuthController.signIn(context) }
             },
-            primaryActionEnabled = true // Enabled now that we have real auth
+            onSecondaryActionClick = { showBackupUpsell = false }
+        )
+    }
+
+    if (backupUiState?.restorePrompt != null) {
+        CloudBackupPromptSheet(
+            title = stringResource(R.string.cloud_backup_restore_title),
+            message = stringResource(R.string.cloud_backup_restore_message),
+            primaryActionLabel = stringResource(R.string.cloud_backup_restore_primary),
+            secondaryActionLabel = stringResource(R.string.cloud_backup_restore_secondary),
+            footerNote = stringResource(R.string.cloud_backup_restore_note),
+            onDismiss = { resolvedBackupController?.dismissRestore() },
+            onPrimaryActionClick = {
+                scope.launch { resolvedBackupController?.confirmRestore() }
+            },
+            onSecondaryActionClick = { resolvedBackupController?.dismissRestore() },
+            primaryActionEnabled = backupUiState?.isSyncing != true
         )
     }
 
@@ -214,11 +273,22 @@ fun SettingsScreen(
                     SignedInAccountCard(
                         profile = authUiState.userProfile!!,
                         onManageAccountClick = { /* Future: Open account management */ },
-                        onSignOutClick = { resolvedAuthController.signOut() }
+                        onSignOutClick = {
+                            resolvedAuthController.signOut()
+                            resolvedBackupController?.refresh()
+                        }
                     )
+
+                    resolvedBackupController?.let { controller ->
+                        CloudBackupSection(
+                            controller = controller,
+                            onRestoreClick = { controller.requestRestore() },
+                            onSyncNowClick = { scope.launch { controller.syncNow() } }
+                        )
+                    }
                 } else {
                     GuestAccountCard(
-                        onConnectAccountClick = { scope.launch { resolvedAuthController.signIn(context) } }
+                        onConnectAccountClick = { showBackupUpsell = true }
                     )
                 }
 
@@ -253,11 +323,33 @@ fun SettingsScreen(
                     selectedLanguage = selectedLanguage
                 )
 
-                PremiumCard(onClick = {})
+                PremiumCard(
+                    uiState = premiumUiState ?: PremiumSubscriptionUiState(),
+                    onOpenPaywallClick = {
+                        resolvedPremiumController?.requestUpgrade(PremiumPaywallEntryPoint.SETTINGS_CARD)
+                    },
+                    onManageSubscriptionClick = {
+                        resolvedPremiumController?.manageSubscription(context)
+                    },
+                    onRefreshStatusClick = {
+                        resolvedPremiumController?.refresh()
+                    },
+                    onRestorePurchasesClick = {
+                        scope.launch { resolvedPremiumController?.restorePurchases() }
+                    }
+                )
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
         }
+    }
+}
+
+private tailrec fun android.content.Context.findActivity(): Activity? {
+    return when (this) {
+        is Activity -> this
+        is android.content.ContextWrapper -> baseContext.findActivity()
+        else -> null
     }
 }
 
@@ -272,6 +364,7 @@ fun SettingsScreenPreview() {
                 override fun signOut() = Unit
                 override fun refresh() = Unit
             },
+            backupController = null,
             reminderController = ReminderSettingsCoordinator(
                 reminderStore = object : com.xiloapps.sweetfocus.data.local.preferences.ReminderConfigStore {
                     private var config = com.xiloapps.sweetfocus.reminders.ReminderConfig()

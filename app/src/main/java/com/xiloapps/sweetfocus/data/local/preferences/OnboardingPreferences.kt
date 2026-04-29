@@ -27,6 +27,16 @@ class OnboardingPreferences(context: Context) {
         return storedName.ifBlank { null }
     }
 
+    fun setDisplayName(displayName: String?) {
+        preferences.edit(commit = true) {
+            if (displayName.isNullOrBlank()) {
+                remove(KEY_DISPLAY_NAME)
+            } else {
+                putString(KEY_DISPLAY_NAME, displayName.trim())
+            }
+        }
+    }
+
     fun completeOnboarding(displayName: String) {
         preferences.edit(commit = true) {
             putString(KEY_DISPLAY_NAME, displayName.trim())

@@ -13,8 +13,14 @@ interface DailyStreakDao {
     suspend fun upsertDailyStreak(streak: DailyStreakEntity)
 
     @Query("SELECT * FROM daily_streak WHERE id = 0 LIMIT 1")
+    suspend fun getDailyStreakOnce(): DailyStreakEntity?
+
+    @Query("SELECT * FROM daily_streak WHERE id = 0 LIMIT 1")
     fun observeDailyStreak(): Flow<DailyStreakEntity?>
 
     @Query("SELECT * FROM daily_streak WHERE id = 0 LIMIT 1")
     suspend fun getDailyStreak(): DailyStreakEntity?
+
+    @Query("DELETE FROM daily_streak")
+    suspend fun clearDailyStreak()
 }

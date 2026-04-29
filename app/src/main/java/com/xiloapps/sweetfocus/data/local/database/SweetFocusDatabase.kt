@@ -29,7 +29,7 @@ abstract class SweetFocusDatabase : RoomDatabase() {
                     SweetFocusDatabase::class.java,
                     "sweet_focus_database"
                 )
-                    .fallbackToDestructiveMigration()
+                    .fallbackToDestructiveMigration(dropAllTables = false)
                     .build()
                 INSTANCE = instance
                 instance

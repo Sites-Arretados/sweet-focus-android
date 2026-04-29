@@ -6,25 +6,29 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.xiloapps.sweetfocus.data.local.preferences.AccountPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.OnboardingPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.ReminderPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.StreakMilestonePreferences
@@ -33,7 +37,12 @@ import com.xiloapps.sweetfocus.reminders.AndroidReminderScheduler
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsCoordinator
 import com.xiloapps.sweetfocus.auth.AuthCoordinator
 import com.xiloapps.sweetfocus.data.local.preferences.AuthPreferences
-import com.xiloapps.sweetfocus.domain.model.AccountState
+import com.xiloapps.sweetfocus.data.backup.AppCloudBackupDataSource
+import com.xiloapps.sweetfocus.data.backup.CloudBackupCoordinator
+import com.xiloapps.sweetfocus.data.backup.SharedPreferencesCloudBackupStore
+import com.xiloapps.sweetfocus.data.premium.PlayBillingGateway
+import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionCoordinator
+import com.xiloapps.sweetfocus.data.premium.SharedPreferencesPremiumSubscriptionStore
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.SweetFocusSnackbar
 import com.xiloapps.sweetfocus.ui.event.SnackbarType
@@ -61,6 +70,7 @@ import com.xiloapps.sweetfocus.ui.screens.summary.SummaryScreen
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 import java.util.UUID
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.launch
 
 @Composable
 fun SweetFocusNavGraph(
@@ -68,8 +78,28 @@ fun SweetFocusNavGraph(
 ) {
     val context = LocalContext.current
     val onboardingPreferences = remember(context) { OnboardingPreferences(context) }
-    val accountPreferences = remember(context) { AccountPreferences(context) }
     val streakMilestonePreferences = remember(context) { StreakMilestonePreferences(context) }
+    val authPreferences = remember(context) { AuthPreferences(context) }
+    val premiumCoordinator = remember(context) {
+        PremiumSubscriptionCoordinator(
+            billingGateway = PlayBillingGateway(context),
+            store = SharedPreferencesPremiumSubscriptionStore(context)
+        )
+    }
+    val backupCoordinator = remember(context, repository) {
+        CloudBackupCoordinator(
+            authStore = authPreferences,
+            sessions = repository.getSessions(),
+            streak = repository.getDailyStreak(),
+            dataSource = AppCloudBackupDataSource(
+                studySessionRepository = repository,
+                reminderPreferences = ReminderPreferences(context),
+                authPreferences = authPreferences,
+                onboardingPreferences = onboardingPreferences
+            ),
+            backupStore = SharedPreferencesCloudBackupStore(context)
+        )
+    }
     val reminderCoordinator = remember(context) {
         ReminderSettingsCoordinator(
             reminderStore = ReminderPreferences(context),
@@ -90,11 +120,6 @@ fun SweetFocusNavGraph(
         onboardingPreferences.initializeIfNeeded()
         if (onboardingPreferences.isOnboardingComplete()) HOME else ONBOARDING_NAME
     }
-    val accountState: AccountState = remember(accountPreferences) {
-        accountPreferences.initializeIfNeeded()
-        accountPreferences.getAccountState()
-    }
-
     val studyViewModel: StudySessionViewModel = viewModel(
         factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
@@ -111,6 +136,39 @@ fun SweetFocusNavGraph(
     val currentRoute = navBackStackEntry?.destination?.route
     val sessions by studyViewModel.sessions.collectAsState()
     val activeSessionConfig by studyViewModel.activeSessionConfig.collectAsState()
+    val backupUiState by backupCoordinator.uiState.collectAsState()
+    val premiumUiState by premiumCoordinator.uiState.collectAsState()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    val coroutineScope = rememberCoroutineScope()
+
+    DisposableEffect(lifecycleOwner, backupUiState.isSignedIn, premiumCoordinator) {
+        val observer = LifecycleEventObserver { _, event ->
+            when (event) {
+                Lifecycle.Event.ON_START -> {
+                    premiumCoordinator.refresh()
+                }
+                Lifecycle.Event.ON_STOP -> {
+                    if (backupUiState.isSignedIn) {
+                        coroutineScope.launch {
+                            backupCoordinator.syncNow()
+                        }
+                    }
+                }
+                else -> Unit
+            }
+        }
+
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose {
+            lifecycleOwner.lifecycle.removeObserver(observer)
+        }
+    }
+
+    DisposableEffect(premiumCoordinator) {
+        onDispose {
+            premiumCoordinator.close()
+        }
+    }
 
     val snackbarHostState = remember { SnackbarHostState() }
     var snackbarType by remember { mutableStateOf(SnackbarType.SUCCESS) }
@@ -282,9 +340,11 @@ fun SweetFocusNavGraph(
             }
             composable(SETTINGS) {
                 SettingsScreen(
-                    authController = remember { 
-                        AuthCoordinator(authStore = AuthPreferences(context)) 
+                    authController = remember {
+                        AuthCoordinator(authStore = authPreferences)
                     },
+                    backupController = backupCoordinator,
+                    premiumController = premiumCoordinator,
                     reminderController = reminderCoordinator,
                     currentRoute = currentRoute,
                     onNavigate = onNavigate

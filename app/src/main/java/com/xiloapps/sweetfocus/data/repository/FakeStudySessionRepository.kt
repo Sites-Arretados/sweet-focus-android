@@ -30,6 +30,18 @@ class FakeStudySessionRepository(
         streakFlow.value = DailyStreakCalculator.update(streakFlow.value, todayProvider())
     }
 
+    override suspend fun getAllSessionsOnce(): List<StudySession> {
+        return sessionsFlow.value
+    }
+
+    override suspend fun replaceAllData(
+        sessions: List<StudySession>,
+        dailyStreak: DailyStreak
+    ) {
+        sessionsFlow.value = sessions
+        streakFlow.value = dailyStreak
+    }
+
     fun setSessions(sessions: List<StudySession>) {
         sessionsFlow.value = sessions
     }
@@ -42,15 +54,19 @@ class FakeStudySessionRepository(
 private fun mockStudySessionDao(): StudySessionDao {
     return object : StudySessionDao {
         override suspend fun insertSession(session: StudySessionEntity) {}
+        override suspend fun getAllSessionsOnce(): List<StudySessionEntity> = emptyList()
         override fun getAllSessions(): Flow<List<StudySessionEntity>> = emptyFlow()
         override fun getLastSession(): Flow<StudySessionEntity?> = emptyFlow()
+        override suspend fun clearAllSessions() = Unit
     }
 }
 
 private fun mockDailyStreakDao(): DailyStreakDao {
     return object : DailyStreakDao {
         override suspend fun upsertDailyStreak(streak: DailyStreakEntity) {}
+        override suspend fun getDailyStreakOnce(): DailyStreakEntity? = null
         override fun observeDailyStreak(): Flow<DailyStreakEntity?> = emptyFlow()
         override suspend fun getDailyStreak(): DailyStreakEntity? = null
+        override suspend fun clearDailyStreak() = Unit
     }
 }
