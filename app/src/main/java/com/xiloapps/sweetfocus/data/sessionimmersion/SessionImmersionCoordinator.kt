@@ -1,5 +1,6 @@
 package com.xiloapps.sweetfocus.data.sessionimmersion
 
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -24,10 +25,12 @@ interface SessionImmersionController {
 class SessionImmersionCoordinator(
     private val store: SessionImmersionStore,
     private val ambientAudioPlayer: SessionAmbientAudioPlayer,
-    private val feedbackPlayer: SessionTransitionFeedbackPlayer
+    private val feedbackPlayer: SessionTransitionFeedbackPlayer,
+    private val analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled()
 ) : SessionImmersionController {
     private val _uiState = MutableStateFlow(store.getSessionImmersionState())
     override val uiState: StateFlow<SessionImmersionUiState> = _uiState.asStateFlow()
+    private var isAmbientPlaying = false
 
     override fun setAutoAdvancePhases(enabled: Boolean) {
         persistAndRefresh(currentState().copy(autoAdvancePhases = enabled))
@@ -44,16 +47,30 @@ class SessionImmersionCoordinator(
     override fun setAmbientEnabled(enabled: Boolean) {
         persistAndRefresh(currentState().copy(ambientEnabled = enabled))
         if (!enabled) {
+            isAmbientPlaying = false
             stopAmbient()
+        } else if (currentState().ambientEnabled) {
+            startAmbient()
         }
     }
 
     override fun setAmbientSoundPreset(preset: AmbientSoundPreset) {
         persistAndRefresh(currentState().copy(ambientSoundPreset = preset))
+        if (currentState().ambientEnabled) {
+            analytics.trackAmbientChanged("session_immersion", preset, currentState().ambientVolume)
+        }
     }
 
     override fun setAmbientVolume(volume: Int) {
-        persistAndRefresh(currentState().copy(ambientVolume = volume.coerceIn(0, 100)))
+        val normalizedVolume = volume.coerceIn(0, 100)
+        persistAndRefresh(currentState().copy(ambientVolume = normalizedVolume))
+        if (currentState().ambientEnabled) {
+            analytics.trackAmbientChanged(
+                sourceScreen = "session_immersion",
+                preset = currentState().ambientSoundPreset,
+                volume = normalizedVolume
+            )
+        }
     }
 
     override fun startAmbient() {
@@ -62,11 +79,20 @@ class SessionImmersionCoordinator(
             stopAmbient()
             return
         }
+        if (!isAmbientPlaying) {
+            analytics.trackAmbientStarted(
+                sourceScreen = "session_immersion",
+                preset = state.ambientSoundPreset,
+                volume = state.ambientVolume
+            )
+        }
         ambientAudioPlayer.play(state.ambientSoundPreset, state.ambientVolume)
+        isAmbientPlaying = true
     }
 
     override fun stopAmbient() {
         ambientAudioPlayer.stop()
+        isAmbientPlaying = false
     }
 
     override fun playTransitionFeedback() {

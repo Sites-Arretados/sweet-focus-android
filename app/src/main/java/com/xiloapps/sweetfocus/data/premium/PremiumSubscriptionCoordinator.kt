@@ -4,6 +4,7 @@ import android.app.Activity
 import android.content.Context
 import com.android.billingclient.api.BillingClient
 import com.android.billingclient.api.Purchase
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -37,6 +38,7 @@ class PremiumSubscriptionCoordinator(
     private val billingGateway: PremiumBillingGateway,
     private val store: PremiumSubscriptionStore,
     private val eventReporter: PremiumPaywallEventReporter = NoOpPremiumPaywallEventReporter,
+    private val analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled(),
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : PremiumSubscriptionController {
     private val _uiState = MutableStateFlow(loadInitialState())
@@ -162,6 +164,7 @@ class PremiumSubscriptionCoordinator(
                 trigger = trigger,
                 feature = feature
             )
+            analytics.trackPaywallOpened(entryPoint, trigger)
         }
         _uiState.update { current ->
             if (current.status == PremiumEntitlementStatus.ACTIVE) {
@@ -228,8 +231,19 @@ class PremiumSubscriptionCoordinator(
         }
 
         _uiState.update { it.copy(isPurchasing = true, errorType = null) }
+        val currentPlan = uiState.value.product?.plans?.firstOrNull { it.offerToken == selectedOfferToken }
+        analytics.trackPricingOptionSelected(
+            entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
+            plan = currentPlan
+        )
         reportEvent(
             type = PremiumPaywallEventType.PURCHASE_STARTED,
+            entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
+            trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.FEATURE,
+            planId = selectedOfferToken,
+            productId = product.productId
+        )
+        analytics.trackPurchaseStarted(
             entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
             trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.FEATURE,
             planId = selectedOfferToken,
@@ -248,6 +262,12 @@ class PremiumSubscriptionCoordinator(
                 _uiState.update { current ->
                     current.copy(isPurchasing = false, errorType = PremiumBillingErrorType.PURCHASE_CANCELED)
                 }
+                analytics.trackPurchaseCanceled(
+                    entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
+                    trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.FEATURE,
+                    planId = selectedOfferToken,
+                    productId = product.productId
+                )
             }
             is PremiumBillingResult.Failure -> {
                 _uiState.update { current ->
@@ -268,6 +288,10 @@ class PremiumSubscriptionCoordinator(
 
     override suspend fun restorePurchases() {
         _uiState.update { it.copy(isRestoring = true, errorType = null) }
+        analytics.trackRestorePurchaseStarted(
+            entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.RESTORE_PROMPT,
+            trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.RESTORE
+        )
         reportEvent(
             type = PremiumPaywallEventType.RESTORE_STARTED,
             entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.RESTORE_PROMPT,
@@ -386,6 +410,20 @@ class PremiumSubscriptionCoordinator(
                 planId = product?.offerToken,
                 productId = product?.productId ?: currentSnapshot?.productId
             )
+            if (origin == PurchaseOrigin.RESTORE) {
+                analytics.trackRestorePurchaseCompleted(
+                    entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.RESTORE_PROMPT,
+                    trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.RESTORE,
+                    productId = product?.productId ?: currentSnapshot?.productId
+                )
+            } else {
+                analytics.trackPurchaseCompleted(
+                    entryPoint = uiState.value.paywall?.entryPoint ?: PremiumPaywallEntryPoint.SETTINGS_CARD,
+                    trigger = uiState.value.paywall?.trigger ?: PremiumPaywallTrigger.FEATURE,
+                    planId = product?.offerToken,
+                    productId = product?.productId ?: currentSnapshot?.productId
+                )
+            }
         }
     }
 

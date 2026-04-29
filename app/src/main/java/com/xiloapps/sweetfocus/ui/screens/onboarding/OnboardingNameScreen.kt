@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -29,6 +30,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.ui.components.PrimaryButton
 import com.xiloapps.sweetfocus.ui.theme.DeepPurple
@@ -39,8 +41,13 @@ import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 
 @Composable
 fun OnboardingNameScreen(
+    analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled(),
     onContinue: (String) -> Unit
 ) {
+    LaunchedEffect(Unit) {
+        analytics.trackOnboardingStarted()
+    }
+
     var displayName by rememberSaveable { mutableStateOf("") }
     val trimmedName = displayName.trim()
 

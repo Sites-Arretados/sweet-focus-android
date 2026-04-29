@@ -1,6 +1,7 @@
 package com.xiloapps.sweetfocus.data.backup
 
 import com.xiloapps.sweetfocus.auth.AuthStore
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import kotlinx.coroutines.CoroutineScope
@@ -22,6 +23,7 @@ class CloudBackupCoordinator(
     streak: Flow<DailyStreak>,
     private val dataSource: CloudBackupDataSource,
     private val backupStore: CloudBackupStore,
+    private val analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled(),
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 ) : CloudBackupController {
     private val _uiState = MutableStateFlow(initialState())
@@ -103,6 +105,7 @@ class CloudBackupCoordinator(
             return
         }
 
+        analytics.trackSyncStarted()
         _uiState.value = _uiState.value.copy(isSyncing = true, errorType = null)
         try {
             val snapshot = dataSource.exportSnapshot()
@@ -116,11 +119,13 @@ class CloudBackupCoordinator(
                 restorePrompt = null,
                 errorType = null
             )
+            analytics.trackSyncCompleted()
         } catch (_: Exception) {
             _uiState.value = _uiState.value.copy(
                 isSyncing = false,
                 errorType = CloudBackupErrorType.SYNC_FAILED
             )
+            analytics.trackSyncFailed()
         }
     }
 
@@ -147,6 +152,7 @@ class CloudBackupCoordinator(
                 restorePrompt = null,
                 errorType = null
             )
+            analytics.trackRestoreFromCloud()
         } catch (_: Exception) {
             _uiState.value = _uiState.value.copy(
                 isSyncing = false,

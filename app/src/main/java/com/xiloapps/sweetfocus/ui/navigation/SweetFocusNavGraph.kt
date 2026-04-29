@@ -32,6 +32,7 @@ import androidx.navigation.compose.rememberNavController
 import com.xiloapps.sweetfocus.data.local.preferences.OnboardingPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.ReminderPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.StreakMilestonePreferences
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionAmbientAudioPlayer
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionTransitionFeedbackPlayer
 import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionCoordinator
@@ -78,7 +79,8 @@ import kotlinx.coroutines.launch
 
 @Composable
 fun SweetFocusNavGraph(
-    repository: StudySessionRepository
+    repository: StudySessionRepository,
+    analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled()
 ) {
     val context = LocalContext.current
     val onboardingPreferences = remember(context) { OnboardingPreferences(context) }
@@ -87,7 +89,8 @@ fun SweetFocusNavGraph(
     val premiumCoordinator = remember(context) {
         PremiumSubscriptionCoordinator(
             billingGateway = PlayBillingGateway(context),
-            store = SharedPreferencesPremiumSubscriptionStore(context)
+            store = SharedPreferencesPremiumSubscriptionStore(context),
+            analytics = analytics
         )
     }
     val backupCoordinator = remember(context, repository) {
@@ -108,6 +111,7 @@ fun SweetFocusNavGraph(
         ReminderSettingsCoordinator(
             reminderStore = ReminderPreferences(context),
             reminderScheduler = AndroidReminderScheduler(context),
+            analytics = analytics,
             notificationsPermissionChecker = {
                 if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
                     true
@@ -124,7 +128,8 @@ fun SweetFocusNavGraph(
         SessionImmersionCoordinator(
             store = SharedPreferencesSessionImmersionStore(context),
             ambientAudioPlayer = AndroidSessionAmbientAudioPlayer(context),
-            feedbackPlayer = AndroidSessionTransitionFeedbackPlayer(context)
+            feedbackPlayer = AndroidSessionTransitionFeedbackPlayer(context),
+            analytics = analytics
         )
     }
     val startDestination = remember(onboardingPreferences) {
@@ -137,7 +142,8 @@ fun SweetFocusNavGraph(
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
                 return StudySessionViewModel(
                     repository = repository,
-                    milestoneStore = streakMilestonePreferences
+                    milestoneStore = streakMilestonePreferences,
+                    analytics = analytics
                 ) as T
             }
         }
@@ -257,6 +263,7 @@ fun SweetFocusNavGraph(
         ) {
             composable(ONBOARDING_NAME) {
                 OnboardingNameScreen(
+                    analytics = analytics,
                     onContinue = { displayName ->
                         navController.navigate(
                             SweetFocusDestinations.createOnboardingIntroRoute(displayName)
@@ -273,6 +280,7 @@ fun SweetFocusNavGraph(
                     displayName = displayName,
                     onFinish = {
                         onboardingPreferences.completeOnboarding(displayName)
+                        analytics.trackOnboardingCompleted()
                         navController.navigate(HOME) {
                             popUpTo(ONBOARDING_NAME) { inclusive = true }
                             launchSingleTop = true
@@ -370,7 +378,7 @@ fun SweetFocusNavGraph(
             composable(SETTINGS) {
                 SettingsScreen(
                     authController = remember {
-                        AuthCoordinator(authStore = authPreferences)
+                        AuthCoordinator(authStore = authPreferences, analytics = analytics)
                     },
                     backupController = backupCoordinator,
                     premiumController = premiumCoordinator,

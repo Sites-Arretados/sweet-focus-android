@@ -13,6 +13,7 @@ import androidx.annotation.RequiresPermission
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.xiloapps.sweetfocus.data.analytics.AnalyticsIntentExtras
 import com.xiloapps.sweetfocus.MainActivity
 import com.xiloapps.sweetfocus.R
 import java.time.LocalDateTime
@@ -88,6 +89,7 @@ class AndroidReminderScheduler(
 
         val openAppIntent = Intent(appContext, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            putExtra(AnalyticsIntentExtras.EXTRA_NOTIFICATION_SOURCE, "reminders")
         }
         val contentIntent = PendingIntent.getActivity(
             appContext,

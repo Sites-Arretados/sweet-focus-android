@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.local.preferences.NoOpStreakMilestoneStore
 import com.xiloapps.sweetfocus.data.local.preferences.StreakMilestoneStore
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.domain.logic.HomeNudgeSelector
 import com.xiloapps.sweetfocus.domain.logic.SessionDateHelper
@@ -33,6 +34,7 @@ import java.time.ZoneId
 class StudySessionViewModel(
     private val repository: StudySessionRepository,
     private val milestoneStore: StreakMilestoneStore = NoOpStreakMilestoneStore,
+    private val analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled(),
     private val todayProvider: () -> LocalDate = { LocalDate.now() },
     private val zoneIdProvider: () -> ZoneId = { ZoneId.systemDefault() }
 ) : ViewModel() {
@@ -125,7 +127,10 @@ class StudySessionViewModel(
     /**
      * Prepares to start a session with the given config.
      */
-    fun startSession(config: StudySessionConfig, onNavigateToFocus: () -> Unit = {}) {
+    fun startSession(
+        config: StudySessionConfig,
+        onNavigateToFocus: () -> Unit = {}
+    ) {
         if (!config.isValid) {
             repository.clearActiveSession()
             return
@@ -146,6 +151,7 @@ class StudySessionViewModel(
         ) ?: return
 
         milestoneStore.acknowledgeMilestone(milestone)
+        analytics.trackStreakMilestoneReached(milestone)
         _uiEvents.emit(
             UiEvent.ShowSnackbar(
                 messageRes = R.string.snackbar_streak_milestone,

@@ -11,7 +11,11 @@ class ReminderSettingsCoordinatorTest {
     fun `enabling reminders schedules when permission is already granted`() {
         val store = FakeReminderConfigStore()
         val scheduler = FakeReminderScheduler()
-        val coordinator = ReminderSettingsCoordinator(store, scheduler) { true }
+        val coordinator = ReminderSettingsCoordinator(
+            reminderStore = store,
+            reminderScheduler = scheduler,
+            notificationsPermissionChecker = { true }
+        )
 
         val result = coordinator.onReminderToggleChanged(true)
 
@@ -24,7 +28,11 @@ class ReminderSettingsCoordinatorTest {
     fun `disabling reminders cancels scheduling`() {
         val store = FakeReminderConfigStore(ReminderConfig(enabled = true))
         val scheduler = FakeReminderScheduler()
-        val coordinator = ReminderSettingsCoordinator(store, scheduler) { true }
+        val coordinator = ReminderSettingsCoordinator(
+            reminderStore = store,
+            reminderScheduler = scheduler,
+            notificationsPermissionChecker = { true }
+        )
 
         val result = coordinator.onReminderToggleChanged(false)
 
@@ -37,7 +45,11 @@ class ReminderSettingsCoordinatorTest {
     fun `changing reminder time reschedules current reminder`() {
         val store = FakeReminderConfigStore(ReminderConfig(enabled = true, hour = 18, minute = 30))
         val scheduler = FakeReminderScheduler()
-        val coordinator = ReminderSettingsCoordinator(store, scheduler) { true }
+        val coordinator = ReminderSettingsCoordinator(
+            reminderStore = store,
+            reminderScheduler = scheduler,
+            notificationsPermissionChecker = { true }
+        )
 
         coordinator.updateReminderTime(20, 15)
 
@@ -50,7 +62,11 @@ class ReminderSettingsCoordinatorTest {
     fun `denied permission keeps reminder disabled and marks denied state`() {
         val store = FakeReminderConfigStore()
         val scheduler = FakeReminderScheduler()
-        val coordinator = ReminderSettingsCoordinator(store, scheduler) { false }
+        val coordinator = ReminderSettingsCoordinator(
+            reminderStore = store,
+            reminderScheduler = scheduler,
+            notificationsPermissionChecker = { false }
+        )
 
         val result = coordinator.onReminderToggleChanged(true)
         assertEquals(ReminderToggleResult.NeedsPermission(previouslyDenied = false), result)
@@ -66,7 +82,11 @@ class ReminderSettingsCoordinatorTest {
     fun `granted permission after prompt enables and schedules reminder`() {
         val store = FakeReminderConfigStore()
         val scheduler = FakeReminderScheduler()
-        val coordinator = ReminderSettingsCoordinator(store, scheduler) { false }
+        val coordinator = ReminderSettingsCoordinator(
+            reminderStore = store,
+            reminderScheduler = scheduler,
+            notificationsPermissionChecker = { false }
+        )
 
         coordinator.onNotificationPermissionGranted()
 

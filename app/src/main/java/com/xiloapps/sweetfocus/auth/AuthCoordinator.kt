@@ -7,6 +7,7 @@ import androidx.credentials.GetCredentialResponse
 import androidx.credentials.exceptions.GetCredentialCancellationException
 import com.google.android.libraries.identity.googleid.GetGoogleIdOption
 import com.google.android.libraries.identity.googleid.GoogleIdTokenCredential
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -20,7 +21,8 @@ interface AuthController {
 }
 
 class AuthCoordinator(
-    private val authStore: AuthStore
+    private val authStore: AuthStore,
+    private val analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled()
 ) : AuthController {
 
     private val _uiState = MutableStateFlow(AuthUiState())
@@ -36,6 +38,7 @@ class AuthCoordinator(
     }
 
     override suspend fun signIn(context: Context) {
+        analytics.trackSignInStarted()
         _uiState.update { it.copy(isLoading = true, errorMessage = null) }
 
         val credentialManager = CredentialManager.create(context)
@@ -65,6 +68,7 @@ class AuthCoordinator(
                     errorMessage = e.localizedMessage ?: "Sign-in failed"
                 ) 
             }
+            analytics.trackSignInFailed()
         }
     }
 
@@ -80,13 +84,16 @@ class AuthCoordinator(
             )
             authStore.setUserProfile(profile)
             _uiState.update { it.copy(userProfile = profile, isLoading = false) }
+            analytics.trackSignInSuccess()
         } else {
             _uiState.update { it.copy(isLoading = false, errorMessage = "Unexpected credential type") }
+            analytics.trackSignInFailed()
         }
     }
 
     override fun signOut() {
         authStore.clear()
         _uiState.update { it.copy(userProfile = null) }
+        analytics.trackSignOut()
     }
 }

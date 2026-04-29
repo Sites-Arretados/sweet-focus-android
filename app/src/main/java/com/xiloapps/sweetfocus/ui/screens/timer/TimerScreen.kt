@@ -47,6 +47,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionAmbientAudioPlayer
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionTransitionFeedbackPlayer
@@ -54,6 +55,7 @@ import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionCoordinator
 import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionController
 import com.xiloapps.sweetfocus.data.sessionimmersion.SharedPreferencesSessionImmersionStore
 import com.xiloapps.sweetfocus.domain.model.SessionMode
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
 import com.xiloapps.sweetfocus.ui.components.ProgressRing
 import com.xiloapps.sweetfocus.ui.components.SessionAmbientSoundSheet
@@ -82,7 +84,8 @@ fun TimerScreen(
     onNavigate: (String) -> Unit = {},
     onTimerFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
     onSessionStopped: () -> Unit = {},
-    sessionImmersionController: SessionImmersionController? = null
+    sessionImmersionController: SessionImmersionController? = null,
+    analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled()
 ) {
     val context = LocalContext.current
     val resolvedSessionImmersionController = sessionImmersionController ?: remember(context) {
@@ -102,6 +105,16 @@ fun TimerScreen(
     val safeSecondsPerMinute = secondsPerMinute.coerceAtLeast(1)
     val focusSeconds = focusMinutes * safeSecondsPerMinute
     val breakSeconds = breakMinutes * safeSecondsPerMinute
+    val sourceScreen = currentRoute ?: SweetFocusDestinations.FOCUS
+    val sessionConfig = remember(subject, mode, focusMinutes, breakMinutes, totalFocusSessions) {
+        StudySessionConfig.createOrNull(
+            subject = subject,
+            mode = mode,
+            focusMinutes = focusMinutes,
+            breakMinutes = breakMinutes,
+            totalFocusSessions = totalFocusSessions
+        )
+    }
     var currentPhase by rememberSaveable { mutableStateOf(TimerPhase.FOCUS) }
     var currentSession by rememberSaveable { mutableIntStateOf(1) }
     var remainingSeconds by rememberSaveable { mutableIntStateOf(focusSeconds) }
@@ -117,10 +130,13 @@ fun TimerScreen(
     fun advanceToNextPhase(target: AdvanceTarget) {
         when (target) {
             AdvanceTarget.BREAK -> {
+                analytics.trackFocusCompleted(sourceScreen, focusMinutes)
+                analytics.trackBreakStarted(sourceScreen)
                 currentPhase = TimerPhase.BREAK
                 remainingSeconds = breakSeconds
             }
             AdvanceTarget.FOCUS -> {
+                analytics.trackBreakCompleted(sourceScreen)
                 currentSession += 1
                 currentPhase = TimerPhase.FOCUS
                 remainingSeconds = focusSeconds
@@ -211,6 +227,8 @@ fun TimerScreen(
             }
 
             if (nextTarget == null) {
+                analytics.trackFocusCompleted(sourceScreen, focusMinutes)
+                analytics.trackSessionCompleted(sourceScreen, focusMinutes, currentSession)
                 resolvedSessionImmersionController.playCompletionFeedback()
                 delay(900L)
                 onTimerFinished(subject, focusMinutes, breakMinutes, totalFocusSessions)
@@ -238,8 +256,10 @@ fun TimerScreen(
                 pendingAdvanceTargetName = null
                 completionActionHandled = false
                 if (isStopwatch) {
+                    analytics.trackStopwatchCompleted(sourceScreen)
                     elapsedSeconds = 0
                 } else {
+                    analytics.trackTimerCanceled(sourceScreen, mode)
                     currentPhase = TimerPhase.FOCUS
                     currentSession = 1
                     remainingSeconds = focusSeconds
@@ -565,7 +585,10 @@ fun TimerScreen(
                                     }
                                     return@TimerButton
                                 }
-                                if (!isStarted) isStarted = true
+                                if (!isStarted) {
+                                    sessionConfig?.let { analytics.trackSessionStarted(it, sourceScreen) }
+                                    isStarted = true
+                                }
                                 isRunning = !isRunning
                             }
                         },
