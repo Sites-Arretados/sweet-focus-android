@@ -335,7 +335,8 @@ fun SweetFocusNavGraph(
                 StatisticsScreen(
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
-                    sessions = sessions
+                    sessions = sessions,
+                    premiumController = premiumCoordinator
                 )
             }
             composable(SETTINGS) {

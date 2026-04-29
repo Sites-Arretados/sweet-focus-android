@@ -1,21 +1,35 @@
 package com.xiloapps.sweetfocus.ui.screens.settings
 
-import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material3.*
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -30,11 +44,10 @@ import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
 
 @Composable
 internal fun LanguageSelectionDialog(
+    currentLanguageTag: String,
     onDismiss: () -> Unit,
     onLanguageSelected: (String) -> Unit
 ) {
-    val currentLocale = AppCompatDelegate.getApplicationLocales().get(0)?.language ?: "en"
-
     Dialog(
         onDismissRequest = onDismiss,
         properties = DialogProperties(usePlatformDefaultWidth = false)
@@ -43,6 +56,7 @@ internal fun LanguageSelectionDialog(
             modifier = Modifier
                 .width(340.dp)
                 .padding(horizontal = 16.dp)
+                .testTag("language_selection_dialog")
                 .shadow(
                     elevation = 32.dp,
                     shape = RoundedCornerShape(24.dp),
@@ -58,7 +72,6 @@ internal fun LanguageSelectionDialog(
                     .padding(vertical = 24.dp),
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                // Header
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -96,13 +109,12 @@ internal fun LanguageSelectionDialog(
                     )
                 }
 
-                // Options List
                 Column(modifier = Modifier.fillMaxWidth()) {
                     LanguageOptionItem(
-                        name = "English (US)",
-                        nativeName = "English",
+                        name = stringResource(R.string.settings_language_option_english_title),
+                        nativeName = stringResource(R.string.settings_language_option_english_subtitle),
                         code = "en",
-                        isSelected = currentLocale == "en",
+                        isSelected = currentLanguageTag == "en",
                         onClick = { onLanguageSelected("en") }
                     )
                     HorizontalDivider(
@@ -111,10 +123,10 @@ internal fun LanguageSelectionDialog(
                         color = VeryLightLavender
                     )
                     LanguageOptionItem(
-                        name = "Portuguese (Brazil)",
-                        nativeName = "Português (Brasil)",
+                        name = stringResource(R.string.settings_language_option_portuguese_title),
+                        nativeName = stringResource(R.string.settings_language_option_portuguese_subtitle),
                         code = "pt",
-                        isSelected = currentLocale == "pt",
+                        isSelected = currentLanguageTag == "pt",
                         onClick = { onLanguageSelected("pt") }
                     )
                     HorizontalDivider(
@@ -123,10 +135,10 @@ internal fun LanguageSelectionDialog(
                         color = VeryLightLavender
                     )
                     LanguageOptionItem(
-                        name = "Spanish (Spain)",
-                        nativeName = "Español (España)",
+                        name = stringResource(R.string.settings_language_option_spanish_title),
+                        nativeName = stringResource(R.string.settings_language_option_spanish_subtitle),
                         code = "es",
-                        isSelected = currentLocale == "es",
+                        isSelected = currentLanguageTag == "es",
                         onClick = { onLanguageSelected("es") }
                     )
                 }
@@ -156,13 +168,13 @@ private fun LanguageOptionItem(
     Row(
         modifier = Modifier
             .fillMaxWidth()
+            .testTag("language_option_$code")
             .clickable { onClick() }
             .background(if (isSelected) VeryLightLavender.copy(alpha = 0.2f) else Color.Transparent)
             .padding(vertical = 14.dp, horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        // Radio Button
         Box(
             modifier = Modifier
                 .size(22.dp)

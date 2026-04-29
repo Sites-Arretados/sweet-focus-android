@@ -140,6 +140,7 @@
     <string name="settings_account_manage_cta">Gerenciar conta</string>
     <string name="settings_account_sign_out_cta">Sair</string>
     <string name="settings_account_connected_avatar_alt">Foto de perfil do usuário</string>
+    <string name="settings_account_connected_name_unknown">Usuário</string>
     <string name="cloud_backup_title">Backup na nuvem</string>
     <string name="cloud_backup_signed_in_subtitle">O backup na nuvem está ativo para esta conta</string>
     <string name="cloud_backup_guest_subtitle">Entre para fazer backup e restaurar seu progresso</string>
@@ -207,6 +208,13 @@
     <string name="language_portuguese_short">Português</string>
     <string name="language_spanish_short">Espanhol</string>
 
+    <string name="settings_language_option_english_title">Inglês (EUA)</string>
+    <string name="settings_language_option_english_subtitle">Inglês</string>
+    <string name="settings_language_option_portuguese_title">Português (Brasil)</string>
+    <string name="settings_language_option_portuguese_subtitle">Português</string>
+    <string name="settings_language_option_spanish_title">Espanhol (Espanha)</string>
+    <string name="settings_language_option_spanish_subtitle">Espanhol</string>
+
     <!-- Onboarding -->
     <string name="onboarding_name_title">Boas-vindas ao Sweet Focus</string>
     <string name="onboarding_name_subtitle">Vamos deixar sua primeira sessão um pouco mais pessoal.</string>
@@ -261,4 +269,60 @@
         <item quantity="many">%1$d dias</item>
         <item quantity="other">%1$d dias</item>
     </plurals>
+    <string name="analytics_basic_weekly_title">Tempo de foco semanal</string>
+    <string name="analytics_basic_weekly_chip">Esta semana</string>
+    <string name="analytics_weekly_trend_up">%1$d%% mais tempo de foco que na semana passada</string>
+    <string name="analytics_weekly_trend_down">%1$d%% menos tempo de foco que na semana passada</string>
+    <string name="analytics_weekly_trend_flat">O tempo de foco estÃ¡ estÃ¡vel em relaÃ§Ã£o Ã  semana passada</string>
+    <string name="analytics_weekly_trend_supporting">%1$s sessÃµes estÃ£o puxando o progresso</string>
+    <string name="analytics_weekly_trend_supporting_generic">Sua maior sequÃªncia atÃ© agora Ã© de %1$d dias.</string>
+    <string name="analytics_free_preview_title">PrÃ©via de insights Premium</string>
+    <string name="analytics_free_preview_subtitle">Desbloqueie padrÃµes de hÃ¡bito, melhores horÃ¡rios de foco e tendÃªncias mensais.</string>
+    <string name="analytics_premium_chip">Premium</string>
+    <string name="analytics_free_preview_best_time_range">VocÃª foca com mais constÃ¢ncia no perÃ­odo da %1$s</string>
+    <string name="analytics_free_preview_best_weekday">A %1$s tende a ser o seu melhor dia</string>
+    <string name="analytics_free_preview_generic">Mais sessÃµes vÃ£o revelar seus padrÃµes mais fortes.</string>
+    <string name="analytics_free_preview_body">PrÃ©via baseada nas suas sessÃµes recentes.</string>
+    <string name="analytics_upgrade_cta">Fazer upgrade para ver todos os insights</string>
+    <string name="analytics_free_note">Suas estatÃ­sticas bÃ¡sicas continuam disponÃ­veis sem Premium.</string>
+    <string name="analytics_premium_title">Insights Premium</string>
+    <string name="analytics_premium_subtitle">Uma visÃ£o tranquila do seu ritmo e progresso de foco.</string>
+    <string name="analytics_weekly_rhythm_title">Ritmo semanal</string>
+    <string name="analytics_weekly_rhythm_state">Estado: %1$s</string>
+    <string name="analytics_trend_rising">Subindo</string>
+    <string name="analytics_trend_falling">Caindo</string>
+    <string name="analytics_trend_stable">EstÃ¡vel</string>
+    <string name="analytics_weekly_rhythm_subtitle">Uma leitura rÃ¡pida de como a semana estÃ¡ se formando.</string>
+    <string name="analytics_best_day_title">Melhor dia</string>
+    <string name="analytics_best_day_subtitle">Mais minutos de foco no seu histÃ³rico</string>
+    <string name="analytics_best_time_title">Melhor horÃ¡rio</string>
+    <string name="analytics_best_time_subtitle">Sua janela de foco mais ativa</string>
+    <string name="analytics_insight_not_enough_data">HistÃ³rico insuficiente</string>
+    <string name="analytics_insight_not_enough_data_body">Esse insight fica mais claro com mais sessÃµes.</string>
+    <string name="analytics_monthly_evolution_title">EvoluÃ§Ã£o mensal</string>
+    <string name="analytics_monthly_change_up">+%1$d%% em relaÃ§Ã£o ao mÃªs passado</string>
+    <string name="analytics_monthly_change_down">-%1$d%% em relaÃ§Ã£o ao mÃªs passado</string>
+    <string name="analytics_monthly_change_no_history">Ainda nÃ£o hÃ¡ mÃªs anterior</string>
+    <string name="analytics_consistency_title">ConsistÃªncia</string>
+    <string name="analytics_consistency_value">%1$d%%</string>
+    <string name="analytics_consistency_body">%1$d dias ativos em %2$d dias de histÃ³rico</string>
+    <string name="analytics_longest_streak">Maior sequÃªncia: %1$s</string>
+    <string name="analytics_category_title">DivisÃ£o por tema</string>
+    <string name="analytics_low_data_title">Insights que vÃ£o se desbloquear</string>
+    <string name="analytics_low_data_subtitle">O Sweet Focus vai aprender seu ritmo conforme vocÃª concluir mais sessÃµes.</string>
+    <string name="analytics_low_data_chip">Poucos dados</string>
+    <string name="analytics_low_data_heading">Mais sessÃµes vÃ£o revelar seus padrÃµes</string>
+    <string name="analytics_low_data_body">Depois de alguns dias de foco, os insights podem mostrar seus melhores horÃ¡rios, dias mais consistentes e tendÃªncias de progresso.</string>
+    <string name="analytics_low_data_progress">%1$d de %2$d sessÃµes para os primeiros insights</string>
+    <string name="analytics_low_data_note">O histÃ³rico atual cobre %1$d dias ativos.</string>
+    <string name="analytics_upcoming_title">Insights que vÃ£o se desbloquear</string>
+    <string name="analytics_upcoming_subtitle">A visÃ£o Premium fica mais rica conforme seu histÃ³rico cresce.</string>
+    <string name="analytics_upcoming_weekday">Melhores dias de foco</string>
+    <string name="analytics_upcoming_hours">Horas mais fortes</string>
+    <string name="analytics_upcoming_trends">TendÃªncias mensais de progresso</string>
+    <string name="analytics_start_focus_session">Iniciar sessÃ£o de foco</string>
+    <string name="analytics_time_night">noite</string>
+    <string name="analytics_time_morning">manhÃ£</string>
+    <string name="analytics_time_afternoon">tarde</string>
+    <string name="analytics_time_evening">fim de tarde</string>
 </resources>

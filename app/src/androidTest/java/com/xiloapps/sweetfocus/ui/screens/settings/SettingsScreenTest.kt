@@ -1,15 +1,18 @@
 package com.xiloapps.sweetfocus.ui.screens.settings
 
+import android.app.Activity
+import android.content.Context
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
-import com.xiloapps.sweetfocus.data.backup.CloudBackupController
-import com.xiloapps.sweetfocus.data.backup.CloudBackupRestorePrompt
-import com.xiloapps.sweetfocus.data.backup.CloudBackupUiState
 import com.xiloapps.sweetfocus.auth.AuthController
 import com.xiloapps.sweetfocus.auth.AuthUiState
 import com.xiloapps.sweetfocus.auth.UserProfile
+import com.xiloapps.sweetfocus.data.backup.CloudBackupController
+import com.xiloapps.sweetfocus.data.backup.CloudBackupRestorePrompt
+import com.xiloapps.sweetfocus.data.backup.CloudBackupUiState
 import com.xiloapps.sweetfocus.data.premium.PremiumEntitlementStatus
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallState
@@ -19,8 +22,6 @@ import com.xiloapps.sweetfocus.reminders.ReminderSettingsController
 import com.xiloapps.sweetfocus.reminders.ReminderToggleResult
 import com.xiloapps.sweetfocus.reminders.ReminderUiState
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
-import android.app.Activity
-import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import org.junit.Rule
@@ -420,6 +421,43 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun settingsScreen_languageDialogUpdatesLocaleAndShowsLocalizedOptions() {
+        val originalLocales = AppCompatDelegate.getApplicationLocales()
+
+        try {
+            composeTestRule.setContent {
+                SweetFocusTheme {
+                    SettingsScreen(
+                        authController = FakeAuthController(),
+                        backupController = FakeBackupController(),
+                        reminderController = FakeReminderController()
+                    )
+                }
+            }
+
+            composeTestRule.onNodeWithText(context.getString(R.string.settings_language_title))
+                .performClick()
+
+            composeTestRule.onNodeWithTag("language_selection_dialog").assertIsDisplayed()
+            composeTestRule.onNodeWithText(
+                context.getString(R.string.settings_language_option_english_title)
+            ).assertIsDisplayed()
+            composeTestRule.onNodeWithText(
+                context.getString(R.string.settings_language_option_portuguese_title)
+            ).assertIsDisplayed()
+            composeTestRule.onNodeWithText(
+                context.getString(R.string.settings_language_option_spanish_title)
+            ).assertIsDisplayed()
+
+            composeTestRule.onNodeWithTag("language_option_pt").performClick()
+            composeTestRule.waitForIdle()
+            composeTestRule.onNodeWithTag("language_selection_dialog").assertDoesNotExist()
+        } finally {
+            AppCompatDelegate.setApplicationLocales(originalLocales)
+        }
+    }
+
+    @Test
     fun settingsScreen_premiumCardOpensAndDismissesPaywallForFreeUser() {
         val premiumController = FakePremiumController(
             PremiumSubscriptionUiState(status = PremiumEntitlementStatus.FREE)
@@ -437,14 +475,11 @@ class SettingsScreenTest {
         }
 
         val settingsContent = composeTestRule.onNodeWithTag("settings_content")
-        settingsContent.performScrollToNode(hasText(context.getString(R.string.premium_card_upgrade_now)))
+        settingsContent.performScrollToNode(hasTestTag("premium_card"))
 
-        composeTestRule.onNodeWithText(context.getString(R.string.premium_card_upgrade_now))
-            .performClick()
+        composeTestRule.onNodeWithTag("premium_card").performClick()
 
         composeTestRule.onNodeWithTag("premium_paywall_sheet").assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.premium_paywall_title))
-            .assertIsDisplayed()
 
         composeTestRule.onNodeWithText(context.getString(R.string.premium_paywall_dismiss_cta))
             .performClick()

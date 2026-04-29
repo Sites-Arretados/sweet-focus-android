@@ -24,13 +24,17 @@ internal fun SettingsList(
     selectedLanguage: String,
 ) {
     var showLanguageDialog by remember { mutableStateOf(false) }
+    val currentLanguageTag = AppCompatDelegate.getApplicationLocales().get(0)?.language ?: "en"
 
     if (showLanguageDialog) {
         LanguageSelectionDialog(
+            currentLanguageTag = currentLanguageTag,
             onDismiss = { showLanguageDialog = false },
             onLanguageSelected = { langCode ->
-                val appLocales: LocaleListCompat = LocaleListCompat.forLanguageTags(langCode)
-                AppCompatDelegate.setApplicationLocales(appLocales)
+                if (langCode != currentLanguageTag) {
+                    val appLocales: LocaleListCompat = LocaleListCompat.forLanguageTags(langCode)
+                    AppCompatDelegate.setApplicationLocales(appLocales)
+                }
                 showLanguageDialog = false
             }
         )

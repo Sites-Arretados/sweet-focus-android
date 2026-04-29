@@ -97,7 +97,7 @@ class AndroidReminderScheduler(
         )
 
         val notification = NotificationCompat.Builder(appContext, DAILY_REMINDER_CHANNEL_ID)
-            .setSmallIcon(R.mipmap.ic_launcher)
+            .setSmallIcon(R.drawable.ic_stat_notification)
             .setContentTitle(appContext.getString(R.string.notification_daily_reminder_title))
             .setContentText(appContext.getString(R.string.notification_daily_reminder_body))
             .setStyle(

@@ -86,7 +86,7 @@ internal fun SignedInAccountCard(
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(
-                        text = profile.name ?: "User",
+                        text = profile.name ?: stringResource(R.string.settings_account_connected_name_unknown),
                         style = MaterialTheme.typography.titleMedium.copy(
                             color = DeepPurple,
                             fontWeight = FontWeight.ExtraBold,
@@ -132,16 +132,16 @@ internal fun SignedInAccountCard(
                     colors = ButtonDefaults.textButtonColors(
                         contentColor = SoftPurple
                     )
-                ) {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Icon(
-                        imageVector = Icons.AutoMirrored.Rounded.Logout,
-                            contentDescription = null,
-                            modifier = Modifier.size(17.dp)
-                        )
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Rounded.Logout,
+                                contentDescription = null,
+                                modifier = Modifier.size(17.dp)
+                            )
                         Text(
                             text = stringResource(R.string.settings_account_sign_out_cta),
                             style = MaterialTheme.typography.labelLarge.copy(

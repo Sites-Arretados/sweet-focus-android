@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -42,20 +43,21 @@ fun TimerScreen(
     onSessionStopped: () -> Unit = {}
 ) {
     val isStopwatch = mode == SessionMode.STOPWATCH
-    var currentPhase by remember { mutableStateOf(TimerPhase.FOCUS) }
-    var currentSession by remember { mutableIntStateOf(1) }
+    var currentPhase by rememberSaveable { mutableStateOf(TimerPhase.FOCUS) }
+    var currentSession by rememberSaveable { mutableIntStateOf(1) }
 
     val safeSecondsPerMinute = secondsPerMinute.coerceAtLeast(1)
     val focusSeconds = focusMinutes * safeSecondsPerMinute
     val breakSeconds = breakMinutes * safeSecondsPerMinute
 
-    var remainingSeconds by remember {
+    var remainingSeconds by rememberSaveable {
         mutableIntStateOf(if (currentPhase == TimerPhase.FOCUS) focusSeconds else breakSeconds)
     }
-    var elapsedSeconds by remember { mutableIntStateOf(0) }
-    var isRunning by remember { mutableStateOf(false) }
-    var isStarted by remember { mutableStateOf(false) }
-    var showStopConfirmation by remember { mutableStateOf(false) }
+    var elapsedSeconds by rememberSaveable { mutableIntStateOf(0) }
+    var isRunning by rememberSaveable { mutableStateOf(false) }
+    var isStarted by rememberSaveable { mutableStateOf(false) }
+    var showStopConfirmation by rememberSaveable { mutableStateOf(false) }
+    var completionActionHandled by rememberSaveable { mutableStateOf(false) }
 
     val isCompleted = !isStopwatch && remainingSeconds == 0
     val totalDurationSeconds = if (currentPhase == TimerPhase.FOCUS) focusSeconds else breakSeconds
@@ -101,7 +103,8 @@ fun TimerScreen(
     }
 
     LaunchedEffect(isCompleted, currentPhase, currentSession) {
-        if (!isStopwatch && isCompleted) {
+        if (!isStopwatch && isCompleted && !completionActionHandled) {
+            completionActionHandled = true
             isRunning = false
             isStarted = false
 
@@ -113,6 +116,7 @@ fun TimerScreen(
                         remainingSeconds = breakSeconds
                         isRunning = true
                         isStarted = true
+                        completionActionHandled = false
                     } else {
                         delay(1200L)
                         onTimerFinished(subject, focusMinutes, breakMinutes, totalFocusSessions)
@@ -125,6 +129,7 @@ fun TimerScreen(
                     remainingSeconds = focusSeconds
                     isRunning = true
                     isStarted = true
+                    completionActionHandled = false
                 }
             }
         }
@@ -137,6 +142,7 @@ fun TimerScreen(
                 showStopConfirmation = false
                 isRunning = false
                 isStarted = false
+                completionActionHandled = false
                 if (isStopwatch) {
                     elapsedSeconds = 0
                 } else {
@@ -310,6 +316,7 @@ fun TimerScreen(
                             if (!hasProgress || isCompleted) {
                                 isRunning = false
                                 isStarted = false
+                                completionActionHandled = false
                                 if (isStopwatch) {
                                     elapsedSeconds = 0
                                 } else {

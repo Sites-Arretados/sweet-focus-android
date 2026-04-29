@@ -105,6 +105,62 @@
     <string name="statistics_empty_title">No hay datos para mostrar</string>
     <string name="statistics_empty_message">Completa tu primera sesión de enfoque para ver tus estadísticas</string>
     <string name="study_by_subject_title">Estudio por materia</string>
+    <string name="analytics_basic_weekly_title">Tiempo de enfoque semanal</string>
+    <string name="analytics_basic_weekly_chip">Esta semana</string>
+    <string name="analytics_weekly_trend_up">%1$d%% mÃ¡s tiempo de enfoque que la semana pasada</string>
+    <string name="analytics_weekly_trend_down">%1$d%% menos tiempo de enfoque que la semana pasada</string>
+    <string name="analytics_weekly_trend_flat">El tiempo de enfoque se mantiene estable frente a la semana pasada</string>
+    <string name="analytics_weekly_trend_supporting">%1$s sesiones estÃ¡n impulsando el avance</string>
+    <string name="analytics_weekly_trend_supporting_generic">Tu racha mÃ¡s larga hasta ahora es de %1$d dÃ­as.</string>
+    <string name="analytics_free_preview_title">Vista previa de insights Premium</string>
+    <string name="analytics_free_preview_subtitle">Desbloquea patrones de hÃ¡bito, mejores horas de enfoque y tendencias mensuales.</string>
+    <string name="analytics_premium_chip">Premium</string>
+    <string name="analytics_free_preview_best_time_range">Te concentras con mÃ¡s constancia en la %1$s</string>
+    <string name="analytics_free_preview_best_weekday">El %1$s suele ser tu dÃ­a mÃ¡s fuerte</string>
+    <string name="analytics_free_preview_generic">MÃ¡s sesiones revelarÃ¡n tus patrones mÃ¡s fuertes.</string>
+    <string name="analytics_free_preview_body">Vista previa basada en tus sesiones recientes.</string>
+    <string name="analytics_upgrade_cta">Mejorar para ver todos los insights</string>
+    <string name="analytics_free_note">Tus estadÃ­sticas bÃ¡sicas seguirÃ¡n disponibles sin Premium.</string>
+    <string name="analytics_premium_title">Insights Premium</string>
+    <string name="analytics_premium_subtitle">Una vista tranquila de tu ritmo y progreso de enfoque.</string>
+    <string name="analytics_weekly_rhythm_title">Ritmo semanal</string>
+    <string name="analytics_weekly_rhythm_state">Estado: %1$s</string>
+    <string name="analytics_trend_rising">Subiendo</string>
+    <string name="analytics_trend_falling">Bajando</string>
+    <string name="analytics_trend_stable">Estable</string>
+    <string name="analytics_weekly_rhythm_subtitle">Una lectura rÃ¡pida de cÃ³mo va la semana.</string>
+    <string name="analytics_best_day_title">Mejor dÃ­a</string>
+    <string name="analytics_best_day_subtitle">MÃ¡s minutos de enfoque en tu historial</string>
+    <string name="analytics_best_time_title">Mejor hora</string>
+    <string name="analytics_best_time_subtitle">Tu franja de enfoque mÃ¡s activa</string>
+    <string name="analytics_insight_not_enough_data">No hay suficiente historial</string>
+    <string name="analytics_insight_not_enough_data_body">Este insight se aclara con mÃ¡s sesiones.</string>
+    <string name="analytics_monthly_evolution_title">EvoluciÃ³n mensual</string>
+    <string name="analytics_monthly_change_up">+%1$d%% frente al mes pasado</string>
+    <string name="analytics_monthly_change_down">-%1$d%% frente al mes pasado</string>
+    <string name="analytics_monthly_change_no_history">AÃºn no hay mes previo</string>
+    <string name="analytics_consistency_title">Constancia</string>
+    <string name="analytics_consistency_value">%1$d%%</string>
+    <string name="analytics_consistency_body">%1$d dÃ­as activos en %2$d dÃ­as de historial</string>
+    <string name="analytics_longest_streak">Racha mÃ¡s larga: %1$s</string>
+    <string name="analytics_category_title">Reparto por tema</string>
+    <string name="analytics_low_data_title">Insights que se desbloquearÃ¡n</string>
+    <string name="analytics_low_data_subtitle">Sweet Focus aprenderÃ¡ tu ritmo a medida que completes mÃ¡s sesiones.</string>
+    <string name="analytics_low_data_chip">Pocos datos</string>
+    <string name="analytics_low_data_heading">MÃ¡s sesiones revelarÃ¡n tus patrones</string>
+    <string name="analytics_low_data_body">Tras unos pocos dÃ­as de enfoque, los insights pueden mostrar tus mejores horas, dÃ­as mÃ¡s estables y tendencias de progreso.</string>
+    <string name="analytics_low_data_progress">%1$d de %2$d sesiones para los primeros insights</string>
+    <string name="analytics_low_data_note">El historial actual cubre %1$d dÃ­as activos.</string>
+    <string name="analytics_upcoming_title">Insights que se desbloquearÃ¡n</string>
+    <string name="analytics_upcoming_subtitle">La vista Premium se vuelve mÃ¡s rica a medida que crece tu historial.</string>
+    <string name="analytics_upcoming_weekday">Mejores dÃ­as de enfoque</string>
+    <string name="analytics_upcoming_hours">Horas mÃ¡s fuertes</string>
+    <string name="analytics_upcoming_trends">Tendencias mensuales de progreso</string>
+    <string name="analytics_start_focus_session">Iniciar sesiÃ³n de enfoque</string>
+    <string name="analytics_time_night">noche</string>
+    <string name="analytics_time_morning">maÃ±ana</string>
+    <string name="analytics_time_afternoon">tarde</string>
+    <string name="analytics_time_evening">noche</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
@@ -140,6 +196,7 @@
     <string name="settings_account_manage_cta">Gestionar cuenta</string>
     <string name="settings_account_sign_out_cta">Cerrar sesión</string>
     <string name="settings_account_connected_avatar_alt">Foto de perfil de usuario</string>
+    <string name="settings_account_connected_name_unknown">Usuario</string>
     <string name="cloud_backup_title">Copia de seguridad en la nube</string>
     <string name="cloud_backup_signed_in_subtitle">La copia de seguridad en la nube está activa para esta cuenta</string>
     <string name="cloud_backup_guest_subtitle">Inicia sesión para hacer copia de seguridad y restaurar tu progreso</string>
@@ -206,6 +263,13 @@
     <string name="language_english_short">Inglés</string>
     <string name="language_portuguese_short">Portugués</string>
     <string name="language_spanish_short">Español</string>
+
+    <string name="settings_language_option_english_title">Inglés (EE. UU.)</string>
+    <string name="settings_language_option_english_subtitle">Inglés</string>
+    <string name="settings_language_option_portuguese_title">Portugués (Brasil)</string>
+    <string name="settings_language_option_portuguese_subtitle">Portugués</string>
+    <string name="settings_language_option_spanish_title">Español (España)</string>
+    <string name="settings_language_option_spanish_subtitle">Español</string>
 
     <!-- Onboarding -->
     <string name="onboarding_name_title">Te damos la bienvenida a Sweet Focus</string>
