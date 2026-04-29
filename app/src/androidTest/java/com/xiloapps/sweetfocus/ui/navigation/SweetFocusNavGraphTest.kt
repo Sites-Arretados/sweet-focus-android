@@ -59,6 +59,7 @@ class SweetFocusNavGraphTest {
         composeTestRule.waitForIdle()
 
         composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertDoesNotExist()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_focus_session)).performScrollTo()
         composeTestRule.onNodeWithText(context.getString(R.string.btn_start_focus_session)).assertIsDisplayed()
         composeTestRule.onNodeWithTag("timer_display_text").assertDoesNotExist()
     }

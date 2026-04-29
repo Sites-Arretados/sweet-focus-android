@@ -4,12 +4,18 @@ import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.data.sessionimmersion.AmbientSoundPreset
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionController
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionUiState
 import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import org.junit.Rule
 import org.junit.Test
 import java.util.Locale
 
+@OptIn(ExperimentalTestApi::class)
 class TimerScreenTest {
 
     @get:Rule
@@ -17,6 +23,60 @@ class TimerScreenTest {
 
     private val context = InstrumentationRegistry.getInstrumentation().targetContext
     private val testSecondsPerMinute = 1
+
+    private class FakeSessionImmersionController(
+        initialState: SessionImmersionUiState = SessionImmersionUiState()
+    ) : SessionImmersionController {
+        private val stateFlow = MutableStateFlow(initialState)
+        override val uiState: StateFlow<SessionImmersionUiState> = stateFlow
+
+        var startAmbientCount = 0
+        var stopAmbientCount = 0
+        var transitionCueCount = 0
+        var completionCueCount = 0
+
+        override fun setAutoAdvancePhases(enabled: Boolean) {
+            stateFlow.value = stateFlow.value.copy(autoAdvancePhases = enabled)
+        }
+
+        override fun setTransitionSoundEnabled(enabled: Boolean) {
+            stateFlow.value = stateFlow.value.copy(transitionSoundEnabled = enabled)
+        }
+
+        override fun setVibrationEnabled(enabled: Boolean) {
+            stateFlow.value = stateFlow.value.copy(vibrationEnabled = enabled)
+        }
+
+        override fun setAmbientEnabled(enabled: Boolean) {
+            stateFlow.value = stateFlow.value.copy(ambientEnabled = enabled)
+        }
+
+        override fun setAmbientSoundPreset(preset: AmbientSoundPreset) {
+            stateFlow.value = stateFlow.value.copy(ambientSoundPreset = preset)
+        }
+
+        override fun setAmbientVolume(volume: Int) {
+            stateFlow.value = stateFlow.value.copy(ambientVolume = volume)
+        }
+
+        override fun startAmbient() {
+            startAmbientCount += 1
+        }
+
+        override fun stopAmbient() {
+            stopAmbientCount += 1
+        }
+
+        override fun playTransitionFeedback() {
+            transitionCueCount += 1
+        }
+
+        override fun playCompletionFeedback() {
+            completionCueCount += 1
+        }
+
+        override fun release() = Unit
+    }
 
     private fun expectedTimerText(configuredMinutes: Int): String {
         val totalSeconds = configuredMinutes * testSecondsPerMinute
@@ -31,6 +91,7 @@ class TimerScreenTest {
         focusMinutes: Int = 25,
         breakMinutes: Int = 5,
         totalFocusSessions: Int = 1,
+        sessionImmersionController: SessionImmersionController? = null,
         onTimerFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
         onSessionStopped: () -> Unit = {}
     ) {
@@ -43,6 +104,7 @@ class TimerScreenTest {
                     breakMinutes = breakMinutes,
                     totalFocusSessions = totalFocusSessions,
                     secondsPerMinute = testSecondsPerMinute,
+                    sessionImmersionController = sessionImmersionController,
                     onTimerFinished = onTimerFinished,
                     onSessionStopped = onSessionStopped
                 )
@@ -80,32 +142,61 @@ class TimerScreenTest {
     }
 
     @Test
-    fun timerScreen_multiSession_transitionsToBreak() {
+    fun timerScreen_confirmFirstMode_showsPromptBeforeBreak() {
+        val immersionController = FakeSessionImmersionController()
         renderTimerScreen(
             focusMinutes = 0,
             breakMinutes = 5,
-            totalFocusSessions = 2
+            totalFocusSessions = 2,
+            sessionImmersionController = immersionController
         )
 
-        // Focus 1 completes (it's 0 mins)
-        composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_completed).uppercase())
-        
-        // Wait for phase transition delay
-        composeTestRule.mainClock.advanceTimeBy(1500L)
-        
-        // Should be in BREAK phase
-        composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_break).uppercase())
-        composeTestRule.onNodeWithText(context.getString(R.string.timer_relax_phase)).assertIsDisplayed()
-        composeTestRule.onNodeWithTag("timer_display_text").assertTextEquals(expectedTimerText(5))
-        composeTestRule.onNodeWithTag("session_progress_label").assertTextEquals(context.getString(R.string.timer_session_progress, 1, 2))
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.session_focus_complete_title))
+            .assertIsDisplayed()
+        composeTestRule.onNodeWithTag("session_phase_prompt_primary")
+            .assertTextEquals(context.getString(R.string.session_start_break_cta))
+
+        composeTestRule.onNodeWithTag("session_phase_prompt_primary").performClick()
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("timer_status_label")
+            .assertTextEquals(context.getString(R.string.timer_status_break).uppercase())
+        composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertDoesNotExist()
+    }
+
+    @Test
+    fun timerScreen_autoAdvanceMode_advancesWithoutPrompt() {
+        val immersionController = FakeSessionImmersionController(
+            SessionImmersionUiState(autoAdvancePhases = true)
+        )
+
+        renderTimerScreen(
+            focusMinutes = 0,
+            breakMinutes = 5,
+            totalFocusSessions = 2,
+            sessionImmersionController = immersionController
+        )
+
+        composeTestRule.mainClock.advanceTimeBy(700L)
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertDoesNotExist()
+        composeTestRule.onNodeWithTag("timer_status_label")
+            .assertTextEquals(context.getString(R.string.timer_status_break).uppercase())
+        assert(immersionController.transitionCueCount > 0)
     }
 
     @Test
     fun timerScreen_fullCycle_withValues() {
+        val immersionController = FakeSessionImmersionController()
         renderTimerScreen(
             focusMinutes = 1,
             breakMinutes = 1,
-            totalFocusSessions = 2
+            totalFocusSessions = 2,
+            sessionImmersionController = immersionController
         )
 
         // 1. Start Focus 1
@@ -114,18 +205,26 @@ class TimerScreenTest {
 
         // 2. Complete Focus 1
         composeTestRule.mainClock.advanceTimeBy(1000L)
-        composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_completed).uppercase())
+        composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertIsDisplayed()
 
-        // 3. Wait for transition to Break (the 1000ms delay in code)
-        composeTestRule.mainClock.advanceTimeBy(1100L)
+        // 3. Confirm break and continue
+        composeTestRule.onNodeWithTag("session_phase_prompt_primary").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.waitUntilExactlyOneExists(
+            hasText(context.getString(R.string.timer_status_break).uppercase())
+        )
         composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_break).uppercase())
 
         // 4. Complete Break
         composeTestRule.mainClock.advanceTimeBy(1000L)
-        composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_completed).uppercase())
+        composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertIsDisplayed()
 
-        // 5. Wait for transition to Focus 2 (the 1000ms delay in code)
-        composeTestRule.mainClock.advanceTimeBy(1100L)
+        // 5. Confirm next focus
+        composeTestRule.onNodeWithTag("session_phase_prompt_primary").performClick()
+        composeTestRule.waitForIdle()
+        composeTestRule.waitUntilExactlyOneExists(
+            hasText(context.getString(R.string.timer_status_focusing).uppercase())
+        )
         composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_focusing).uppercase())
         composeTestRule.onNodeWithTag("session_progress_label").assertTextEquals(context.getString(R.string.timer_session_progress, 2, 2))
     }

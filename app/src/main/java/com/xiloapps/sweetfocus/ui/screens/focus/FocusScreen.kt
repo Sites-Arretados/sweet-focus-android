@@ -2,6 +2,7 @@ package com.xiloapps.sweetfocus.ui.screens.focus
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.key
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionController
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.screens.timer.TimerScreen
@@ -13,7 +14,8 @@ fun FocusScreen(
     onNavigate: (String) -> Unit = {},
     onCreateSession: () -> Unit = {},
     onSessionFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
-    onSessionStopped: () -> Unit = {}
+    onSessionStopped: () -> Unit = {},
+    sessionImmersionController: SessionImmersionController? = null
 ) {
     val startableSession = activeSession?.takeIf { it.isValid }
 
@@ -34,7 +36,8 @@ fun FocusScreen(
                 currentRoute = currentRoute ?: SweetFocusDestinations.FOCUS,
                 onNavigate = onNavigate,
                 onTimerFinished = onSessionFinished,
-                onSessionStopped = onSessionStopped
+                onSessionStopped = onSessionStopped,
+                sessionImmersionController = sessionImmersionController
             )
         }
     }

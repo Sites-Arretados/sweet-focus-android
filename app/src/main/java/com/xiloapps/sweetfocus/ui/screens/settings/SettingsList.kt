@@ -4,7 +4,6 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -90,28 +89,6 @@ internal fun SettingsList(
                     )
                 },
                 onClick = { showLanguageDialog = true }
-            )
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 18.dp),
-                thickness = 1.dp,
-                color = VeryLightLavender
-            )
-
-            SettingsRow(
-                icon = Icons.AutoMirrored.Rounded.VolumeUp,
-                iconContainerColor = VeryLightLavender,
-                title = stringResource(R.string.settings_sound_title),
-                subtitle = stringResource(R.string.settings_sound_subtitle),
-                action = {
-                    Icon(
-                        imageVector = Icons.Rounded.ChevronRight,
-                        contentDescription = null,
-                        tint = Color(0xFFD4CCE0),
-                        modifier = Modifier.size(18.dp)
-                    )
-                },
-                onClick = {}
             )
 
             HorizontalDivider(

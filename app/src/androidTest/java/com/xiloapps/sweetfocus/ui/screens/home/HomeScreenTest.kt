@@ -78,6 +78,7 @@ class HomeScreenTest {
             }
         }
 
+        composeTestRule.onNodeWithTag("today_progress_section").performScrollTo()
         composeTestRule.onNodeWithText(context.getString(R.string.home_today_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.total_focus_label)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_short, 50)).assertIsDisplayed()
@@ -168,6 +169,7 @@ class HomeScreenTest {
             }
         }
 
+        composeTestRule.onNodeWithTag("quick_presets_section").performScrollTo()
         composeTestRule.onNodeWithText(context.getString(R.string.quick_start_title)).assertIsDisplayed()
         composeTestRule.onNodeWithTag("preset_chip_25_5_3").assertIsDisplayed()
         composeTestRule.onNodeWithTag("preset_chip_50_10_1").assertIsDisplayed()
@@ -255,10 +257,10 @@ class HomeScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithTag("weekly_progress_section").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("weekly_progress_section").performScrollTo()
         composeTestRule.onNodeWithText(context.getString(R.string.home_weekly_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText("95").assertIsDisplayed()
-        composeTestRule.onNodeWithTag("gentle_daily_nudge").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("gentle_daily_nudge").performScrollTo()
         composeTestRule.onNodeWithText(context.getString(R.string.home_nudge_progress_today)).assertIsDisplayed()
     }
 

@@ -32,6 +32,10 @@ import androidx.navigation.compose.rememberNavController
 import com.xiloapps.sweetfocus.data.local.preferences.OnboardingPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.ReminderPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.StreakMilestonePreferences
+import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionAmbientAudioPlayer
+import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionTransitionFeedbackPlayer
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionCoordinator
+import com.xiloapps.sweetfocus.data.sessionimmersion.SharedPreferencesSessionImmersionStore
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
 import com.xiloapps.sweetfocus.reminders.AndroidReminderScheduler
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsCoordinator
@@ -116,6 +120,13 @@ fun SweetFocusNavGraph(
             }
         )
     }
+    val sessionImmersionCoordinator = remember(context) {
+        SessionImmersionCoordinator(
+            store = SharedPreferencesSessionImmersionStore(context),
+            ambientAudioPlayer = AndroidSessionAmbientAudioPlayer(context),
+            feedbackPlayer = AndroidSessionTransitionFeedbackPlayer(context)
+        )
+    }
     val startDestination = remember(onboardingPreferences) {
         onboardingPreferences.initializeIfNeeded()
         if (onboardingPreferences.isOnboardingComplete()) HOME else ONBOARDING_NAME
@@ -167,6 +178,12 @@ fun SweetFocusNavGraph(
     DisposableEffect(premiumCoordinator) {
         onDispose {
             premiumCoordinator.close()
+        }
+    }
+
+    DisposableEffect(sessionImmersionCoordinator) {
+        onDispose {
+            sessionImmersionCoordinator.release()
         }
     }
 
@@ -283,7 +300,7 @@ fun SweetFocusNavGraph(
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
                     onCreateSession = { navController.navigate(CREATE_SESSION) },
-                    onSessionFinished = { s, f, b, totalFocusSessions ->
+                    onSessionFinished = { s, f, b, totalFocusSessions -> 
                         studyViewModel.clearActiveSession()
                         navController.navigate(
                             SweetFocusDestinations.createSummaryRoute(s, f, b, totalFocusSessions)
@@ -291,7 +308,8 @@ fun SweetFocusNavGraph(
                             popUpTo(FOCUS) { inclusive = true }
                         }
                     },
-                    onSessionStopped = { studyViewModel.clearActiveSession() }
+                    onSessionStopped = { studyViewModel.clearActiveSession() },
+                    sessionImmersionController = sessionImmersionCoordinator
                 )
             }
             composable(route = SUMMARY_ROUTE_TEMPLATE) { backStackEntry ->
@@ -347,6 +365,7 @@ fun SweetFocusNavGraph(
                     backupController = backupCoordinator,
                     premiumController = premiumCoordinator,
                     reminderController = reminderCoordinator,
+                    sessionImmersionController = sessionImmersionCoordinator,
                     currentRoute = currentRoute,
                     onNavigate = onNavigate
                 )

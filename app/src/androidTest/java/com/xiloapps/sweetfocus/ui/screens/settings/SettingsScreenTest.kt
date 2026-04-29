@@ -18,6 +18,9 @@ import com.xiloapps.sweetfocus.data.premium.PremiumPaywallEntryPoint
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallState
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionUiState
+import com.xiloapps.sweetfocus.data.sessionimmersion.AmbientSoundPreset
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionController
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionUiState
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsController
 import com.xiloapps.sweetfocus.reminders.ReminderToggleResult
 import com.xiloapps.sweetfocus.reminders.ReminderUiState
@@ -210,17 +213,65 @@ class SettingsScreenTest {
         override fun close() = Unit
     }
 
+    private class FakeSessionImmersionController(
+        initialState: SessionImmersionUiState = SessionImmersionUiState()
+    ) : SessionImmersionController {
+        private val stateFlow = MutableStateFlow(initialState)
+        override val uiState: StateFlow<SessionImmersionUiState> = stateFlow
+
+        var autoAdvanceChanged: Boolean? = null
+        var transitionSoundChanged: Boolean? = null
+        var vibrationChanged: Boolean? = null
+        var ambientEnabledChanged: Boolean? = null
+
+        override fun setAutoAdvancePhases(enabled: Boolean) {
+            autoAdvanceChanged = enabled
+            stateFlow.value = stateFlow.value.copy(autoAdvancePhases = enabled)
+        }
+
+        override fun setTransitionSoundEnabled(enabled: Boolean) {
+            transitionSoundChanged = enabled
+            stateFlow.value = stateFlow.value.copy(transitionSoundEnabled = enabled)
+        }
+
+        override fun setVibrationEnabled(enabled: Boolean) {
+            vibrationChanged = enabled
+            stateFlow.value = stateFlow.value.copy(vibrationEnabled = enabled)
+        }
+
+        override fun setAmbientEnabled(enabled: Boolean) {
+            ambientEnabledChanged = enabled
+            stateFlow.value = stateFlow.value.copy(ambientEnabled = enabled)
+        }
+
+        override fun setAmbientSoundPreset(preset: AmbientSoundPreset) {
+            stateFlow.value = stateFlow.value.copy(ambientSoundPreset = preset)
+        }
+
+        override fun setAmbientVolume(volume: Int) {
+            stateFlow.value = stateFlow.value.copy(ambientVolume = volume)
+        }
+
+        override fun startAmbient() = Unit
+        override fun stopAmbient() = Unit
+        override fun playTransitionFeedback() = Unit
+        override fun playCompletionFeedback() = Unit
+        override fun release() = Unit
+    }
+
     @Test
     fun settingsScreen_rendersGuestAccountSectionAndSettingsContent() {
         val reminderController = FakeReminderController()
         val authController = FakeAuthController()
         val backupController = FakeBackupController()
+        val sessionImmersionController = FakeSessionImmersionController()
         composeTestRule.setContent {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = authController,
                     backupController = backupController,
-                    reminderController = reminderController
+                    reminderController = reminderController,
+                    sessionImmersionController = sessionImmersionController
                 )
             }
         }
@@ -240,10 +291,10 @@ class SettingsScreenTest {
         composeTestRule.onNodeWithTag("reminder_settings_section").assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.settings_daily_reminder_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.settings_daily_reminder_time_label)).assertIsDisplayed()
+        composeTestRule.onNodeWithTag("session_immersion_section").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.session_immersion_title)).assertIsDisplayed()
         settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_theme_title)))
         composeTestRule.onNodeWithText(context.getString(R.string.settings_theme_title)).assertIsDisplayed()
-        settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_sound_title)))
-        composeTestRule.onNodeWithText(context.getString(R.string.settings_sound_title)).assertIsDisplayed()
         settingsContent.performScrollToNode(hasText(context.getString(R.string.settings_about_title)))
         composeTestRule.onNodeWithText(context.getString(R.string.settings_about_title)).assertIsDisplayed()
         settingsContent.performScrollToNode(hasText(context.getString(R.string.premium_card_title)))
@@ -267,7 +318,8 @@ class SettingsScreenTest {
                 SettingsScreen(
                     authController = authController,
                     backupController = backupController,
-                    reminderController = FakeReminderController()
+                    reminderController = FakeReminderController(),
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }
@@ -292,7 +344,8 @@ class SettingsScreenTest {
                 SettingsScreen(
                     authController = authController,
                     backupController = backupController,
-                    reminderController = reminderController
+                    reminderController = reminderController,
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }
@@ -335,7 +388,8 @@ class SettingsScreenTest {
                 SettingsScreen(
                     authController = authController,
                     backupController = backupController,
-                    reminderController = FakeReminderController()
+                    reminderController = FakeReminderController(),
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }
@@ -353,7 +407,8 @@ class SettingsScreenTest {
                 SettingsScreen(
                     authController = FakeAuthController(),
                     backupController = FakeBackupController(),
-                    reminderController = reminderController
+                    reminderController = reminderController,
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }
@@ -373,7 +428,8 @@ class SettingsScreenTest {
                 SettingsScreen(
                     authController = FakeAuthController(),
                     backupController = FakeBackupController(),
-                    reminderController = reminderController
+                    reminderController = reminderController,
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }
@@ -394,7 +450,8 @@ class SettingsScreenTest {
                 SettingsScreen(
                     authController = FakeAuthController(),
                     backupController = FakeBackupController(),
-                    reminderController = reminderController
+                    reminderController = reminderController,
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }
@@ -406,13 +463,33 @@ class SettingsScreenTest {
     }
 
     @Test
+    fun settingsScreen_ambientRowOpensAmbientSheet() {
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                SettingsScreen(
+                    authController = FakeAuthController(),
+                    backupController = FakeBackupController(),
+                    reminderController = FakeReminderController(),
+                    sessionImmersionController = FakeSessionImmersionController()
+                )
+            }
+        }
+
+        val settingsContent = composeTestRule.onNodeWithTag("settings_content")
+        settingsContent.performScrollToNode(hasTestTag("session_ambient_row"))
+        composeTestRule.onNodeWithTag("session_ambient_row").performClick()
+        composeTestRule.onNodeWithTag("ambient_sound_sheet").assertIsDisplayed()
+    }
+
+    @Test
     fun settingsScreen_changeTheme_updatesState() {
         val reminderController = FakeReminderController()
         composeTestRule.setContent {
             SweetFocusTheme {
                 SettingsScreen(
                     authController = FakeAuthController(),
-                    reminderController = reminderController
+                    reminderController = reminderController,
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }
@@ -430,11 +507,14 @@ class SettingsScreenTest {
                     SettingsScreen(
                         authController = FakeAuthController(),
                         backupController = FakeBackupController(),
-                        reminderController = FakeReminderController()
+                        reminderController = FakeReminderController(),
+                        sessionImmersionController = FakeSessionImmersionController()
                     )
                 }
             }
 
+            composeTestRule.onNodeWithTag("settings_content")
+                .performScrollToNode(hasText(context.getString(R.string.settings_language_title)))
             composeTestRule.onNodeWithText(context.getString(R.string.settings_language_title))
                 .performClick()
 
@@ -469,7 +549,8 @@ class SettingsScreenTest {
                     authController = FakeAuthController(),
                     backupController = FakeBackupController(),
                     premiumController = premiumController,
-                    reminderController = FakeReminderController()
+                    reminderController = FakeReminderController(),
+                    sessionImmersionController = FakeSessionImmersionController()
                 )
             }
         }

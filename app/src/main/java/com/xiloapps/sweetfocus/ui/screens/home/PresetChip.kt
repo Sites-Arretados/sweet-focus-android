@@ -13,9 +13,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.theme.SoftPurple
 import com.xiloapps.sweetfocus.ui.theme.VeryLightLavender
@@ -46,7 +48,7 @@ internal fun PresetChip(
                 )
             )
             Text(
-                text = "Ã—${config.totalFocusSessions}",
+                text = stringResource(R.string.home_quick_preset_repeats, config.totalFocusSessions),
                 style = MaterialTheme.typography.bodySmall.copy(
                     fontWeight = FontWeight.Medium,
                     color = SoftPurple.copy(alpha = 0.7f),

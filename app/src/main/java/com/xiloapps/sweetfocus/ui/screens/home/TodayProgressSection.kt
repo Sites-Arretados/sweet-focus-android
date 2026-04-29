@@ -60,6 +60,7 @@ fun TodayProgressSection(
         Card(
             modifier = Modifier
                 .fillMaxWidth()
+                .testTag("today_progress_section")
                 .shadow(
                     elevation = 12.dp,
                     shape = RoundedCornerShape(20.dp),
@@ -104,10 +105,10 @@ fun TodayProgressSection(
                     modifier = Modifier
                         .weight(1f)
                         .testTag("streak_stat")
-            )
+                )
+            }
         }
     }
-}
 }
 
 @Composable

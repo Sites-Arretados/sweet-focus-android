@@ -48,11 +48,17 @@ import com.xiloapps.sweetfocus.auth.AuthCoordinator
 import com.xiloapps.sweetfocus.auth.AuthUiState
 import com.xiloapps.sweetfocus.data.local.preferences.AuthPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.ReminderPreferences
+import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionAmbientAudioPlayer
+import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionTransitionFeedbackPlayer
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionCoordinator
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionController
+import com.xiloapps.sweetfocus.data.sessionimmersion.SharedPreferencesSessionImmersionStore
 import com.xiloapps.sweetfocus.reminders.AndroidReminderScheduler
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsController
 import com.xiloapps.sweetfocus.reminders.ReminderSettingsCoordinator
 import com.xiloapps.sweetfocus.reminders.ReminderToggleResult
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
+import com.xiloapps.sweetfocus.ui.components.SessionAmbientSoundSheet
 import com.xiloapps.sweetfocus.ui.theme.DeepPurple
 import com.xiloapps.sweetfocus.ui.theme.Lilac
 import com.xiloapps.sweetfocus.ui.theme.SoftPink
@@ -67,12 +73,14 @@ fun SettingsScreen(
     backupController: CloudBackupController? = null,
     premiumController: PremiumSubscriptionController? = null,
     reminderController: ReminderSettingsController? = null,
+    sessionImmersionController: SessionImmersionController? = null,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {}
 ) {
     var selectedTheme by remember { mutableStateOf("Light") }
     var showBackupUpsell by remember { mutableStateOf(false) }
     var showReminderPermissionDialog by remember { mutableStateOf(false) }
+    var showSessionAmbientSheet by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
@@ -102,6 +110,14 @@ fun SettingsScreen(
         )
     }
     val reminderUiState by resolvedReminderController.uiState.collectAsState()
+    val resolvedSessionImmersionController = sessionImmersionController ?: remember(context) {
+        SessionImmersionCoordinator(
+            store = SharedPreferencesSessionImmersionStore(context),
+            ambientAudioPlayer = AndroidSessionAmbientAudioPlayer(context),
+            feedbackPlayer = AndroidSessionTransitionFeedbackPlayer(context)
+        )
+    }
+    val sessionImmersionUiState by resolvedSessionImmersionController.uiState.collectAsState()
 
     LaunchedEffect(resolvedReminderController) {
         resolvedReminderController.ensureNotificationChannel()
@@ -199,6 +215,22 @@ fun SettingsScreen(
                     resolvedReminderController.onNotificationPermissionGranted()
                     showReminderPermissionDialog = false
                 }
+            }
+        )
+    }
+
+    if (showSessionAmbientSheet) {
+        SessionAmbientSoundSheet(
+            uiState = sessionImmersionUiState,
+            onDismiss = { showSessionAmbientSheet = false },
+            onAmbientEnabledChange = { enabled ->
+                resolvedSessionImmersionController.setAmbientEnabled(enabled)
+            },
+            onPresetSelected = { preset ->
+                resolvedSessionImmersionController.setAmbientSoundPreset(preset)
+            },
+            onVolumeChange = { volume ->
+                resolvedSessionImmersionController.setAmbientVolume(volume)
             }
         )
     }
@@ -315,6 +347,20 @@ fun SettingsScreen(
                         ).show()
                     },
                     onRetryPermissionClick = { showReminderPermissionDialog = true }
+                )
+
+                SessionImmersionSection(
+                    uiState = sessionImmersionUiState,
+                    onAutoAdvanceChanged = { enabled ->
+                        resolvedSessionImmersionController.setAutoAdvancePhases(enabled)
+                    },
+                    onTransitionSoundChanged = { enabled ->
+                        resolvedSessionImmersionController.setTransitionSoundEnabled(enabled)
+                    },
+                    onVibrationChanged = { enabled ->
+                        resolvedSessionImmersionController.setVibrationEnabled(enabled)
+                    },
+                    onAmbientClick = { showSessionAmbientSheet = true }
                 )
 
                 SettingsList(
