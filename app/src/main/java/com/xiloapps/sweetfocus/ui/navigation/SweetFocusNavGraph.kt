@@ -26,7 +26,13 @@ import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import com.xiloapps.sweetfocus.data.local.preferences.AccountPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.OnboardingPreferences
+import com.xiloapps.sweetfocus.data.local.preferences.ReminderPreferences
+import com.xiloapps.sweetfocus.data.local.preferences.StreakMilestonePreferences
 import com.xiloapps.sweetfocus.data.repository.StudySessionRepository
+import com.xiloapps.sweetfocus.reminders.AndroidReminderScheduler
+import com.xiloapps.sweetfocus.reminders.ReminderSettingsCoordinator
+import com.xiloapps.sweetfocus.auth.AuthCoordinator
+import com.xiloapps.sweetfocus.data.local.preferences.AuthPreferences
 import com.xiloapps.sweetfocus.domain.model.AccountState
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.ui.components.SweetFocusSnackbar
@@ -63,6 +69,23 @@ fun SweetFocusNavGraph(
     val context = LocalContext.current
     val onboardingPreferences = remember(context) { OnboardingPreferences(context) }
     val accountPreferences = remember(context) { AccountPreferences(context) }
+    val streakMilestonePreferences = remember(context) { StreakMilestonePreferences(context) }
+    val reminderCoordinator = remember(context) {
+        ReminderSettingsCoordinator(
+            reminderStore = ReminderPreferences(context),
+            reminderScheduler = AndroidReminderScheduler(context),
+            notificationsPermissionChecker = {
+                if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.TIRAMISU) {
+                    true
+                } else {
+                    androidx.core.content.ContextCompat.checkSelfPermission(
+                        context,
+                        android.Manifest.permission.POST_NOTIFICATIONS
+                    ) == android.content.pm.PackageManager.PERMISSION_GRANTED
+                }
+            }
+        )
+    }
     val startDestination = remember(onboardingPreferences) {
         onboardingPreferences.initializeIfNeeded()
         if (onboardingPreferences.isOnboardingComplete()) HOME else ONBOARDING_NAME
@@ -76,7 +99,10 @@ fun SweetFocusNavGraph(
         factory = object : ViewModelProvider.Factory {
             @Suppress("UNCHECKED_CAST")
             override fun <T : ViewModel> create(modelClass: Class<T>): T {
-                return StudySessionViewModel(repository) as T
+                return StudySessionViewModel(
+                    repository = repository,
+                    milestoneStore = streakMilestonePreferences
+                ) as T
             }
         }
     )
@@ -94,7 +120,9 @@ fun SweetFocusNavGraph(
             when (event) {
                 is UiEvent.ShowSnackbar -> {
                     snackbarType = event.type
-                    val message = event.message ?: event.messageRes?.let { context.getString(it) } ?: ""
+                    val message = event.message ?: event.messageRes?.let {
+                        context.getString(it, *event.messageArgs.toTypedArray())
+                    } ?: ""
                     val actionLabel =
                         event.actionLabel ?: event.actionLabelRes?.let { context.getString(it) }
 
@@ -254,7 +282,10 @@ fun SweetFocusNavGraph(
             }
             composable(SETTINGS) {
                 SettingsScreen(
-                    accountState = accountState,
+                    authController = remember { 
+                        AuthCoordinator(authStore = AuthPreferences(context)) 
+                    },
+                    reminderController = reminderCoordinator,
                     currentRoute = currentRoute,
                     onNavigate = onNavigate
                 )

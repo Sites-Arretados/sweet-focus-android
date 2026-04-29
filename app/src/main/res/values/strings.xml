@@ -24,24 +24,35 @@
 
     <!-- Home -->
     <string name="hi_name">Hi, %1$s</string>
-    <string name="hi_there">Hi there</string>
+    <string name="hi_there">Hi</string>
     <string name="ready_to_focus">Ready to focus today?</string>
     <string name="quick_start_title">Quick Start</string>
     <string name="last_session_title">Last Session</string>
-    <string name="todays_progress_title">Today\'s Progress</string>
+    <string name="todays_progress_title">Today’s Progress</string>
+    <string name="home_today_title">Today</string>
+    <string name="home_weekly_title">This week</string>
+    <string name="home_weekly_subtitle">Steady progress, no pressure</string>
+    <string name="home_minutes_label">min</string>
+    <string name="home_active_days_label">active days</string>
+    <string name="home_streak_label_zero">Start here</string>
+    <string name="home_streak_label_single">Streak</string>
+    <string name="home_streak_label_multiple">Streak</string>
+    <string name="home_nudge_start_today">A little focus today already counts.</string>
+    <string name="home_nudge_keep_streak">A short session still helps keep your rhythm.</string>
+    <string name="home_nudge_progress_today">Good to see your progress today.</string>
     <string name="sessions_label">Sessions</string>
     <string name="total_focus_label">Total Focus</string>
     <string name="total_sessions_label">Total Sessions</string>
     <string name="focus_time_label">Focus Time</string>
     <string name="break_time_label">Break Time</string>
-    <string name="streak_label">Day Streak</string>
+    <string name="streak_label">Days in a row</string>
     <string name="streak_content_description">%1$d-day streak</string>
     <string name="home_quote">Small steps every day lead to big results</string>
     <string name="duration_minutes_short">%1$d min</string>
 
     <!-- Create Session -->
     <string name="create_session_title">Create Session</string>
-    <string name="create_session_subtitle">Set up your focus time</string>
+    <string name="create_session_subtitle">Configure your focus time</string>
     <string name="create_session_stopwatch_subtitle">Track your study time freely</string>
     <string name="subject_label">Subject</string>
     <string name="subject_placeholder">What are you studying?</string>
@@ -55,10 +66,10 @@
     <string name="deep_focus_default">Deep Focus</string>
     <string name="personal_productivity_default">Personal Productivity</string>
     <string name="discard_dialog_title">Discard session setup?</string>
-    <string name="discard_dialog_message">Your changes won\'t be saved.</string>
+    <string name="discard_dialog_message">Your changes won’t be saved.</string>
     <string name="session_summary_bar_total">Total: %1$s (%2$s)</string>
     <string name="session_summary_details">%1$d × %2$dmin focus + %3$d × %4$dmin break</string>
-    <string name="stopwatch_tip">You can stop the session anytime. No limits!</string>
+    <string name="stopwatch_tip">You can stop the session anytime. No limits.</string>
 
     <!-- Timer -->
     <string name="timer_relax_phase">Relax</string>
@@ -72,9 +83,9 @@
     <string name="timer_session_progress">Session %1$d of %2$d</string>
     <string name="stop_dialog_title">Stop session?</string>
     <string name="stop_dialog_message">Your current progress will be lost if you leave now.</string>
-    <string name="focus_idle_title">No Active Session</string>
+    <string name="focus_idle_title">No active session</string>
     <string name="focus_idle_message">Start a new focus session to begin tracking your study time</string>
-    <string name="focus_idle_cta">Create Session</string>
+    <string name="focus_idle_cta">Create session</string>
 
     <!-- Summary -->
     <string name="summary_well_done">Well done! 🌸</string>
@@ -91,18 +102,30 @@
     <!-- Statistics -->
     <string name="statistics_title">Study Statistics</string>
     <string name="statistics_subtitle">Track your productivity and growth 🌸</string>
-    <string name="statistics_empty_title">No data to show</string>
-    <string name="statistics_empty_message">Complete your first focus session to see your study statistics</string>
+    <string name="statistics_empty_title">No data to display</string>
+    <string name="statistics_empty_message">Complete your first focus session to see your statistics</string>
     <string name="study_by_subject_title">Study by Subject</string>
 
     <!-- Settings -->
     <string name="settings_title">Settings</string>
     <string name="settings_notifications_title">Notifications</string>
     <string name="settings_notifications_subtitle">Manage alerts and sounds</string>
+    <string name="settings_daily_reminder_title">Daily reminder</string>
+    <string name="settings_daily_reminder_subtitle">Get a gentle reminder to focus each day.</string>
+    <string name="settings_daily_reminder_time_label">Preferred time</string>
+    <string name="settings_daily_reminder_tone_label">Reminder tone</string>
+    <string name="settings_daily_reminder_tone_default">Soft chime</string>
+    <string name="settings_daily_reminder_helper">Optional. You can change this anytime.</string>
+    <string name="settings_reminder_disabled_title">Reminders off</string>
+    <string name="settings_reminder_disabled_body">Sweet Focus will stay quiet until you turn reminders on.</string>
+    <string name="settings_reminder_permission_denied_title">Reminders need permission</string>
+    <string name="settings_reminder_permission_denied_body">Allow notifications to receive your daily reminder at the time you choose.</string>
+    <string name="settings_reminder_retry_cta">Allow reminders</string>
     <string name="settings_theme_title">App Theme</string>
     <string name="settings_theme_subtitle">Customise visual appearance</string>
     <string name="theme_light">Light</string>
     <string name="theme_dark">Dark</string>
+    <string name="settings_theme_dark">Dark</string>
     <string name="settings_sound_title">Sound &amp; Haptics</string>
     <string name="settings_sound_subtitle">Adjust focus timer sounds</string>
     <string name="settings_about_title">About Sweet Focus</string>
@@ -111,14 +134,26 @@
     <string name="premium_card_subtitle">Remove ads &amp; unlock themes</string>
     <string name="settings_language_title">Language</string>
     <string name="settings_language_subtitle">Choose your preferred language</string>
-    <string name="settings_account_guest_title">Using Sweet Focus as a guest</string>
-    <string name="settings_account_guest_subtitle">Stay local for now and connect an account later for cloud features.</string>
-    <string name="settings_account_guest_local_only">Your data is stored locally on this device.</string>
-    <string name="settings_account_connect_cta">Connect account</string>
+    <string name="settings_account_guest_title">Guest mode</string>
+    <string name="settings_account_guest_subtitle">Using Sweet Focus locally</string>
+    <string name="settings_account_guest_local_only">Your progress is saved on this device. Sign in only if you want backup, sync, or restore.</string>
+    <string name="settings_account_connect_cta">Sign in with Google</string>
+    <string name="settings_account_connected_status">Connected with Google. Your progress is ready to sync and restore when cloud features are available.</string>
+    <string name="settings_account_manage_cta">Manage account</string>
+    <string name="settings_account_sign_out_cta">Sign out</string>
+    <string name="settings_account_connected_avatar_alt">User profile picture</string>
     <string name="account_required_dialog_title">Sign-in will be needed for cloud features</string>
     <string name="account_required_dialog_message">Cloud sync, backup, and cross-device access will use Google Sign-In when this feature is available.</string>
     <string name="account_required_dialog_primary_cta">Google Sign-In</string>
     <string name="account_required_dialog_not_now">Not now</string>
+    <string name="reminder_permission_title">Gentle reminders</string>
+    <string name="reminder_permission_body">Sweet Focus can remind you at your chosen time, so it is easier to keep a calm rhythm.</string>
+    <string name="reminder_permission_point_optional">Fully optional</string>
+    <string name="reminder_permission_point_change_anytime">Change or turn off anytime</string>
+    <string name="reminder_permission_point_only_if_allowed">No reminders unless you allow them</string>
+    <string name="reminder_permission_allow">Allow reminders</string>
+    <string name="reminder_permission_not_now">Not now</string>
+    <string name="reminder_permission_note">Next: Android will ask for notification permission.</string>
     <string name="language_english_short">English</string>
     <string name="language_portuguese_short">Portuguese</string>
     <string name="language_spanish_short">Spanish</string>
@@ -144,6 +179,13 @@
 
     <!-- Snackbars -->
     <string name="snackbar_session_saved">Session saved successfully</string>
+    <string name="snackbar_streak_milestone">You reached a %1$d-day streak</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders_name">Daily reminders</string>
+    <string name="notification_channel_reminders_description">Gentle Sweet Focus reminders you can change anytime.</string>
+    <string name="notification_daily_reminder_title">Time for a focus session</string>
+    <string name="notification_daily_reminder_body">One short session still counts today.</string>
 
     <!-- Time Formatting -->
     <string name="time_format_h_m">%1$dh %2$dmin</string>
@@ -153,16 +195,17 @@
     <plurals name="plural_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
-        <item quantity="many">%1$d minutes</item>
     </plurals>
     <plurals name="plural_sessions">
         <item quantity="one">%1$d session</item>
         <item quantity="other">%1$d sessions</item>
-        <item quantity="many">%1$d sessions</item>
     </plurals>
     <plurals name="plural_hours">
         <item quantity="one">%1$d hour</item>
         <item quantity="other">%1$d hours</item>
-        <item quantity="many">%1$d hours</item>
+    </plurals>
+    <plurals name="home_streak_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
     </plurals>
 </resources>

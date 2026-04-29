@@ -29,6 +29,17 @@
     <string name="quick_start_title">Início Rápido</string>
     <string name="last_session_title">Última Sessão</string>
     <string name="todays_progress_title">Progresso de Hoje</string>
+    <string name="home_today_title">Hoje</string>
+    <string name="home_weekly_title">Esta semana</string>
+    <string name="home_weekly_subtitle">Progresso constante, sem pressão</string>
+    <string name="home_minutes_label">min</string>
+    <string name="home_active_days_label">dias ativos</string>
+    <string name="home_streak_label_zero">Comece aqui</string>
+    <string name="home_streak_label_single">Sequência</string>
+    <string name="home_streak_label_multiple">Sequência</string>
+    <string name="home_nudge_start_today">Um pouco de foco hoje já conta.</string>
+    <string name="home_nudge_keep_streak">Uma sessão curta já ajuda a manter seu ritmo.</string>
+    <string name="home_nudge_progress_today">Bom ver seu progresso hoje.</string>
     <string name="sessions_label">Sessões</string>
     <string name="total_focus_label">Foco Total</string>
     <string name="total_sessions_label">Total de Sessões</string>
@@ -99,11 +110,23 @@
     <string name="settings_title">Configurações</string>
     <string name="settings_notifications_title">Notificações</string>
     <string name="settings_notifications_subtitle">Gerenciar alertas e sons</string>
+    <string name="settings_daily_reminder_title">Lembrete diário</string>
+    <string name="settings_daily_reminder_subtitle">Receba um lembrete suave para focar todos os dias.</string>
+    <string name="settings_daily_reminder_time_label">Horário preferido</string>
+    <string name="settings_daily_reminder_tone_label">Tom do lembrete</string>
+    <string name="settings_daily_reminder_tone_default">Sino suave</string>
+    <string name="settings_daily_reminder_helper">Opcional. Você pode mudar isso quando quiser.</string>
+    <string name="settings_reminder_disabled_title">Lembretes desligados</string>
+    <string name="settings_reminder_disabled_body">O Sweet Focus vai continuar em silêncio até você ativar os lembretes.</string>
+    <string name="settings_reminder_permission_denied_title">Os lembretes precisam de permissão</string>
+    <string name="settings_reminder_permission_denied_body">Permita notificações para receber seu lembrete diário no horário que você escolher.</string>
+    <string name="settings_reminder_retry_cta">Permitir lembretes</string>
     <string name="settings_theme_title">Tema do App</string>
     <string name="settings_theme_subtitle">Personalizar aparência visual</string>
     <string name="theme_light">Claro</string>
-    <string name="theme_dark">Descuro</string>
-    <string name="settings_sound_title">Sound e Toque</string>
+    <string name="theme_dark">Escuro</string>
+    <string name="settings_theme_dark">Escuro</string>
+    <string name="settings_sound_title">Sons e Toques</string>
     <string name="settings_sound_subtitle">Ajustar sons do timer de foco</string>
     <string name="settings_about_title">Sobre o Sweet Focus</string>
     <string name="settings_about_subtitle">Versão %1$s</string>
@@ -111,16 +134,28 @@
     <string name="premium_card_subtitle">Remover anúncios e desbloquear temas</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_subtitle">Escolha seu idioma preferido</string>
-    <string name="settings_account_guest_title">Usando o Sweet Focus como convidado</string>
-    <string name="settings_account_guest_subtitle">Continue no modo local por enquanto e conecte uma conta depois para recursos em nuvem.</string>
-    <string name="settings_account_guest_local_only">Seus dados estÃ£o salvos localmente neste dispositivo.</string>
-    <string name="settings_account_connect_cta">Conectar conta</string>
-    <string name="account_required_dialog_title">O login serÃ¡ necessÃ¡rio para recursos em nuvem</string>
-    <string name="account_required_dialog_message">SincronizaÃ§Ã£o, backup e acesso em outros dispositivos usarÃ£o Google Sign-In quando esse recurso estiver disponÃ­vel.</string>
+    <string name="settings_account_guest_title">Modo convidado</string>
+    <string name="settings_account_guest_subtitle">Usando o Sweet Focus localmente</string>
+    <string name="settings_account_guest_local_only">Seu progresso está salvo neste dispositivo. Entre apenas se quiser backup, sincronização ou restauração.</string>
+    <string name="settings_account_connect_cta">Entrar com o Google</string>
+    <string name="settings_account_connected_status">Conectado com o Google. Seu progresso está pronto para sincronizar e restaurar quando os recursos de nuvem estiverem disponíveis.</string>
+    <string name="settings_account_manage_cta">Gerenciar conta</string>
+    <string name="settings_account_sign_out_cta">Sair</string>
+    <string name="settings_account_connected_avatar_alt">Foto de perfil do usuário</string>
+    <string name="account_required_dialog_title">O login será necessário para recursos em nuvem</string>
+    <string name="account_required_dialog_message">Sincronização, backup e acesso em outros dispositivos usarão Google Sign-In quando esse recurso estiver disponível.</string>
     <string name="account_required_dialog_primary_cta">Google Sign-In</string>
-    <string name="account_required_dialog_not_now">Agora nÃ£o</string>
-    <string name="language_english_short">InglÃªs</string>
-    <string name="language_portuguese_short">PortuguÃªs</string>
+    <string name="account_required_dialog_not_now">Agora não</string>
+    <string name="reminder_permission_title">Lembretes suaves</string>
+    <string name="reminder_permission_body">O Sweet Focus pode lembrar você no horário escolhido para ajudar a manter um ritmo calmo.</string>
+    <string name="reminder_permission_point_optional">Totalmente opcional</string>
+    <string name="reminder_permission_point_change_anytime">Você pode mudar ou desligar quando quiser</string>
+    <string name="reminder_permission_point_only_if_allowed">Não haverá lembretes sem sua permissão</string>
+    <string name="reminder_permission_allow">Permitir lembretes</string>
+    <string name="reminder_permission_not_now">Agora não</string>
+    <string name="reminder_permission_note">Em seguida, o Android vai pedir a permissão de notificações.</string>
+    <string name="language_english_short">Inglês</string>
+    <string name="language_portuguese_short">Português</string>
     <string name="language_spanish_short">Espanhol</string>
 
     <!-- Onboarding -->
@@ -144,6 +179,13 @@
 
     <!-- Snackbars -->
     <string name="snackbar_session_saved">Sessão salva com sucesso</string>
+    <string name="snackbar_streak_milestone">Você alcançou %1$d dias seguidos</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders_name">Lembretes diários</string>
+    <string name="notification_channel_reminders_description">Lembretes suaves do Sweet Focus que você pode mudar quando quiser.</string>
+    <string name="notification_daily_reminder_title">Hora de uma sessão de foco</string>
+    <string name="notification_daily_reminder_body">Uma sessão curta já conta hoje.</string>
 
     <!-- Time Formatting -->
     <string name="time_format_h_m">%1$dh %2$dmin</string>
@@ -153,16 +195,17 @@
     <plurals name="plural_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="other">%1$d minutos</item>
-        <item quantity="many">%1$d minutos</item>
     </plurals>
     <plurals name="plural_sessions">
         <item quantity="one">%1$d sessão</item>
         <item quantity="other">%1$d sessões</item>
-        <item quantity="many">%1$d sessões</item>
     </plurals>
     <plurals name="plural_hours">
         <item quantity="one">%1$d hora</item>
         <item quantity="other">%1$d horas</item>
-        <item quantity="many">%1$d horas</item>
+    </plurals>
+    <plurals name="home_streak_days">
+        <item quantity="one">%1$d dia</item>
+        <item quantity="other">%1$d dias</item>
     </plurals>
 </resources>

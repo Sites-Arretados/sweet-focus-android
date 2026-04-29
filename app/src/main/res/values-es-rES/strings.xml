@@ -2,17 +2,17 @@
     <string name="app_name">Sweet Focus</string>
 
     <!-- Navigation -->
-    <string name="bottom_nav_home">Inicio</string>
+    <string name="bottom_nav_home">Home</string>
     <string name="bottom_nav_focus">Enfoque</string>
     <string name="bottom_nav_history">Historial</string>
     <string name="bottom_nav_stats">Estadísticas</string>
-    <string name="bottom_nav_settings">Configuración</string>
+    <string name="bottom_nav_settings">Ajustes</string>
 
     <!-- Buttons -->
     <string name="btn_start">Iniciar</string>
     <string name="btn_pause">Pausar</string>
-    <string name="btn_resume">Reanudar</string>
-    <string name="btn_stop">Detener</string>
+    <string name="btn_resume">Continuar</string>
+    <string name="btn_stop">Parar</string>
     <string name="btn_cancel">Cancelar</string>
     <string name="btn_discard">Descartar</string>
     <string name="btn_save_session">Guardar sesión</string>
@@ -29,21 +29,32 @@
     <string name="quick_start_title">Inicio rápido</string>
     <string name="last_session_title">Última sesión</string>
     <string name="todays_progress_title">Progreso de hoy</string>
+    <string name="home_today_title">Hoy</string>
+    <string name="home_weekly_title">Esta semana</string>
+    <string name="home_weekly_subtitle">Progreso constante, sin presión</string>
+    <string name="home_minutes_label">min</string>
+    <string name="home_active_days_label">días activos</string>
+    <string name="home_streak_label_zero">Empieza aquí</string>
+    <string name="home_streak_label_single">Racha</string>
+    <string name="home_streak_label_multiple">Racha</string>
+    <string name="home_nudge_start_today">Un poco de enfoque hoy ya cuenta.</string>
+    <string name="home_nudge_keep_streak">Una sesión corta ya ayuda a mantener tu ritmo.</string>
+    <string name="home_nudge_progress_today">Qué bueno ver tu progreso hoy.</string>
     <string name="sessions_label">Sesiones</string>
     <string name="total_focus_label">Enfoque total</string>
-    <string name="total_sessions_label">Sesiones totales</string>
+    <string name="total_sessions_label">Total de sesiones</string>
     <string name="focus_time_label">Tiempo de enfoque</string>
     <string name="break_time_label">Tiempo de descanso</string>
-    <string name="streak_label">Racha</string>
+    <string name="streak_label">Días seguidos</string>
     <string name="streak_content_description">racha de %1$d día</string>
-    <string name="home_quote">Los pequeños pasos cada día conducen a grandes resultados</string>
+    <string name="home_quote">Pequeños pasos cada día llevan a grandes resultados</string>
     <string name="duration_minutes_short">%1$d min</string>
 
     <!-- Create Session -->
     <string name="create_session_title">Crear sesión</string>
     <string name="create_session_subtitle">Configura tu tiempo de enfoque</string>
-    <string name="create_session_stopwatch_subtitle">Registra tu tiempo de estudio libremente</string>
-    <string name="subject_label">Asignatura</string>
+    <string name="create_session_stopwatch_subtitle">Sigue tu tiempo de estudio libremente</string>
+    <string name="subject_label">Materia</string>
     <string name="subject_placeholder">¿Qué estás estudiando?</string>
     <string name="session_mode_timer">Temporizador</string>
     <string name="session_mode_stopwatch">Cronómetro</string>
@@ -58,26 +69,26 @@
     <string name="discard_dialog_message">Tus cambios no se guardarán.</string>
     <string name="session_summary_bar_total">Total: %1$s (%2$s)</string>
     <string name="session_summary_details">%1$d × %2$dmin de enfoque + %3$d × %4$dmin de descanso</string>
-    <string name="stopwatch_tip">Puedes detener la sesión en cualquier momento. Sin límites.</string>
+    <string name="stopwatch_tip">Puedes parar la sesión en cualquier momento. Sin límites.</string>
 
     <!-- Timer -->
-    <string name="timer_relax_phase">Relajarse</string>
-    <string name="timer_status_tracking">Registrando tiempo</string>
-    <string name="timer_status_focusing">Enfocándose</string>
-    <string name="timer_status_break">Tiempo de descanso ☕</string>
+    <string name="timer_relax_phase">Relájate</string>
+    <string name="timer_status_tracking">Siguiendo tiempo</string>
+    <string name="timer_status_focusing">Enfocando</string>
+    <string name="timer_status_break">Hora de descansar ☕</string>
     <string name="timer_status_completed">Completado</string>
     <string name="timer_status_paused">Pausado</string>
-    <string name="timer_status_ready">Listo para enfocarse</string>
-    <string name="timer_status_ready_stopwatch">Listo para registrar</string>
+    <string name="timer_status_ready">Listo para enfocarte</string>
+    <string name="timer_status_ready_stopwatch">Listo para seguir</string>
     <string name="timer_session_progress">Sesión %1$d de %2$d</string>
-    <string name="stop_dialog_title">¿Detener sesión?</string>
+    <string name="stop_dialog_title">¿Parar sesión?</string>
     <string name="stop_dialog_message">Tu progreso actual se perderá si sales ahora.</string>
-    <string name="focus_idle_title">No hay sesión activa</string>
-    <string name="focus_idle_message">Inicia una nueva sesión de enfoque para empezar a registrar tu tiempo de estudio</string>
+    <string name="focus_idle_title">Ninguna sesión activa</string>
+    <string name="focus_idle_message">Inicia una nueva sesión de enfoque para empezar a seguir tu tiempo de estudio</string>
     <string name="focus_idle_cta">Crear sesión</string>
 
     <!-- Summary -->
-    <string name="summary_well_done">¡Bien hecho! 🌸</string>
+    <string name="summary_well_done">¡Muy bien! 🌸</string>
     <string name="summary_subtitle">Has completado una sesión de enfoque</string>
     <string name="summary_focus_time">Tiempo de enfoque</string>
     <string name="summary_break_time">Tiempo de descanso</string>
@@ -85,7 +96,7 @@
 
     <!-- History -->
     <string name="history_title">Historial</string>
-    <string name="history_empty_title">Aún no hay sesiones</string>
+    <string name="history_empty_title">Ninguna sesión todavía</string>
     <string name="history_empty_message">Inicia tu primera sesión de enfoque y aparecerá aquí</string>
 
     <!-- Statistics -->
@@ -93,16 +104,28 @@
     <string name="statistics_subtitle">Sigue tu productividad y crecimiento 🌸</string>
     <string name="statistics_empty_title">No hay datos para mostrar</string>
     <string name="statistics_empty_message">Completa tu primera sesión de enfoque para ver tus estadísticas</string>
-    <string name="study_by_subject_title">Estudio por asignatura</string>
+    <string name="study_by_subject_title">Estudio por materia</string>
 
     <!-- Settings -->
     <string name="settings_title">Ajustes</string>
     <string name="settings_notifications_title">Notificaciones</string>
     <string name="settings_notifications_subtitle">Gestionar alertas y sonidos</string>
+    <string name="settings_daily_reminder_title">Recordatorio diario</string>
+    <string name="settings_daily_reminder_subtitle">Recibe un recordatorio suave para enfocarte cada día.</string>
+    <string name="settings_daily_reminder_time_label">Hora preferida</string>
+    <string name="settings_daily_reminder_tone_label">Tono del recordatorio</string>
+    <string name="settings_daily_reminder_tone_default">Campana suave</string>
+    <string name="settings_daily_reminder_helper">Opcional. Puedes cambiarlo cuando quieras.</string>
+    <string name="settings_reminder_disabled_title">Recordatorios apagados</string>
+    <string name="settings_reminder_disabled_body">Sweet Focus seguirá en silencio hasta que actives los recordatorios.</string>
+    <string name="settings_reminder_permission_denied_title">Los recordatorios necesitan permiso</string>
+    <string name="settings_reminder_permission_denied_body">Permite las notificaciones para recibir tu recordatorio diario a la hora que elijas.</string>
+    <string name="settings_reminder_retry_cta">Permitir recordatorios</string>
     <string name="settings_theme_title">Tema de la aplicación</string>
     <string name="settings_theme_subtitle">Personalizar apariencia visual</string>
     <string name="theme_light">Claro</string>
     <string name="theme_dark">Oscuro</string>
+    <string name="settings_theme_dark">Oscuro</string>
     <string name="settings_sound_title">Sonido y háptica</string>
     <string name="settings_sound_subtitle">Ajustar sonidos del temporizador</string>
     <string name="settings_about_title">Acerca de Sweet Focus</string>
@@ -111,39 +134,58 @@
     <string name="premium_card_subtitle">Eliminar anuncios y desbloquear temas</string>
     <string name="settings_language_title">Idioma</string>
     <string name="settings_language_subtitle">Elige tu idioma preferido</string>
-    <string name="settings_account_guest_title">Usando Sweet Focus como invitado</string>
-    <string name="settings_account_guest_subtitle">Sigue en local por ahora y conecta una cuenta mÃ¡s adelante para funciones en la nube.</string>
-    <string name="settings_account_guest_local_only">Tus datos estÃ¡n guardados localmente en este dispositivo.</string>
-    <string name="settings_account_connect_cta">Conectar cuenta</string>
-    <string name="account_required_dialog_title">El inicio de sesiÃ³n harÃ¡ falta para las funciones en la nube</string>
-    <string name="account_required_dialog_message">La sincronizaciÃ³n, las copias de seguridad y el acceso entre dispositivos usarÃ¡n Google Sign-In cuando esta funciÃ³n estÃ© disponible.</string>
+    <string name="settings_account_guest_title">Modo invitado</string>
+    <string name="settings_account_guest_subtitle">Usando Sweet Focus localmente</string>
+    <string name="settings_account_guest_local_only">Tu progreso se guarda en este dispositivo. Inicia sesión solo si quieres copia de seguridad, sincronización o restauración.</string>
+    <string name="settings_account_connect_cta">Iniciar sesión con Google</string>
+    <string name="settings_account_connected_status">Conectado con Google. Tu progreso está listo para sincronizarse y restaurarse cuando las funciones en la nube estén disponibles.</string>
+    <string name="settings_account_manage_cta">Gestionar cuenta</string>
+    <string name="settings_account_sign_out_cta">Cerrar sesión</string>
+    <string name="settings_account_connected_avatar_alt">Foto de perfil de usuario</string>
+    <string name="account_required_dialog_title">El inicio de sesión será necesario para funciones en la nube</string>
+    <string name="account_required_dialog_message">La sincronización, copia de seguridad y acceso entre dispositivos usarán Google Sign-In cuando esta función esté disponible.</string>
     <string name="account_required_dialog_primary_cta">Google Sign-In</string>
     <string name="account_required_dialog_not_now">Ahora no</string>
-    <string name="language_english_short">InglÃ©s</string>
-    <string name="language_portuguese_short">PortuguÃ©s</string>
-    <string name="language_spanish_short">EspaÃ±ol</string>
+    <string name="reminder_permission_title">Recordatorios suaves</string>
+    <string name="reminder_permission_body">Sweet Focus puede recordarte a la hora que elijas para ayudarte a mantener un ritmo tranquilo.</string>
+    <string name="reminder_permission_point_optional">Totalmente opcional</string>
+    <string name="reminder_permission_point_change_anytime">Puedes cambiarlo o apagarlo cuando quieras</string>
+    <string name="reminder_permission_point_only_if_allowed">No habrá recordatorios si no los permites</string>
+    <string name="reminder_permission_allow">Permitir recordatorios</string>
+    <string name="reminder_permission_not_now">Ahora no</string>
+    <string name="reminder_permission_note">Lo siguiente será el permiso de notificaciones de Android.</string>
+    <string name="language_english_short">Inglés</string>
+    <string name="language_portuguese_short">Portugués</string>
+    <string name="language_spanish_short">Español</string>
 
     <!-- Onboarding -->
     <string name="onboarding_name_title">Te damos la bienvenida a Sweet Focus</string>
     <string name="onboarding_name_subtitle">Vamos a hacer que tu primera sesión se sienta más personal.</string>
     <string name="onboarding_name_prompt">¿Cómo quieres que te llamemos?</string>
     <string name="onboarding_name_placeholder">Tu nombre o apodo</string>
-    <string name="onboarding_name_helper">Podrás cambiarlo más adelante cuando quieras.</string>
+    <string name="onboarding_name_helper">Puedes cambiar esto después, cuando quieras.</string>
     <string name="onboarding_name_continue">Continuar</string>
-    <string name="onboarding_intro_title">Encantados de conocerte, %1$s</string>
-    <string name="onboarding_intro_subtitle">Sweet Focus está pensado para ayudarte a entrar en flow rápido, mantener la constancia y ver tu progreso con el tiempo.</string>
+    <string name="onboarding_intro_title">Qué gusto verte por aquí, %1$s</string>
+    <string name="onboarding_intro_subtitle">Sweet Focus fue hecho para ayudarte a entrar en ritmo rápido, mantener la constancia y ver tu progreso a lo largo del tiempo.</string>
     <string name="onboarding_intro_finish">Empezar a usar Sweet Focus</string>
     <string name="onboarding_value_focus_title">Sesiones de enfoque</string>
-    <string name="onboarding_value_focus_body">Prepara una sesión de estudio en segundos y entra directo en trabajo profundo.</string>
+    <string name="onboarding_value_focus_body">Configura una sesión de estudio en segundos y ve directo a lo que importa.</string>
     <string name="onboarding_value_timer_title">Temporizador o cronómetro</string>
-    <string name="onboarding_value_timer_body">Elige bloques estructurados de enfoque o registra el tiempo con más libertad.</string>
-    <string name="onboarding_value_streak_title">Constancia que se mantiene</string>
-    <string name="onboarding_value_streak_body">Mantén tu ritmo con rachas que premian volver cada día.</string>
-    <string name="onboarding_value_progress_title">Progreso que se nota</string>
-    <string name="onboarding_value_progress_body">Mira cómo crecen tus sesiones, tu tiempo invertido y tu impulso.</string>
+    <string name="onboarding_value_timer_body">Elige bloques de enfoque estructurados o sigue el tiempo con más libertad.</string>
+    <string name="onboarding_value_streak_title">Constancia que permanece</string>
+    <string name="onboarding_value_streak_body">Mantén tu ritmo con rachas que valoran la presencia frecuente.</string>
+    <string name="onboarding_value_progress_title">Progresso visible</string>
+    <string name="onboarding_value_progress_body">Mira tus sesiones, el tiempo invertido y tu evolución tomando forma.</string>
 
     <!-- Snackbars -->
     <string name="snackbar_session_saved">Sesión guardada con éxito</string>
+    <string name="snackbar_streak_milestone">Has alcanzado %1$d días seguidos</string>
+
+    <!-- Notifications -->
+    <string name="notification_channel_reminders_name">Recordatorios diarios</string>
+    <string name="notification_channel_reminders_description">Recordatorios suaves de Sweet Focus que puedes cambiar cuando quieras.</string>
+    <string name="notification_daily_reminder_title">Hora de una sesión de enfoque</string>
+    <string name="notification_daily_reminder_body">Una sesión corta ya cuenta hoy.</string>
 
     <!-- Time Formatting -->
     <string name="time_format_h_m">%1$dh %2$dmin</string>
@@ -153,16 +195,17 @@
     <plurals name="plural_minutes">
         <item quantity="one">%1$d minuto</item>
         <item quantity="other">%1$d minutos</item>
-        <item quantity="many">%1$d minutos</item>
     </plurals>
     <plurals name="plural_sessions">
         <item quantity="one">%1$d sesión</item>
         <item quantity="other">%1$d sesiones</item>
-        <item quantity="many">%1$d sesiones</item>
     </plurals>
     <plurals name="plural_hours">
         <item quantity="one">%1$d hora</item>
         <item quantity="other">%1$d horas</item>
-        <item quantity="many">%1$d horas</item>
+    </plurals>
+    <plurals name="home_streak_days">
+        <item quantity="one">%1$d día</item>
+        <item quantity="other">%1$d días</item>
     </plurals>
 </resources>

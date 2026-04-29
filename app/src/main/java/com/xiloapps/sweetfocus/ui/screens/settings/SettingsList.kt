@@ -11,8 +11,6 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
@@ -21,8 +19,6 @@ import com.xiloapps.sweetfocus.ui.theme.*
 
 @Composable
 internal fun SettingsList(
-    notificationsEnabled: Boolean,
-    onNotificationsToggle: (Boolean) -> Unit,
     selectedTheme: String,
     onThemeChange: (String) -> Unit,
     selectedLanguage: String,
@@ -50,37 +46,8 @@ internal fun SettingsList(
             ),
         shape = RoundedCornerShape(20.dp),
         color = Color.White
-    ) {
+        ) {
         Column(modifier = Modifier.padding(vertical = 4.dp)) {
-            SettingsRow(
-                icon = Icons.Rounded.Notifications,
-                iconContainerColor = VeryLightLavender,
-                title = stringResource(R.string.settings_notifications_title),
-                subtitle = stringResource(R.string.settings_notifications_subtitle),
-                action = {
-                    Switch(
-                        checked = notificationsEnabled,
-                        onCheckedChange = onNotificationsToggle,
-                        colors = SwitchDefaults.colors(
-                            checkedThumbColor = Color.White,
-                            checkedTrackColor = SoftPurple,
-                            uncheckedThumbColor = Color.White,
-                            uncheckedTrackColor = Color(0xFFE0D4F0),
-                            uncheckedBorderColor = Color.Transparent
-                        ),
-                        modifier = Modifier
-                            .graphicsLayer(scaleX = 0.8f, scaleY = 0.8f)
-                            .testTag("notifications_switch")
-                    )
-                }
-            )
-
-            HorizontalDivider(
-                modifier = Modifier.padding(horizontal = 18.dp),
-                thickness = 1.dp,
-                color = VeryLightLavender
-            )
-
             SettingsRow(
                 icon = Icons.Rounded.Palette,
                 iconContainerColor = VeryLightPink,
@@ -88,7 +55,7 @@ internal fun SettingsList(
                 subtitle = stringResource(R.string.settings_theme_subtitle),
                 action = {
                     val lightLabel = stringResource(R.string.theme_light)
-                    val darkLabel = stringResource(R.string.theme_dark)
+                    val darkLabel = stringResource(R.string.settings_theme_dark)
                     SegmentedControl(
                         options = listOf(lightLabel, darkLabel),
                         selectedOption = if (selectedTheme == "Light") lightLabel else darkLabel,

@@ -11,6 +11,7 @@ import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import com.xiloapps.sweetfocus.ui.viewmodel.FakeStudySessionRepository
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 import java.time.LocalDate
+import java.time.ZoneId
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -60,22 +61,34 @@ class HomeScreenTest {
 
     @Test
     fun homeScreen_displaysStatsCard() {
+        val today = LocalDate.of(2026, 4, 28)
+        val repository = FakeStudySessionRepository { today }
+        repository.setSessions(
+            listOf(
+                StudySession("1", "Math", 50, 5, 1, atLocalNoon(today)),
+                StudySession("2", "Design", 25, 5, 1, atLocalNoon(today.minusDays(1)))
+            )
+        )
+        repository.setDailyStreak(DailyStreak(currentStreak = 2, lastSessionDate = today))
+        val viewModel = StudySessionViewModel(repository, todayProvider = { today })
+
         composeTestRule.setContent {
             SweetFocusTheme {
-                HomeScreen()
+                HomeScreen(studyViewModel = viewModel)
             }
         }
 
-        composeTestRule.onNodeWithText(context.getString(R.string.todays_progress_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.home_today_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.total_focus_label)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.duration_minutes_short, 50)).assertIsDisplayed()
     }
 
     @Test
     fun homeScreen_displaysStreakStat() {
-        val repository = FakeStudySessionRepository()
-        repository.setDailyStreak(DailyStreak(currentStreak = 3, lastSessionDate = LocalDate.of(2026, 3, 25)))
-        val viewModel = StudySessionViewModel(repository)
+        val today = LocalDate.of(2026, 4, 28)
+        val repository = FakeStudySessionRepository { today }
+        repository.setDailyStreak(DailyStreak(currentStreak = 3, lastSessionDate = today))
+        val viewModel = StudySessionViewModel(repository, todayProvider = { today })
 
         composeTestRule.setContent {
             SweetFocusTheme {
@@ -84,8 +97,10 @@ class HomeScreenTest {
         }
 
         composeTestRule.onNodeWithTag("streak_stat").assertIsDisplayed()
-        composeTestRule.onNodeWithText("3").assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.streak_label)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(
+            context.resources.getQuantityString(R.plurals.home_streak_days, 3, 3)
+        ).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.home_streak_label_multiple)).assertIsDisplayed()
     }
 
     @Test
@@ -218,5 +233,39 @@ class HomeScreenTest {
         composeTestRule.onNodeWithTag("preset_chip_25_5_3").performClick()
 
         assertTrue(navRoute == SweetFocusDestinations.FOCUS)
+    }
+
+    @Test
+    fun homeScreen_rendersWeeklyProgressAndNudgeSections() {
+        val today = LocalDate.of(2026, 4, 28)
+        val repository = FakeStudySessionRepository { today }
+        repository.setSessions(
+            listOf(
+                StudySession("1", "Math", 30, 5, 1, atLocalNoon(today)),
+                StudySession("2", "Design", 45, 5, 1, atLocalNoon(today.minusDays(1))),
+                StudySession("3", "Design", 20, 5, 1, atLocalNoon(today.minusDays(1)))
+            )
+        )
+        repository.setDailyStreak(DailyStreak(currentStreak = 4, lastSessionDate = today))
+        val viewModel = StudySessionViewModel(repository, todayProvider = { today })
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(studyViewModel = viewModel)
+            }
+        }
+
+        composeTestRule.onNodeWithTag("weekly_progress_section").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.home_weekly_title)).assertIsDisplayed()
+        composeTestRule.onNodeWithText("95").assertIsDisplayed()
+        composeTestRule.onNodeWithTag("gentle_daily_nudge").assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.home_nudge_progress_today)).assertIsDisplayed()
+    }
+
+    private fun atLocalNoon(date: LocalDate): Long {
+        return date.atTime(12, 0)
+            .atZone(ZoneId.systemDefault())
+            .toInstant()
+            .toEpochMilli()
     }
 }

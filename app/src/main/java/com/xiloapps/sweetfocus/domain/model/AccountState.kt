@@ -1,6 +1,8 @@
 package com.xiloapps.sweetfocus.domain.model
 
-enum class AccountState {
-    GUEST,
-    SIGNED_IN
+import com.xiloapps.sweetfocus.auth.UserProfile
+
+sealed interface AccountState {
+    data object GUEST : AccountState
+    data class SIGNED_IN(val profile: UserProfile) : AccountState
 }

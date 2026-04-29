@@ -42,8 +42,8 @@ fun HomeScreen(
         ?: remember { mutableStateOf(null) }
     val quickPresets by studyViewModel?.quickPresets?.collectAsState()
         ?: remember { mutableStateOf(emptyList()) }
-    val currentStreak by studyViewModel?.currentStreak?.collectAsState()
-        ?: remember { mutableStateOf(0) }
+    val homeRetentionState by studyViewModel?.homeRetentionState?.collectAsState()
+        ?: remember { mutableStateOf(HomeRetentionUiState()) }
 
     Box(
         modifier = Modifier
@@ -103,11 +103,13 @@ fun HomeScreen(
                     onStartClick = { onNavigate(SweetFocusDestinations.CREATE_SESSION) }
                 )
                 TodayProgressSection(
-                    sessions = 2,
-                    focusMinutes = 50,
-                    streak = currentStreak
+                    sessions = homeRetentionState.todaySessions,
+                    focusMinutes = homeRetentionState.todayFocusMinutes,
+                    streak = homeRetentionState.currentStreak,
+                    streakState = homeRetentionState.streakState
                 )
-                QuoteCard(quote = stringResource(R.string.home_quote))
+                WeeklyProgressSection(summary = homeRetentionState.weeklyProgress)
+                GentleDailyNudgeCard(nudgeType = homeRetentionState.nudgeType)
 
                 Spacer(modifier = Modifier.height(24.dp))
             }
