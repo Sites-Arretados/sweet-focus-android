@@ -65,7 +65,6 @@ class CreateSessionScreenTest {
         composeTestRule.onNodeWithTag("sessions_stepper").assertIsDisplayed()
         composeTestRule.onNodeWithTag("session_summary").assertIsDisplayed()
         startButton().assertExists()
-        scrollTo("start_focus_button")
         startButton().assertIsNotEnabled()
     }
 

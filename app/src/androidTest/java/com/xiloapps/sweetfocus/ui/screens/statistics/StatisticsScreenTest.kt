@@ -3,6 +3,7 @@ package com.xiloapps.sweetfocus.ui.screens.statistics
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
@@ -13,7 +14,10 @@ import com.xiloapps.sweetfocus.data.premium.PremiumPaywallState
 import com.xiloapps.sweetfocus.data.premium.PremiumPaywallTrigger
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionUiState
+import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import java.time.LocalDate
 import java.time.ZoneId
@@ -42,6 +46,29 @@ class StatisticsScreenTest {
 
         composeTestRule.onNodeWithText(context.getString(R.string.statistics_empty_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.statistics_empty_message)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_new_session)).assertIsDisplayed()
+    }
+
+    @Test
+    fun statisticsScreen_whenEmpty_andActiveSession_displaysResumeCta() {
+        var navigatedRoute: String? = null
+        val activeSession = StudySessionConfig("Math", SessionMode.TIMER, 25, 5, 1)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                StatisticsScreen(
+                    sessions = emptyList(),
+                    activeSessionConfig = activeSession,
+                    onNavigate = { navigatedRoute = it }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_go_to_active_session))
+            .assertIsDisplayed()
+            .performClick()
+
+        assert(navigatedRoute == SweetFocusDestinations.FOCUS)
     }
 
     @Test

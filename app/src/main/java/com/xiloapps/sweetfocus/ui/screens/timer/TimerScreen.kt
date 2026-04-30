@@ -29,7 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -47,13 +47,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
+import android.os.SystemClock
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionAmbientAudioPlayer
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionTransitionFeedbackPlayer
-import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionCoordinator
 import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionController
+import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionCoordinator
 import com.xiloapps.sweetfocus.data.sessionimmersion.SharedPreferencesSessionImmersionStore
+import com.xiloapps.sweetfocus.data.sessionruntime.AdvanceTarget
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionPhase
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeController
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeCoordinator
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeSnapshot
+import com.xiloapps.sweetfocus.data.sessionruntime.SharedPreferencesSessionRuntimeStore
 import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
@@ -63,14 +70,6 @@ import com.xiloapps.sweetfocus.ui.components.SweetFocusConfirmationDialog
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import kotlinx.coroutines.delay
-
-enum class TimerPhase {
-    FOCUS, BREAK
-}
-
-private enum class AdvanceTarget {
-    BREAK, FOCUS
-}
 
 @Composable
 fun TimerScreen(
@@ -84,10 +83,17 @@ fun TimerScreen(
     onNavigate: (String) -> Unit = {},
     onTimerFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
     onSessionStopped: () -> Unit = {},
+    sessionRuntimeController: SessionRuntimeController? = null,
     sessionImmersionController: SessionImmersionController? = null,
-    analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled()
+    analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled(),
+    nowMillisProvider: () -> Long = { SystemClock.elapsedRealtime() }
 ) {
     val context = LocalContext.current
+    val resolvedSessionRuntimeController = sessionRuntimeController ?: remember(context) {
+        SessionRuntimeCoordinator(
+            store = SharedPreferencesSessionRuntimeStore(context)
+        )
+    }
     val resolvedSessionImmersionController = sessionImmersionController ?: remember(context) {
         SessionImmersionCoordinator(
             store = SharedPreferencesSessionImmersionStore(context),
@@ -96,15 +102,12 @@ fun TimerScreen(
         )
     }
     val immersionState by resolvedSessionImmersionController.uiState.collectAsState()
+    val runtimeState by resolvedSessionRuntimeController.uiState.collectAsState()
 
     BackHandler {
         onNavigate(SweetFocusDestinations.HOME)
     }
 
-    val isStopwatch = mode == SessionMode.STOPWATCH
-    val safeSecondsPerMinute = secondsPerMinute.coerceAtLeast(1)
-    val focusSeconds = focusMinutes * safeSecondsPerMinute
-    val breakSeconds = breakMinutes * safeSecondsPerMinute
     val sourceScreen = currentRoute ?: SweetFocusDestinations.FOCUS
     val sessionConfig = remember(subject, mode, focusMinutes, breakMinutes, totalFocusSessions) {
         StudySessionConfig.createOrNull(
@@ -115,156 +118,126 @@ fun TimerScreen(
             totalFocusSessions = totalFocusSessions
         )
     }
-    var currentPhase by rememberSaveable { mutableStateOf(TimerPhase.FOCUS) }
-    var currentSession by rememberSaveable { mutableIntStateOf(1) }
-    var remainingSeconds by rememberSaveable { mutableIntStateOf(focusSeconds) }
-    var elapsedSeconds by rememberSaveable { mutableIntStateOf(0) }
-    var isRunning by rememberSaveable { mutableStateOf(false) }
-    var isStarted by rememberSaveable { mutableStateOf(false) }
-    var showStopConfirmation by rememberSaveable { mutableStateOf(false) }
-    var showAdvancePrompt by rememberSaveable { mutableStateOf(false) }
-    var pendingAdvanceTargetName by rememberSaveable { mutableStateOf<String?>(null) }
-    var completionActionHandled by rememberSaveable { mutableStateOf(false) }
-    var showAmbientSheet by rememberSaveable { mutableStateOf(false) }
 
-    fun advanceToNextPhase(target: AdvanceTarget) {
-        when (target) {
-            AdvanceTarget.BREAK -> {
-                analytics.trackFocusCompleted(sourceScreen, focusMinutes)
-                analytics.trackBreakStarted(sourceScreen)
-                currentPhase = TimerPhase.BREAK
-                remainingSeconds = breakSeconds
-            }
-            AdvanceTarget.FOCUS -> {
-                analytics.trackBreakCompleted(sourceScreen)
-                currentSession += 1
-                currentPhase = TimerPhase.FOCUS
-                remainingSeconds = focusSeconds
+    if (sessionConfig != null) {
+        LaunchedEffect(sessionConfig, secondsPerMinute, resolvedSessionRuntimeController) {
+            val snapshot = runtimeState
+            if (snapshot?.sessionConfig != sessionConfig) {
+                resolvedSessionRuntimeController.activateSession(sessionConfig, secondsPerMinute)
             }
         }
-        isRunning = true
-        isStarted = true
-        showAdvancePrompt = false
-        pendingAdvanceTargetName = null
-        completionActionHandled = false
     }
 
-    val totalDurationSeconds = if (currentPhase == TimerPhase.FOCUS) focusSeconds else breakSeconds
-    val hasProgress = if (isStopwatch) elapsedSeconds > 0 else remainingSeconds < totalDurationSeconds
-    val isCompleted = !isStopwatch && remainingSeconds == 0 && !showAdvancePrompt
+    val visibleState = runtimeState ?: SessionRuntimeSnapshot(
+        subject = subject,
+        mode = mode,
+        focusMinutes = focusMinutes,
+        breakMinutes = breakMinutes,
+        totalFocusSessions = totalFocusSessions,
+        secondsPerMinute = secondsPerMinute
+    )
+
+    val nowMillis = rememberRunningNowMillis(visibleState.isRunning, nowMillisProvider)
+    val remainingSeconds = visibleState.remainingSeconds(nowMillis)
+    val elapsedSeconds = visibleState.elapsedSeconds(nowMillis)
+    val hasProgress = visibleState.hasProgress(nowMillis)
+    val totalDurationSeconds = visibleState.currentPhaseDurationSeconds()
+    val isStopwatch = visibleState.isStopwatch
+    val isCompleted = !isStopwatch && remainingSeconds == 0 && !visibleState.showAdvancePrompt
 
     val statusLabel = when {
-        isStopwatch && isRunning -> stringResource(R.string.timer_status_tracking)
-        isStopwatch && isStarted -> stringResource(R.string.timer_status_paused)
+        isStopwatch && visibleState.isRunning -> stringResource(R.string.timer_status_tracking)
+        isStopwatch && visibleState.isStarted -> stringResource(R.string.timer_status_paused)
         isStopwatch -> stringResource(R.string.timer_status_ready_stopwatch)
-        showAdvancePrompt -> stringResource(R.string.timer_status_transition_pending)
-        isRunning -> {
-            if (currentPhase == TimerPhase.FOCUS) {
+        visibleState.showAdvancePrompt -> stringResource(R.string.timer_status_transition_pending)
+        visibleState.isRunning -> {
+            if (visibleState.phase == SessionPhase.FOCUS) {
                 stringResource(R.string.timer_status_focusing)
             } else {
                 stringResource(R.string.timer_status_break)
             }
         }
         isCompleted -> stringResource(R.string.timer_status_completed)
-        isStarted -> stringResource(R.string.timer_status_paused)
+        visibleState.isStarted -> stringResource(R.string.timer_status_paused)
         else -> stringResource(R.string.timer_status_ready)
     }
 
     val primaryButtonText = when {
-        isRunning -> stringResource(R.string.btn_pause)
-        isStarted -> stringResource(R.string.btn_resume)
+        visibleState.isRunning -> stringResource(R.string.btn_pause)
+        visibleState.isStarted -> stringResource(R.string.btn_resume)
         else -> stringResource(R.string.btn_start)
     }
 
-    LaunchedEffect(
-        isRunning,
-        currentPhase,
-        currentSession,
-        immersionState.ambientEnabled,
-        immersionState.ambientSoundPreset,
-        immersionState.ambientVolume
-    ) {
-        if (isRunning) {
+    LaunchedEffect(visibleState.isRunning) {
+        if (visibleState.isRunning) {
             resolvedSessionImmersionController.startAmbient()
         } else {
             resolvedSessionImmersionController.stopAmbient()
         }
     }
 
-    LaunchedEffect(isRunning, isStopwatch, currentPhase, currentSession) {
-        if (isRunning) {
-            if (isStopwatch) {
-                while (isRunning) {
-                    delay(1000L)
-                    elapsedSeconds += 1
-                }
-            } else {
-                while (remainingSeconds > 0 && isRunning) {
-                    delay(1000L)
-                    remainingSeconds -= 1
-                }
-            }
-        }
-    }
-
     LaunchedEffect(
-        isCompleted,
-        currentPhase,
-        currentSession,
+        remainingSeconds,
+        visibleState.showAdvancePrompt,
+        visibleState.phase,
+        visibleState.currentSession,
         immersionState.autoAdvancePhases
     ) {
-        if (!isStopwatch && isCompleted && !completionActionHandled) {
-            completionActionHandled = true
-            isRunning = false
-            isStarted = false
-            resolvedSessionImmersionController.stopAmbient()
+        if (isStopwatch || visibleState.showAdvancePrompt || remainingSeconds > 0) {
+            return@LaunchedEffect
+        }
 
-            val nextTarget = when (currentPhase) {
-                TimerPhase.FOCUS -> {
-                    if (currentSession < totalFocusSessions) AdvanceTarget.BREAK else null
-                }
-                TimerPhase.BREAK -> AdvanceTarget.FOCUS
-            }
-
-            if (nextTarget == null) {
-                analytics.trackFocusCompleted(sourceScreen, focusMinutes)
-                analytics.trackSessionCompleted(sourceScreen, focusMinutes, currentSession)
-                resolvedSessionImmersionController.playCompletionFeedback()
-                delay(900L)
-                onTimerFinished(subject, focusMinutes, breakMinutes, totalFocusSessions)
-            } else {
-                resolvedSessionImmersionController.playTransitionFeedback()
-                if (immersionState.autoAdvancePhases) {
-                    delay(550L)
-                    advanceToNextPhase(nextTarget)
+        val nextTarget = when (visibleState.phase) {
+            SessionPhase.FOCUS -> {
+                if (visibleState.currentSession < totalFocusSessions) {
+                    AdvanceTarget.BREAK
                 } else {
-                    pendingAdvanceTargetName = nextTarget.name
-                    showAdvancePrompt = true
+                    null
                 }
             }
+            SessionPhase.BREAK -> AdvanceTarget.FOCUS
+        }
+
+        if (nextTarget == null) {
+            analytics.trackFocusCompleted(sourceScreen, focusMinutes)
+            analytics.trackSessionCompleted(sourceScreen, focusMinutes, visibleState.currentSession)
+            resolvedSessionImmersionController.stopAmbient()
+            delay(900L)
+            onTimerFinished(subject, focusMinutes, breakMinutes, totalFocusSessions)
+            return@LaunchedEffect
+        }
+
+        when (visibleState.phase) {
+            SessionPhase.FOCUS -> {
+                analytics.trackFocusCompleted(sourceScreen, focusMinutes)
+                analytics.trackBreakStarted(sourceScreen)
+            }
+            SessionPhase.BREAK -> analytics.trackBreakCompleted(sourceScreen)
+        }
+        resolvedSessionImmersionController.playTransitionFeedback()
+        if (immersionState.autoAdvancePhases) {
+            delay(550L)
+            resolvedSessionRuntimeController.advanceToNextPhase(nextTarget, nowMillis)
+        } else {
+            resolvedSessionRuntimeController.setAdvancePrompt(nextTarget, nowMillis)
         }
     }
+
+    var showStopConfirmation by rememberSaveable { mutableStateOf(false) }
+    var showAmbientSheet by rememberSaveable { mutableStateOf(false) }
 
     if (showStopConfirmation) {
         SweetFocusConfirmationDialog(
             onDismissRequest = { showStopConfirmation = false },
             onConfirm = {
                 showStopConfirmation = false
-                isRunning = false
-                isStarted = false
-                showAdvancePrompt = false
-                pendingAdvanceTargetName = null
-                completionActionHandled = false
+                resolvedSessionRuntimeController.stopSession()
+                resolvedSessionImmersionController.stopAmbient()
                 if (isStopwatch) {
                     analytics.trackStopwatchCompleted(sourceScreen)
-                    elapsedSeconds = 0
                 } else {
                     analytics.trackTimerCanceled(sourceScreen, mode)
-                    currentPhase = TimerPhase.FOCUS
-                    currentSession = 1
-                    remainingSeconds = focusSeconds
                 }
-                resolvedSessionImmersionController.stopAmbient()
                 onSessionStopped()
             },
             title = stringResource(R.string.stop_dialog_title),
@@ -277,8 +250,8 @@ fun TimerScreen(
         )
     }
 
-    if (showAdvancePrompt) {
-        val nextTarget = pendingAdvanceTargetName?.let { runCatching { AdvanceTarget.valueOf(it) }.getOrNull() }
+    if (visibleState.showAdvancePrompt) {
+        val nextTarget = visibleState.pendingAdvanceTarget
         val promptTitle = when (nextTarget) {
             AdvanceTarget.BREAK -> stringResource(R.string.session_focus_complete_title)
             AdvanceTarget.FOCUS -> stringResource(R.string.session_break_complete_title)
@@ -294,10 +267,15 @@ fun TimerScreen(
             AdvanceTarget.FOCUS -> stringResource(R.string.session_start_focus_cta)
             null -> stringResource(R.string.session_start_break_cta)
         }
-        val secondaryActionText = stringResource(R.string.btn_cancel)
         val note = stringResource(
             R.string.session_auto_advance_note,
-            stringResource(if (immersionState.autoAdvancePhases) R.string.session_auto_advance_on else R.string.session_confirm_first)
+            stringResource(
+                if (immersionState.autoAdvancePhases) {
+                    R.string.session_auto_advance_on
+                } else {
+                    R.string.session_confirm_first
+                }
+            )
         )
 
         SessionPhaseAdvanceDialog(
@@ -305,12 +283,15 @@ fun TimerScreen(
             message = promptMessage,
             note = note,
             primaryActionText = primaryActionText,
-            secondaryActionText = secondaryActionText,
+            secondaryActionText = stringResource(R.string.btn_cancel),
             onPrimaryAction = {
-                advanceToNextPhase(nextTarget ?: AdvanceTarget.BREAK)
+                resolvedSessionRuntimeController.advanceToNextPhase(
+                    target = nextTarget ?: AdvanceTarget.BREAK,
+                    nowMillis = nowMillis
+                )
             },
             onSecondaryAction = {
-                showAdvancePrompt = false
+                resolvedSessionRuntimeController.dismissAdvancePrompt()
             }
         )
     }
@@ -321,23 +302,12 @@ fun TimerScreen(
             onDismiss = { showAmbientSheet = false },
             onAmbientEnabledChange = { enabled ->
                 resolvedSessionImmersionController.setAmbientEnabled(enabled)
-                if (!enabled) {
-                    resolvedSessionImmersionController.stopAmbient()
-                } else if (isRunning) {
-                    resolvedSessionImmersionController.startAmbient()
-                }
             },
             onPresetSelected = { preset ->
                 resolvedSessionImmersionController.setAmbientSoundPreset(preset)
-                if (isRunning && immersionState.ambientEnabled) {
-                    resolvedSessionImmersionController.startAmbient()
-                }
             },
             onVolumeChange = { volume ->
                 resolvedSessionImmersionController.setAmbientVolume(volume)
-                if (isRunning && immersionState.ambientEnabled) {
-                    resolvedSessionImmersionController.startAmbient()
-                }
             }
         )
     }
@@ -396,7 +366,7 @@ fun TimerScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         SessionInfoChip(
-                            text = if (currentPhase == TimerPhase.FOCUS) {
+                            text = if (visibleState.phase == SessionPhase.FOCUS) {
                                 stringResource(R.string.session_phase_focus)
                             } else {
                                 stringResource(R.string.session_phase_break)
@@ -438,7 +408,7 @@ fun TimerScreen(
                         Text(
                             text = stringResource(
                                 R.string.timer_cycle_label,
-                                currentSession,
+                                visibleState.currentSession,
                                 totalFocusSessions
                             ),
                             color = Color(0xFF9C9B99),
@@ -450,13 +420,9 @@ fun TimerScreen(
                     }
                 }
 
-                val progress = when {
-                    isStopwatch -> 1f
-                    totalDurationSeconds > 0 -> remainingSeconds.toFloat() / totalDurationSeconds.toFloat()
-                    else -> 0f
-                }
+                val progress = visibleState.progress(nowMillis).coerceIn(0f, 1f)
                 val animatedProgress by animateFloatAsState(
-                    targetValue = progress.coerceIn(0f, 1f),
+                    targetValue = progress,
                     animationSpec = tween(durationMillis = 350),
                     label = "timer_progress"
                 )
@@ -483,7 +449,7 @@ fun TimerScreen(
                             )
                             if (!isStopwatch) {
                                 Text(
-                                    text = if (currentPhase == TimerPhase.FOCUS) {
+                                    text = if (visibleState.phase == SessionPhase.FOCUS) {
                                         stringResource(R.string.timer_focus_phase_detail)
                                     } else {
                                         stringResource(R.string.timer_break_phase_detail)
@@ -504,8 +470,8 @@ fun TimerScreen(
                     ) {
                         repeat(totalFocusSessions) { index ->
                             SessionDot(
-                                isActive = index + 1 == currentSession &&
-                                    currentPhase == TimerPhase.FOCUS
+                                isActive = index + 1 == visibleState.currentSession &&
+                                    visibleState.phase == SessionPhase.FOCUS
                             )
                             if (index < totalFocusSessions - 1) {
                                 Spacer(modifier = Modifier.size(8.dp))
@@ -516,7 +482,7 @@ fun TimerScreen(
                     Text(
                         text = stringResource(
                             R.string.timer_session_progress,
-                            currentSession,
+                            visibleState.currentSession,
                             totalFocusSessions
                         ),
                         color = Color(0xFFB8A5CC),
@@ -542,7 +508,7 @@ fun TimerScreen(
                                 fontWeight = FontWeight.Bold
                             )
                             Text(
-                                text = if (currentPhase == TimerPhase.FOCUS) {
+                                text = if (visibleState.phase == SessionPhase.FOCUS) {
                                     stringResource(R.string.session_next_break_summary)
                                 } else {
                                     stringResource(R.string.session_next_focus_summary)
@@ -575,22 +541,19 @@ fun TimerScreen(
                     TimerButton(
                         text = primaryButtonText,
                         onClick = {
-                            if (!showAdvancePrompt) {
-                                if (isCompleted && pendingAdvanceTargetName != null) {
-                                    val pendingTarget = pendingAdvanceTargetName?.let {
-                                        runCatching { AdvanceTarget.valueOf(it) }.getOrNull()
-                                    }
-                                    if (pendingTarget != null) {
-                                        advanceToNextPhase(pendingTarget)
-                                    }
-                                    return@TimerButton
-                                }
-                                if (!isStarted) {
-                                    sessionConfig?.let { analytics.trackSessionStarted(it, sourceScreen) }
-                                    isStarted = true
-                                }
-                                isRunning = !isRunning
+                            if (visibleState.showAdvancePrompt) {
+                                return@TimerButton
                             }
+                            if (isCompleted && visibleState.pendingAdvanceTarget != null) {
+                                val pendingTarget = visibleState.pendingAdvanceTarget
+                                resolvedSessionRuntimeController.advanceToNextPhase(pendingTarget, nowMillis)
+                                return@TimerButton
+                            }
+
+                            if (!visibleState.isStarted && sessionConfig != null) {
+                                analytics.trackSessionStarted(sessionConfig, sourceScreen)
+                            }
+                            resolvedSessionRuntimeController.toggleRunning(nowMillis)
                         },
                         containerColor = Color(0xFFF1ECFF),
                         contentColor = Color(0xFF7A4DA3),
@@ -603,19 +566,13 @@ fun TimerScreen(
                         text = stringResource(R.string.btn_stop),
                         onClick = {
                             if (!hasProgress || isCompleted) {
-                                isRunning = false
-                                isStarted = false
-                                showAdvancePrompt = false
-                                pendingAdvanceTargetName = null
-                                completionActionHandled = false
-                                if (isStopwatch) {
-                                    elapsedSeconds = 0
-                                } else {
-                                    currentPhase = TimerPhase.FOCUS
-                                    currentSession = 1
-                                    remainingSeconds = focusSeconds
-                                }
+                                resolvedSessionRuntimeController.stopSession()
                                 resolvedSessionImmersionController.stopAmbient()
+                                if (isStopwatch) {
+                                    analytics.trackStopwatchCompleted(sourceScreen)
+                                } else {
+                                    analytics.trackTimerCanceled(sourceScreen, mode)
+                                }
                                 onSessionStopped()
                             } else {
                                 showStopConfirmation = true
@@ -634,6 +591,28 @@ fun TimerScreen(
             }
         }
     }
+}
+
+@Composable
+private fun rememberRunningNowMillis(
+    isRunning: Boolean,
+    nowMillisProvider: () -> Long
+): Long {
+    var nowMillis by remember { mutableLongStateOf(nowMillisProvider()) }
+
+    LaunchedEffect(isRunning) {
+        nowMillis = nowMillisProvider()
+        if (!isRunning) {
+            return@LaunchedEffect
+        }
+
+        while (true) {
+            delay(1000L)
+            nowMillis = nowMillisProvider()
+        }
+    }
+
+    return nowMillis
 }
 
 @Composable

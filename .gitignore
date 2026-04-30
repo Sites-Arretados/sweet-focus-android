@@ -1,6 +1,10 @@
 *.iml
 .gradle
+.gradle-home
+.gradle-launch-check
 .gradle-project
+.gradle-user-home
+.gradle-user-home-verify
 .gradle-user-home*
 .kotlin
 /local.properties

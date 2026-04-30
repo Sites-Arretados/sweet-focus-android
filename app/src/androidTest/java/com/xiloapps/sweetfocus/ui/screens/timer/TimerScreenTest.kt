@@ -2,15 +2,25 @@ package com.xiloapps.sweetfocus.ui.screens.timer
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.MutableLongState
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.sessionimmersion.AmbientSoundPreset
 import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionController
 import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionUiState
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeCoordinator
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeController
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeSnapshot
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeStore
 import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.delay
 import org.junit.Rule
 import org.junit.Test
 import java.util.Locale
@@ -92,11 +102,31 @@ class TimerScreenTest {
         breakMinutes: Int = 5,
         totalFocusSessions: Int = 1,
         sessionImmersionController: SessionImmersionController? = null,
+        sessionRuntimeController: SessionRuntimeController? = null,
+        clockState: MutableLongState? = null,
         onTimerFinished: (String, Int, Int, Int) -> Unit = { _, _, _, _ -> },
         onSessionStopped: () -> Unit = {}
     ) {
         composeTestRule.setContent {
             SweetFocusTheme {
+                val clockMillis = clockState ?: remember { mutableLongStateOf(0L) }
+                val resolvedRuntimeController = sessionRuntimeController ?: remember {
+                    SessionRuntimeCoordinator(object : SessionRuntimeStore {
+                        private var snapshot: SessionRuntimeSnapshot? = null
+
+                        override fun getSessionRuntimeSnapshot(): SessionRuntimeSnapshot? = snapshot
+
+                        override fun setSessionRuntimeSnapshot(snapshot: SessionRuntimeSnapshot?) {
+                            this.snapshot = snapshot
+                        }
+                    })
+                }
+                LaunchedEffect(clockMillis) {
+                    while (true) {
+                        delay(1000L)
+                        clockMillis.longValue += 1000L
+                    }
+                }
                 TimerScreen(
                     subject = subject,
                     mode = mode,
@@ -104,9 +134,11 @@ class TimerScreenTest {
                     breakMinutes = breakMinutes,
                     totalFocusSessions = totalFocusSessions,
                     secondsPerMinute = testSecondsPerMinute,
+                    sessionRuntimeController = resolvedRuntimeController,
                     sessionImmersionController = sessionImmersionController,
                     onTimerFinished = onTimerFinished,
-                    onSessionStopped = onSessionStopped
+                    onSessionStopped = onSessionStopped,
+                    nowMillisProvider = { clockMillis.longValue }
                 )
             }
         }
@@ -127,17 +159,16 @@ class TimerScreenTest {
     fun timerScreen_singleSession_navigatesOnFinish() {
         var finished = false
         renderTimerScreen(
-            focusMinutes = 0,
+            focusMinutes = 1,
             totalFocusSessions = 1,
             onTimerFinished = { _, _, _, _ -> finished = true }
         )
 
-        // Timer is 0, so it should be completed immediately
-        composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_completed).uppercase())
-        
-        // Wait for navigation delay
-        composeTestRule.mainClock.advanceTimeBy(2000L)
-        
+        composeTestRule.onNodeWithTag("primary_timer_button").performClick()
+        composeTestRule.mainClock.advanceTimeBy(3000L)
+        composeTestRule.waitForIdle()
+
+        composeTestRule.waitUntil(5_000L) { finished }
         assert(finished)
     }
 
@@ -145,15 +176,20 @@ class TimerScreenTest {
     fun timerScreen_confirmFirstMode_showsPromptBeforeBreak() {
         val immersionController = FakeSessionImmersionController()
         renderTimerScreen(
-            focusMinutes = 0,
+            focusMinutes = 1,
             breakMinutes = 5,
             totalFocusSessions = 2,
             sessionImmersionController = immersionController
         )
 
+        composeTestRule.onNodeWithTag("primary_timer_button").performClick()
+        composeTestRule.mainClock.advanceTimeBy(3000L)
         composeTestRule.waitForIdle()
 
-        composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertIsDisplayed()
+        composeTestRule.waitUntilExactlyOneExists(
+            hasText(context.getString(R.string.session_focus_complete_title))
+        )
+        composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertExists()
         composeTestRule.onNodeWithText(context.getString(R.string.session_focus_complete_title))
             .assertIsDisplayed()
         composeTestRule.onNodeWithTag("session_phase_prompt_primary")
@@ -174,15 +210,19 @@ class TimerScreenTest {
         )
 
         renderTimerScreen(
-            focusMinutes = 0,
+            focusMinutes = 1,
             breakMinutes = 5,
             totalFocusSessions = 2,
             sessionImmersionController = immersionController
         )
 
-        composeTestRule.mainClock.advanceTimeBy(700L)
+        composeTestRule.onNodeWithTag("primary_timer_button").performClick()
+        composeTestRule.mainClock.advanceTimeBy(3000L)
         composeTestRule.waitForIdle()
 
+        composeTestRule.waitUntilExactlyOneExists(
+            hasText(context.getString(R.string.timer_status_break).uppercase())
+        )
         composeTestRule.onNodeWithTag("session_phase_advance_dialog").assertDoesNotExist()
         composeTestRule.onNodeWithTag("timer_status_label")
             .assertTextEquals(context.getString(R.string.timer_status_break).uppercase())
@@ -227,6 +267,62 @@ class TimerScreenTest {
         )
         composeTestRule.onNodeWithTag("timer_status_label").assertTextEquals(context.getString(R.string.timer_status_focusing).uppercase())
         composeTestRule.onNodeWithTag("session_progress_label").assertTextEquals(context.getString(R.string.timer_session_progress, 2, 2))
+    }
+
+    @Test
+    fun timerScreen_reconnectsToRunningSession_withoutResetting() {
+        val clockState = mutableLongStateOf(0L)
+        val showTimerScreen = mutableStateOf(true)
+        val runtimeStore = object : SessionRuntimeStore {
+            var snapshot: SessionRuntimeSnapshot? = null
+
+            override fun getSessionRuntimeSnapshot(): SessionRuntimeSnapshot? = snapshot
+
+            override fun setSessionRuntimeSnapshot(snapshot: SessionRuntimeSnapshot?) {
+                this.snapshot = snapshot
+            }
+        }
+        val runtimeController = SessionRuntimeCoordinator(runtimeStore)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                if (showTimerScreen.value) {
+                    val clockMillis = clockState
+                    LaunchedEffect(clockMillis) {
+                        while (true) {
+                            delay(1000L)
+                            clockMillis.longValue += 1000L
+                        }
+                    }
+                    TimerScreen(
+                        subject = "Mathematics",
+                        mode = SessionMode.TIMER,
+                        focusMinutes = 25,
+                        breakMinutes = 5,
+                        totalFocusSessions = 1,
+                        secondsPerMinute = testSecondsPerMinute,
+                        sessionRuntimeController = runtimeController,
+                        nowMillisProvider = { clockMillis.longValue }
+                    )
+                }
+            }
+        }
+
+        composeTestRule.onNodeWithTag("primary_timer_button").performClick()
+        composeTestRule.runOnUiThread {
+            clockState.longValue = 2000L
+        }
+        composeTestRule.waitForIdle()
+        composeTestRule.onNodeWithTag("timer_display_text").assertTextEquals("00:23")
+
+        composeTestRule.runOnUiThread { showTimerScreen.value = false }
+        composeTestRule.waitForIdle()
+        composeTestRule.runOnUiThread { showTimerScreen.value = true }
+        composeTestRule.waitForIdle()
+
+        composeTestRule.onNodeWithTag("timer_display_text").assertTextEquals("00:23")
+        composeTestRule.onNodeWithTag("timer_status_label")
+            .assertTextEquals(context.getString(R.string.timer_status_focusing).uppercase())
     }
 
     @Test

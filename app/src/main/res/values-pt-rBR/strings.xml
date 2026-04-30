@@ -21,6 +21,8 @@
     <string name="btn_start_focus_session">Iniciar Sessão de Foco</string>
     <string name="btn_start_last_session">Iniciar Última Sessão</string>
     <string name="btn_start_session">Iniciar sessão</string>
+    <string name="btn_start_new_session">Iniciar nova sessão</string>
+    <string name="btn_go_to_active_session">Ir para a sessão ativa</string>
 
     <!-- Home -->
     <string name="hi_name">Olá, %1$s</string>
@@ -156,10 +158,8 @@
     <string name="session_ambient_volume_value">%1$d%%</string>
     <string name="session_ambient_selected">Selecionado</string>
     <string name="session_ambient_rain">Chuva</string>
-    <string name="session_ambient_cafe">Café</string>
     <string name="session_ambient_forest">Floresta</string>
     <string name="session_ambient_brown_noise">Ruído marrom</string>
-    <string name="session_ambient_white_noise">Ruído branco</string>
     <string name="settings_reminder_disabled_title">Lembretes desligados</string>
     <string name="settings_reminder_disabled_body">O Sweet Focus vai continuar em silêncio até você ativar os lembretes.</string>
     <string name="settings_reminder_permission_denied_title">Os lembretes precisam de permissão</string>

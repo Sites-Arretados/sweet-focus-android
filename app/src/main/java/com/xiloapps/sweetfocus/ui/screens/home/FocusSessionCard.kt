@@ -37,6 +37,7 @@ fun FocusSessionCard(
     title: String = stringResource(R.string.deep_focus_default),
     subtitle: String = stringResource(R.string.personal_productivity_default),
     buttonText: String = stringResource(R.string.btn_start_focus_session),
+    buttonModifier: Modifier = Modifier,
     onStartClick: () -> Unit
 ) {
     Card(
@@ -108,7 +109,7 @@ fun FocusSessionCard(
             PrimaryButton(
                 text = buttonText,
                 onClick = onStartClick,
-                modifier = Modifier.fillMaxWidth()
+                modifier = buttonModifier.fillMaxWidth()
             )
         }
     }

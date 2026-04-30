@@ -20,18 +20,23 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.res.stringResource
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.EmptyState
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
+import com.xiloapps.sweetfocus.ui.navigation.resolveSessionEntryAction
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 
 @Composable
 fun HistoryScreen(
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
-    sessions: List<StudySession> = emptyList()
+    sessions: List<StudySession> = emptyList(),
+    activeSessionConfig: StudySessionConfig? = null
 ) {
     val reversedSessions = remember(sessions) { sessions.reversed() }
+    val sessionEntryAction = remember(activeSessionConfig) {
+        resolveSessionEntryAction(activeSessionConfig)
+    }
 
     Box(
         modifier = Modifier
@@ -81,9 +86,9 @@ fun HistoryScreen(
                         title = stringResource(R.string.history_empty_title),
                         message = stringResource(R.string.history_empty_message),
                         icon = Icons.Rounded.AutoStories,
-                        ctaText = stringResource(R.string.btn_start_session),
+                        ctaText = stringResource(sessionEntryAction.textResId),
                         ctaIcon = Icons.Rounded.PlayArrow,
-                        onCtaClick = { onNavigate(CREATE_SESSION) }
+                        onCtaClick = { onNavigate(sessionEntryAction.destination) }
                     )
                 } else {
                     LazyColumn(

@@ -21,6 +21,8 @@
     <string name="btn_start_focus_session">Start Focus Session</string>
     <string name="btn_start_last_session">Start Last Session</string>
     <string name="btn_start_session">Start session</string>
+    <string name="btn_start_new_session">Start new session</string>
+    <string name="btn_go_to_active_session">Go to active session</string>
 
     <!-- Home -->
     <string name="hi_name">Hi, %1$s</string>
@@ -212,10 +214,8 @@
     <string name="session_ambient_volume_value">%1$d%%</string>
     <string name="session_ambient_selected">Selected</string>
     <string name="session_ambient_rain">Rain</string>
-    <string name="session_ambient_cafe">Cafe</string>
     <string name="session_ambient_forest">Forest</string>
     <string name="session_ambient_brown_noise">Brown noise</string>
-    <string name="session_ambient_white_noise">White noise</string>
     <string name="settings_reminder_disabled_title">Reminders off</string>
     <string name="settings_reminder_disabled_body">Sweet Focus will stay quiet until you turn reminders on.</string>
     <string name="settings_reminder_permission_denied_title">Reminders need permission</string>

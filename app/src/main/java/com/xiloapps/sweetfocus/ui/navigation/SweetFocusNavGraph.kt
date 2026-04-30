@@ -33,6 +33,8 @@ import com.xiloapps.sweetfocus.data.local.preferences.OnboardingPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.ReminderPreferences
 import com.xiloapps.sweetfocus.data.local.preferences.StreakMilestonePreferences
 import com.xiloapps.sweetfocus.data.analytics.SweetFocusAnalytics
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeCoordinator
+import com.xiloapps.sweetfocus.data.sessionruntime.SharedPreferencesSessionRuntimeStore
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionAmbientAudioPlayer
 import com.xiloapps.sweetfocus.data.sessionimmersion.AndroidSessionTransitionFeedbackPlayer
 import com.xiloapps.sweetfocus.data.sessionimmersion.SessionImmersionCoordinator
@@ -132,6 +134,11 @@ fun SweetFocusNavGraph(
             analytics = analytics
         )
     }
+    val sessionRuntimeCoordinator = remember(context) {
+        SessionRuntimeCoordinator(
+            store = SharedPreferencesSessionRuntimeStore(context)
+        )
+    }
     val startDestination = remember(onboardingPreferences) {
         onboardingPreferences.initializeIfNeeded()
         if (onboardingPreferences.isOnboardingComplete()) HOME else ONBOARDING_NAME
@@ -143,7 +150,8 @@ fun SweetFocusNavGraph(
                 return StudySessionViewModel(
                     repository = repository,
                     milestoneStore = streakMilestonePreferences,
-                    analytics = analytics
+                    analytics = analytics,
+                    sessionRuntimeController = sessionRuntimeCoordinator
                 ) as T
             }
         }
@@ -291,6 +299,7 @@ fun SweetFocusNavGraph(
             composable(HOME) {
                 HomeScreen(
                     studyViewModel = studyViewModel,
+                    activeSessionConfig = activeSessionConfig,
                     premiumController = premiumCoordinator,
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
@@ -320,13 +329,18 @@ fun SweetFocusNavGraph(
                     onCreateSession = { navController.navigate(CREATE_SESSION) },
                     onSessionFinished = { s, f, b, totalFocusSessions -> 
                         studyViewModel.clearActiveSession()
+                        sessionRuntimeCoordinator.stopSession()
                         navController.navigate(
                             SweetFocusDestinations.createSummaryRoute(s, f, b, totalFocusSessions)
                         ) {
                             popUpTo(FOCUS) { inclusive = true }
                         }
                     },
-                    onSessionStopped = { studyViewModel.clearActiveSession() },
+                    onSessionStopped = {
+                        studyViewModel.clearActiveSession()
+                        sessionRuntimeCoordinator.stopSession()
+                    },
+                    sessionRuntimeController = sessionRuntimeCoordinator,
                     sessionImmersionController = sessionImmersionCoordinator
                 )
             }
@@ -364,7 +378,8 @@ fun SweetFocusNavGraph(
                 HistoryScreen(
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
-                    sessions = sessions
+                    sessions = sessions,
+                    activeSessionConfig = activeSessionConfig
                 )
             }
             composable(STATISTICS) {
@@ -372,7 +387,8 @@ fun SweetFocusNavGraph(
                     currentRoute = currentRoute,
                     onNavigate = onNavigate,
                     sessions = sessions,
-                    premiumController = premiumCoordinator
+                    premiumController = premiumCoordinator,
+                    activeSessionConfig = activeSessionConfig
                 )
             }
             composable(SETTINGS) {

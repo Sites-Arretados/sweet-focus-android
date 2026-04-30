@@ -15,6 +15,7 @@ import com.xiloapps.sweetfocus.domain.model.DailyStreak
 import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
+import com.xiloapps.sweetfocus.data.sessionruntime.SessionRuntimeController
 import com.xiloapps.sweetfocus.ui.event.UiEvent
 import com.xiloapps.sweetfocus.ui.screens.home.HomeRetentionUiState
 import com.xiloapps.sweetfocus.ui.screens.home.HomeStreakStateResolver
@@ -35,13 +36,15 @@ class StudySessionViewModel(
     private val repository: StudySessionRepository,
     private val milestoneStore: StreakMilestoneStore = NoOpStreakMilestoneStore,
     private val analytics: SweetFocusAnalytics = SweetFocusAnalytics.disabled(),
+    private val sessionRuntimeController: SessionRuntimeController? = null,
     private val todayProvider: () -> LocalDate = { LocalDate.now() },
     private val zoneIdProvider: () -> ZoneId = { ZoneId.systemDefault() }
 ) : ViewModel() {
 
     private val _uiEvents = MutableSharedFlow<UiEvent>()
     val uiEvents: SharedFlow<UiEvent> = _uiEvents.asSharedFlow()
-    val activeSessionConfig: StateFlow<StudySessionConfig?> = repository.observeActiveSession()
+    val activeSessionConfig: StateFlow<StudySessionConfig?> =
+        sessionRuntimeController?.activeSessionConfig ?: repository.observeActiveSession()
 
     val sessions: StateFlow<List<StudySession>> = repository.getSessions()
         .stateIn(
@@ -133,15 +136,18 @@ class StudySessionViewModel(
     ) {
         if (!config.isValid) {
             repository.clearActiveSession()
+            sessionRuntimeController?.stopSession()
             return
         }
 
         repository.setActiveSession(config)
+        sessionRuntimeController?.activateSession(config)
         onNavigateToFocus()
     }
 
     fun clearActiveSession() {
         repository.clearActiveSession()
+        sessionRuntimeController?.stopSession()
     }
 
     private suspend fun emitMilestoneIfNeeded() {

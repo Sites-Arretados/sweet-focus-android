@@ -23,12 +23,18 @@ class SessionImmersionCoordinatorTest {
         var playCount = 0
         var stopCount = 0
         var releaseCount = 0
+        var setVolumeCount = 0
         var lastPreset: AmbientSoundPreset? = null
         var lastVolume: Int? = null
 
         override fun play(preset: AmbientSoundPreset, volumePercent: Int) {
             playCount += 1
             lastPreset = preset
+            lastVolume = volumePercent
+        }
+
+        override fun setVolume(volumePercent: Int) {
+            setVolumeCount += 1
             lastVolume = volumePercent
         }
 
@@ -97,7 +103,7 @@ class SessionImmersionCoordinatorTest {
         val store = FakeSessionImmersionStore(
             SessionImmersionUiState(
                 ambientEnabled = true,
-                ambientSoundPreset = AmbientSoundPreset.CAFE,
+                ambientSoundPreset = AmbientSoundPreset.RAIN,
                 ambientVolume = 64
             )
         )
@@ -112,9 +118,33 @@ class SessionImmersionCoordinatorTest {
         coordinator.stopAmbient()
 
         assertEquals(1, ambientPlayer.playCount)
-        assertEquals(AmbientSoundPreset.CAFE, ambientPlayer.lastPreset)
+        assertEquals(AmbientSoundPreset.RAIN, ambientPlayer.lastPreset)
         assertEquals(64, ambientPlayer.lastVolume)
         assertEquals(1, ambientPlayer.stopCount)
+    }
+
+    @Test
+    fun coordinator_updatesAmbientVolumeWithoutRestartingPlayback() {
+        val store = FakeSessionImmersionStore(
+            SessionImmersionUiState(
+                ambientEnabled = true,
+                ambientSoundPreset = AmbientSoundPreset.FOREST,
+                ambientVolume = 50
+            )
+        )
+        val ambientPlayer = FakeAmbientAudioPlayer()
+        val coordinator = SessionImmersionCoordinator(
+            store = store,
+            ambientAudioPlayer = ambientPlayer,
+            feedbackPlayer = FakeFeedbackPlayer()
+        )
+
+        coordinator.startAmbient()
+        coordinator.setAmbientVolume(87)
+
+        assertEquals(1, ambientPlayer.playCount)
+        assertEquals(1, ambientPlayer.setVolumeCount)
+        assertEquals(87, ambientPlayer.lastVolume)
     }
 
     @Test

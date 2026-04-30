@@ -6,7 +6,10 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
+import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
+import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import org.junit.Rule
 import org.junit.Test
@@ -28,7 +31,7 @@ class HistoryScreenTest {
 
         composeTestRule.onNodeWithText(context.getString(R.string.history_empty_title)).assertIsDisplayed()
         composeTestRule.onNodeWithText(context.getString(R.string.history_empty_message)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_session)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_new_session)).assertIsDisplayed()
     }
 
     @Test
@@ -43,8 +46,30 @@ class HistoryScreenTest {
             }
         }
 
-        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_session)).performClick()
-        assert(navigatedRoute == "create_session")
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_new_session)).performClick()
+        assert(navigatedRoute == SweetFocusDestinations.CREATE_SESSION)
+    }
+
+    @Test
+    fun historyScreen_whenActiveSession_exists_goesToFocus() {
+        var navigatedRoute: String? = null
+        val activeSession = StudySessionConfig("Math", SessionMode.TIMER, 25, 5, 1)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HistoryScreen(
+                    sessions = emptyList(),
+                    activeSessionConfig = activeSession,
+                    onNavigate = { navigatedRoute = it }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_go_to_active_session))
+            .assertIsDisplayed()
+            .performClick()
+
+        assert(navigatedRoute == SweetFocusDestinations.FOCUS)
     }
 
     @Test

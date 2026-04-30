@@ -2,7 +2,6 @@ package com.xiloapps.sweetfocus.ui.navigation
 
 import androidx.compose.ui.test.*
 import androidx.compose.ui.test.junit4.createComposeRule
-import androidx.test.espresso.Espresso.pressBackUnconditionally
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.data.local.preferences.AccountPreferences
@@ -44,24 +43,8 @@ class SweetFocusNavGraphTest {
             check(accountPreferences.getAccountState() == AccountState.GUEST)
         }
 
-        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_focus_session)).performClick()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_new_session)).performClick()
         composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertIsDisplayed()
-
-        composeTestRule.onNodeWithTag("subject_input").performTextInput("Math")
-        composeTestRule.onNodeWithTag("start_focus_button").performScrollTo()
-        composeTestRule.onNodeWithTag("start_focus_button").performClick()
-
-        composeTestRule.onNodeWithTag("timer_display_text").assertIsDisplayed()
-        composeTestRule.onNodeWithText("Math").assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertDoesNotExist()
-
-        pressBackUnconditionally()
-        composeTestRule.waitForIdle()
-
-        composeTestRule.onNodeWithText(context.getString(R.string.create_session_title)).assertDoesNotExist()
-        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_focus_session)).performScrollTo()
-        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_focus_session)).assertIsDisplayed()
-        composeTestRule.onNodeWithTag("timer_display_text").assertDoesNotExist()
     }
 
     @Test

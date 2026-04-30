@@ -21,6 +21,8 @@
     <string name="btn_start_focus_session">Iniciar sesión de enfoque</string>
     <string name="btn_start_last_session">Iniciar última sesión</string>
     <string name="btn_start_session">Iniciar sesión</string>
+    <string name="btn_start_new_session">Iniciar nueva sesión</string>
+    <string name="btn_go_to_active_session">Ir a la sesión activa</string>
 
     <!-- Home -->
     <string name="hi_name">Hola, %1$s</string>
@@ -212,10 +214,8 @@
     <string name="session_ambient_volume_value">%1$d%%</string>
     <string name="session_ambient_selected">Seleccionado</string>
     <string name="session_ambient_rain">Lluvia</string>
-    <string name="session_ambient_cafe">Café</string>
     <string name="session_ambient_forest">Bosque</string>
     <string name="session_ambient_brown_noise">Ruido marrón</string>
-    <string name="session_ambient_white_noise">Ruido blanco</string>
     <string name="settings_reminder_disabled_title">Recordatorios apagados</string>
     <string name="settings_reminder_disabled_body">Sweet Focus seguirá en silencio hasta que actives los recordatorios.</string>
     <string name="settings_reminder_permission_denied_title">Los recordatorios necesitan permiso</string>

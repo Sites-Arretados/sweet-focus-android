@@ -19,10 +19,8 @@ enum class AmbientSoundPreset(
     @param:RawRes val soundRes: Int?
 ) {
     RAIN("rain", R.string.session_ambient_rain, R.raw.session_ambient_rain),
-    CAFE("cafe", R.string.session_ambient_cafe, R.raw.session_ambient_cafe),
     FOREST("forest", R.string.session_ambient_forest, R.raw.session_ambient_forest),
-    BROWN_NOISE("brown_noise", R.string.session_ambient_brown_noise, R.raw.session_ambient_brown_noise),
-    WHITE_NOISE("white_noise", R.string.session_ambient_white_noise, R.raw.session_ambient_white_noise);
+    BROWN_NOISE("brown_noise", R.string.session_ambient_brown_noise, R.raw.session_ambient_brown_noise);
 
     companion object {
         fun fromPreferenceKey(key: String?): AmbientSoundPreset {

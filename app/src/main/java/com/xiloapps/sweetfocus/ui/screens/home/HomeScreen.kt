@@ -32,13 +32,14 @@ import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
 import com.xiloapps.sweetfocus.data.premium.SharedPreferencesPremiumConversionPromptStore
 import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
+import com.xiloapps.sweetfocus.ui.navigation.resolveSessionEntryAction
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import com.xiloapps.sweetfocus.ui.viewmodel.StudySessionViewModel
 
 @Composable
 fun HomeScreen(
     studyViewModel: StudySessionViewModel? = null,
+    activeSessionConfig: StudySessionConfig? = null,
     premiumController: PremiumSubscriptionController? = null,
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
@@ -47,6 +48,9 @@ fun HomeScreen(
 ) {
     val lastSessionConfig by studyViewModel?.lastSessionConfig?.collectAsState()
         ?: remember { mutableStateOf(null) }
+    val activeSessionConfigFromViewModel by studyViewModel?.activeSessionConfig?.collectAsState()
+        ?: remember { mutableStateOf(null) }
+    val resolvedActiveSessionConfig = activeSessionConfig ?: activeSessionConfigFromViewModel
     val quickPresets by studyViewModel?.quickPresets?.collectAsState()
         ?: remember { mutableStateOf(emptyList()) }
     val homeRetentionState by studyViewModel?.homeRetentionState?.collectAsState()
@@ -112,6 +116,10 @@ fun HomeScreen(
                     )
                 }
 
+                val sessionEntryAction = remember(resolvedActiveSessionConfig) {
+                    resolveSessionEntryAction(resolvedActiveSessionConfig)
+                }
+
                 lastSessionConfig?.let { config ->
                     FocusSessionCard(
                         title = stringResource(R.string.last_session_title),
@@ -125,7 +133,9 @@ fun HomeScreen(
                 }
 
                 FocusSessionCard(
-                    onStartClick = { onNavigate(SweetFocusDestinations.CREATE_SESSION) }
+                    buttonText = stringResource(sessionEntryAction.textResId),
+                    buttonModifier = Modifier.testTag("home_session_entry_button"),
+                    onStartClick = { onNavigate(sessionEntryAction.destination) }
                 )
                 TodayProgressSection(
                     sessions = homeRetentionState.todaySessions,

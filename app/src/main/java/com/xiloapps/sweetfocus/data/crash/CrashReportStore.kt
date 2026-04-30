@@ -11,7 +11,7 @@ interface CrashReportStore {
 class SharedPreferencesCrashReportStore(
     context: Context
 ) : CrashReportStore {
-    private val preferences = context.applicationContext.getSharedPreferences(
+    private val preferences = context.createDeviceProtectedStorageContext().getSharedPreferences(
         PREF_NAME,
         Context.MODE_PRIVATE
     )

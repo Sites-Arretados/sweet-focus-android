@@ -20,7 +20,6 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
@@ -110,11 +109,6 @@ fun SessionAmbientSoundSheet(
                     onClick = { onPresetSelected(AmbientSoundPreset.RAIN) }
                 )
                 AmbientPresetOption(
-                    label = stringResource(R.string.session_ambient_cafe),
-                    selected = uiState.ambientSoundPreset == AmbientSoundPreset.CAFE,
-                    onClick = { onPresetSelected(AmbientSoundPreset.CAFE) }
-                )
-                AmbientPresetOption(
                     label = stringResource(R.string.session_ambient_forest),
                     selected = uiState.ambientSoundPreset == AmbientSoundPreset.FOREST,
                     onClick = { onPresetSelected(AmbientSoundPreset.FOREST) }
@@ -123,11 +117,6 @@ fun SessionAmbientSoundSheet(
                     label = stringResource(R.string.session_ambient_brown_noise),
                     selected = uiState.ambientSoundPreset == AmbientSoundPreset.BROWN_NOISE,
                     onClick = { onPresetSelected(AmbientSoundPreset.BROWN_NOISE) }
-                )
-                AmbientPresetOption(
-                    label = stringResource(R.string.session_ambient_white_noise),
-                    selected = uiState.ambientSoundPreset == AmbientSoundPreset.WHITE_NOISE,
-                    onClick = { onPresetSelected(AmbientSoundPreset.WHITE_NOISE) }
                 )
             }
 

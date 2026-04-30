@@ -32,11 +32,12 @@ import com.xiloapps.sweetfocus.data.premium.PremiumEntitlementStatus
 import com.xiloapps.sweetfocus.data.premium.PremiumSubscriptionController
 import com.xiloapps.sweetfocus.domain.logic.AdvancedAnalyticsCalculator
 import com.xiloapps.sweetfocus.domain.logic.WeeklyProgressCalculator
-import com.xiloapps.sweetfocus.domain.model.StudySession
 import com.xiloapps.sweetfocus.domain.logic.StatisticsCalculator
+import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.components.EmptyState
 import com.xiloapps.sweetfocus.ui.components.HomeBottomNavigation
-import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations.CREATE_SESSION
+import com.xiloapps.sweetfocus.ui.navigation.resolveSessionEntryAction
 import com.xiloapps.sweetfocus.ui.theme.DeepPurple
 import com.xiloapps.sweetfocus.ui.theme.MutedText
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
@@ -47,12 +48,16 @@ fun StatisticsScreen(
     currentRoute: String? = null,
     onNavigate: (String) -> Unit = {},
     sessions: List<StudySession> = emptyList(),
-    premiumController: PremiumSubscriptionController? = null
+    premiumController: PremiumSubscriptionController? = null,
+    activeSessionConfig: StudySessionConfig? = null
 ) {
     val stats = remember(sessions) { StatisticsCalculator.calculate(sessions) }
     val analytics = remember(sessions) { AdvancedAnalyticsCalculator.calculate(sessions) }
     val weeklySummary = remember(sessions) {
         WeeklyProgressCalculator.calculate(sessions, today = LocalDate.now())
+    }
+    val sessionEntryAction = remember(activeSessionConfig) {
+        resolveSessionEntryAction(activeSessionConfig)
     }
     val premiumUiState = premiumController?.uiState?.collectAsState()
     val hasPremiumAccess = premiumUiState?.value?.status == PremiumEntitlementStatus.ACTIVE
@@ -98,9 +103,9 @@ fun StatisticsScreen(
                         title = stringResource(R.string.statistics_empty_title),
                         message = stringResource(R.string.statistics_empty_message),
                         icon = Icons.Rounded.BarChart,
-                        ctaText = stringResource(R.string.btn_start_session),
+                        ctaText = stringResource(sessionEntryAction.textResId),
                         ctaIcon = Icons.Rounded.PlayArrow,
-                        onCtaClick = { onNavigate(CREATE_SESSION) }
+                        onCtaClick = { onNavigate(sessionEntryAction.destination) }
                     )
                 }
             } else {
@@ -114,7 +119,7 @@ fun StatisticsScreen(
                         if (analytics.insights.isLowData) {
                             LowDataStatisticsSection(
                                 analytics = analytics,
-                                onStartSession = { onNavigate(CREATE_SESSION) }
+                                onStartSession = { onNavigate(sessionEntryAction.destination) }
                             )
                         } else {
                             PremiumStatisticsSection(

@@ -5,7 +5,9 @@ import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.test.platform.app.InstrumentationRegistry
 import com.xiloapps.sweetfocus.R
 import com.xiloapps.sweetfocus.domain.model.DailyStreak
+import com.xiloapps.sweetfocus.domain.model.SessionMode
 import com.xiloapps.sweetfocus.domain.model.StudySession
+import com.xiloapps.sweetfocus.domain.model.StudySessionConfig
 import com.xiloapps.sweetfocus.ui.navigation.SweetFocusDestinations
 import com.xiloapps.sweetfocus.ui.theme.SweetFocusTheme
 import com.xiloapps.sweetfocus.ui.viewmodel.FakeStudySessionRepository
@@ -56,7 +58,28 @@ class HomeScreenTest {
         }
 
         composeTestRule.onNodeWithText(context.getString(R.string.deep_focus_default)).assertIsDisplayed()
-        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_focus_session)).assertIsDisplayed()
+        composeTestRule.onNodeWithText(context.getString(R.string.btn_start_new_session)).assertIsDisplayed()
+    }
+
+    @Test
+    fun homeScreen_goToActiveSessionCta_navigatesToFocus() {
+        var navigatedRoute: String? = null
+        val activeSession = StudySessionConfig("Math", SessionMode.TIMER, 25, 5, 1)
+
+        composeTestRule.setContent {
+            SweetFocusTheme {
+                HomeScreen(
+                    activeSessionConfig = activeSession,
+                    onNavigate = { navigatedRoute = it }
+                )
+            }
+        }
+
+        composeTestRule.onNodeWithText(
+            context.getString(R.string.btn_go_to_active_session)
+        ).assertIsDisplayed().performClick()
+
+        assertTrue(navigatedRoute == SweetFocusDestinations.FOCUS)
     }
 
     @Test
