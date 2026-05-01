@@ -16,7 +16,7 @@ class OnboardingPreferences(context: Context) {
 
         preferences.edit(commit = true) {
             putBoolean(KEY_INITIALIZED, true)
-                .putBoolean(KEY_ONBOARDING_COMPLETE, !isFreshInstall())
+                .putBoolean(KEY_ONBOARDING_COMPLETE, false)
         }
     }
 
@@ -56,17 +56,10 @@ class OnboardingPreferences(context: Context) {
         }
     }
 
-    @Suppress("DEPRECATION")
-    private fun isFreshInstall(): Boolean {
-        val packageInfo = appContext.packageManager.getPackageInfo(appContext.packageName, 0)
-        return packageInfo.lastUpdateTime - packageInfo.firstInstallTime <= FRESH_INSTALL_THRESHOLD_MS
-    }
-
     companion object {
         private const val PREFERENCES_NAME = "sweet_focus_onboarding"
         private const val KEY_INITIALIZED = "initialized"
         private const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"
         private const val KEY_DISPLAY_NAME = "display_name"
-        private const val FRESH_INSTALL_THRESHOLD_MS = 5_000L
     }
 }
